@@ -7,18 +7,21 @@ public class Player : MonoBehaviour
     [SerializeField] private PlayerStateList stateList;
     [SerializeField] private string initializeStatekey = "idle";
     [SerializeField] private LayerMask fieldLayer; // フィールドのレイヤーマスク
+    [SerializeField] private LABPDevice labpDevice;
+    [SerializeField] private GameObject rootDisableObj;
+
+    public void SetLABPDevice(LABPDevice device)
+    {
+        labpDevice = device;
+    }
+    public LABPDevice GetLABPDevice()
+    {
+        return labpDevice;
+    }
 
     [Header("Player TeamColor")]
     [SerializeField] private Color teamColor = Color.red;
     public Color TeamColor => teamColor;
-
-    //---------------------------------------------------------------
-    [Header("Reposition Visual")]
-    private GameObject repositionMesh;
-
-    private Renderer repositionMeshRenderer;
-
-    //---------------------------------------------------------------
 
     private bool canPlaceStone = true;
     public void SetCanPlaceStone(bool value)
@@ -42,32 +45,6 @@ public class Player : MonoBehaviour
             }
         }
 
-        //---------------------------------------------------------------
-
-        // RepositionPointerを取得
-        Transform repositionMeshTransform = transform.Find("RepositionMesh");
-
-        if (repositionMeshTransform != null)
-        {
-            repositionMesh = repositionMeshTransform.gameObject;
-        }
-        else
-        {
-            Debug.LogError("RepositionPointer is not found");
-            return;
-        }
-
-
-        repositionMeshRenderer = repositionMesh.GetComponent<Renderer>();
-
-        if ( !repositionMeshRenderer)
-        {
-            Debug.LogError("RepositionMesh にRendererがありません。");
-
-            return;
-        }
-        //---------------------------------------------------------------
-
         // ステータスのコピーインスタンスを生成
         stateList.CreateRunTimeCopies();
 
@@ -78,7 +55,6 @@ public class Player : MonoBehaviour
     {
         //---------------------------------------------------------------
         TurnManager.Instance.RegisterPlayer(this);
-        repositionMesh.SetActive(false);
         //---------------------------------------------------------------
 
         ChangeState(initializeStatekey);
@@ -88,6 +64,12 @@ public class Player : MonoBehaviour
     void Update()
     {
         currentState?.UpdateState();
+
+        // Result中の入力処理
+        if (UpdateResultInput())
+        {
+            return;
+        }
 
         AnyStateTransition();
     }
@@ -126,18 +108,13 @@ public class Player : MonoBehaviour
         currentState.EnterState(this, input);
     }
 
-    public bool IsRepositioning =>
-    currentState is PlayerStateReposition ||
-    (TurnManager.Instance != null &&
-     TurnManager.Instance.GetCurrentStateType() == TurnStateType.Reposition);
-
     public void AddKnockback(
         Vector3 direction,
         float distance,
         float speed,
         float stunDuration)
     {
-        if (!isActiveAndEnabled || IsRepositioning)
+        if (!isActiveAndEnabled)
         {
             return;
         }
@@ -201,13 +178,31 @@ public class Player : MonoBehaviour
 
     private void AnyStateTransition()
     {
-        // 命中情報が届いていたら、操作より優先して吹き飛ばされる状態へ入る。
-        if (IsRepositioning || currentState is PlayerStateSmashed)
+        // 再配置中・被弾中・強制配置スキル中は入力で割り込まない。
+        if (IsResult() ||
+            currentState is PlayerStateSmashed ||
+            currentState is PlayerStateForcePlace)
         {
             return;
         }
 
-        if (input.Attack.Pressed &&
+        if (input == null)
+        {
+            return;
+        }
+
+        if (input.ForcePlace != null &&
+            input.ForcePlace.Pressed &&
+            stateList.TryGetRuntimeState("forcePlace", out var skillState) &&
+            skillState is PlayerStateForcePlace forcePlaceState &&
+            forcePlaceState.CanUse(this))
+        {
+            ChangeState("forcePlace");
+            return;
+        }
+
+        if (input.Attack != null &&
+            input.Attack.Pressed &&
             stateList.TryGetRuntimeState("smash", out var attackState) &&
             attackState is PlayerStateSmash smashState &&
             smashState.CanUse(this))
@@ -216,10 +211,46 @@ public class Player : MonoBehaviour
             return;
         }
 
-        // どの状態からでも特定のイベントで遷移するトランジションはここに記述する
-        if (input.Place.Pressed && TurnManager.Instance.IsAttackPlayer(this) && canPlaceStone) 
+        if (input.Place != null &&
+            input.Place.Pressed &&
+            TurnManager.Instance != null &&
+            TurnManager.Instance.IsAttackPlayer(this) &&
+            canPlaceStone)
         {
             ChangeState("place");
+        }
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        TryContactForcePlace(collision);
+    }
+
+    private void OnCollisionStay(Collision collision)
+    {
+        TryContactForcePlace(collision);
+    }
+
+    private void TryContactForcePlace(Collision collision)
+    {
+        if (!isActiveAndEnabled ||
+            currentState is not PlayerStateForcePlace forcePlaceState)
+        {
+            return;
+        }
+
+        Player opponent =
+            collision.collider.GetComponentInParent<Player>();
+
+        if (!forcePlaceState.TryHit(opponent))
+        {
+            return;
+        }
+
+        // 命中後も自分が同じステートなら、通常状態へ戻す。
+        if (currentState == forcePlaceState)
+        {
+            ChangeState("idle");
         }
     }
 
@@ -253,36 +284,54 @@ public class Player : MonoBehaviour
         return false;
     }
 
+    public bool TryForcePlaceStone()
+    {
+        TurnManager turn = TurnManager.Instance;
+
+        if (!isActiveAndEnabled ||
+            !canPlaceStone ||
+            currentState is PlayerStateSmashed ||
+            turn == null ||
+            !turn.IsBattleStarted() ||
+            turn.IsBattlePaused() ||
+            turn.GetCurrentStateType() != TurnStateType.Playing ||
+            !turn.IsAttackPlayer(this) ||
+            Time.timeScale <= 0f)
+        {
+            return false;
+        }
+
+        if (stateList == null ||
+            !stateList.TryGetRuntimeState("place", out var state) ||
+            state is not PlayerStatePlace placeState ||
+            !placeState.CanPlaceAtFoot(this))
+        {
+            return false;
+        }
+
+        // 通常の配置と同じステートを使う。
+        ChangeState("place");
+
+        // 駒の生成はアニメーション後なので、開始できたか確認する。
+        return labpDevice != null && labpDevice.IsPlacing;
+    }
+
 
     //---------------------------------------------------------------
-    public void StartReposition()
-    {
-        ChangeState("reposition");
-    }
-
-    public void EndReposition()
-    {
-        ChangeState("idle");
-    }
-
-    public void EnterRepositionVisual()
-    {
-        repositionMesh.SetActive(true);
-    }
-
-    public void ExitRepositionVisual()
-    {
-        repositionMesh.SetActive(false);
-    }
-
-    public void SetRepositionColor(Color color)
-    {
-        repositionMeshRenderer.material.color = color;
-    }
-
     public void StartResult()
     {
-        ChangeState("result");
+        // Result開始時は通常状態へ戻す
+        ChangeState("idle");
+
+        // 石の配置は禁止
+        SetCanPlaceStone(false);
+    }
+
+    public bool IsResult()
+    {
+        return TurnManager.Instance != null &&
+               TurnManager.Instance.GetCurrentStateType()
+                   == TurnStateType.Result;
     }
 
     //プレイヤーリセット
@@ -307,10 +356,24 @@ public class Player : MonoBehaviour
 
         // 通常状態へ戻す
         ChangeState("idle");
-
-        // Reposition用Visualになっている可能性を考慮
-        repositionMesh.SetActive(false);
     }
 
+    // Result中の確認入力
+    private bool UpdateResultInput()
+    {
+        if (!IsResult())
+        {
+            return false;
+        }
+
+        if (input != null &&
+            input.Place != null &&
+            input.Place.Pressed)
+        {
+            TurnManager.Instance.RequestEndResult(this);
+        }
+
+        return true;
+    }
     //---------------------------------------------------------------
 }
