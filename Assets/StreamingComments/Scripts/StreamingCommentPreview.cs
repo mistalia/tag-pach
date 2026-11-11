@@ -3,7 +3,6 @@ using UnityEngine;
 
 /// <summary>
 /// レイアウト確認用に、Inspectorの仮コメントを順番に流す。
-/// 将来は、ゲーム側の処理からAddCommentを呼べる。
 /// </summary>
 public class StreamingCommentPreview : MonoBehaviour
 {
@@ -11,6 +10,9 @@ public class StreamingCommentPreview : MonoBehaviour
 
     [Tooltip("次の仮コメントを追加するまでの秒数。")]
     [SerializeField, Min(0.1f)] private float interval = 2f;
+
+    [Tooltip("オンにすると、通常コメントと赤スパを交互に表示する。")]
+    [SerializeField] private bool previewMixedRows;
 
     [SerializeField]
     private string[] messages =
@@ -49,7 +51,16 @@ public class StreamingCommentPreview : MonoBehaviour
 
         while (true)
         {
-            commentList.AddComment(messages[index]);
+            // 交互表示がオンなら、2件目・4件目を赤スパとして追加する。
+            if (previewMixedRows && index % 2 == 1)
+            {
+                commentList.AddSuperChat(messages[index]);
+            }
+            else
+            {
+                commentList.AddComment(messages[index]);
+            }
+
             index = (index + 1) % messages.Length;
 
             yield return new WaitForSeconds(Mathf.Max(0.1f, interval));

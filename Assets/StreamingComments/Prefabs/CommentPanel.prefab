@@ -170,6 +170,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StreamingCommentList
   commentContent: {fileID: 2670524978053303588}
   commentRowPrefab: {fileID: 829301179279385644, guid: b98ef4f6a9a6ffe44813ffb992af1c0a, type: 3}
+  superChatRowPrefab: {fileID: 829301179279385644, guid: 4f6e507ec8a822f408b42a14c45c0819, type: 3}
   maxVisibleComments: 3
 --- !u!114 &2025028798136079464
 MonoBehaviour:
