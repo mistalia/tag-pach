@@ -57,3 +57,19 @@ Max Visible Commentsは保持する行数の上限。長文が続く場合、表
 commentList.AddComment("ナイス連携！");
 
 この呼び出しにPreviewは不要。現時点では、戦況との連動やスパチャ風演出は未実装。
+
+## リーチ時の赤スパ連投
+
+試合シーンの `CommentPanel` に `Streaming Comment Feed` と
+`Streaming Reach Monitor` を追加する。
+Feed の `Comment List` と Monitor の `Comment Feed` には、
+同じ `CommentPanel` の対応するコンポーネントを設定する。
+`Streaming Comment Preview` はオフにする。
+
+- 石を置いて、そのチームに新しくリーチができると連投を開始する。
+- 相手が石を置く、連投中のチームのリーチが消える、
+  五目が完成する、または試合が終了すると連投を停止する。
+- すでにあるリーチが続いていても再発動しない。現時点では連投の時間上限は設けていない。
+
+テスト盤面で、連投の開始、相手の配置による停止、再発動しないこと、
+石の削除と五目完成による停止を確認済み。実際の試合との連動は未確認。
