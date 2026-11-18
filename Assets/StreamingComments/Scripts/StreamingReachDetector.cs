@@ -46,6 +46,32 @@ public static class StreamingReachDetector
         return false;
     }
 
+// 今置かれた石を起点に、同じチームの石が5個以上つながったか調べる。
+public static bool HasFiveAt(int[,] board, Vector2Int position, int team)
+{
+    if (board == null || team <= 0
+        || position.x < 0 || position.x >= board.GetLength(0)
+        || position.y < 0 || position.y >= board.GetLength(1)
+        || board[position.x, position.y] != team)
+    {
+        return false;
+    }
+
+    foreach (Vector2Int direction in directions)
+    {
+        int count = 1
+            + CountStones(board, position, direction, team)
+            + CountStones(board, position, -direction, team);
+
+        if (count >= 5)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
     private static int CountStones(
         int[,] board, Vector2Int position, Vector2Int direction, int team)
     {
