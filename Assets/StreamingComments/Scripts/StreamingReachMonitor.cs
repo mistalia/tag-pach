@@ -7,17 +7,30 @@ public class StreamingReachMonitor : MonoBehaviour
     private int[,] previousBoard;
     private int[,] currentBoard;
     private int rushingTeam;
+    private bool waitingForBattle;
 
     private void LateUpdate()
     {
         FieldManager field = FieldManager.Instance;
         TurnManager turns = TurnManager.Instance;
 
-        if (commentFeed == null || field == null || turns == null
-            || !turns.IsBattleStarted()
-            || turns.GetCurrentStateType() == TurnStateType.BattleStart
-            || turns.GetCurrentStateType() == TurnStateType.Result
-            || field.GetFieldTileCount() == 0)
+        if (commentFeed == null || turns == null)
+        {
+            ResetMonitoring();
+            return;
+        }
+
+        TurnStateType state = turns.GetCurrentStateType();
+        if (!turns.IsBattleStarted() || state == TurnStateType.BattleStart
+            || state == TurnStateType.Result)
+        {
+            commentFeed.StopAllPosts();
+            waitingForBattle = true;
+            ResetMonitoring();
+            return;
+        }
+
+        if (field == null || field.GetFieldTileCount() == 0)
         {
             ResetMonitoring();
             return;
@@ -29,6 +42,12 @@ public class StreamingReachMonitor : MonoBehaviour
         {
             ResetMonitoring();
             return;
+        }
+
+        if (waitingForBattle)
+        {
+            waitingForBattle = false;
+            commentFeed.ResumeNormalPosts();
         }
 
         Vector2Int size = field.GetFieldSize();
@@ -125,9 +144,14 @@ public class StreamingReachMonitor : MonoBehaviour
         int[,] before, int[,] after, int addedCount, int placedTeam,
         Vector2Int placedAt, bool otherChange)
     {
-        // 複数の配置が重なった場合と、五目が完成した場合は連投を止める。
-        if (addedCount > 1
-            || (addedCount == 1 && StreamingReachDetector.HasFiveAt(after, placedAt, placedTeam)))
+        if (addedCount == 1 && StreamingReachDetector.HasFiveAt(after, placedAt, placedTeam))
+        {
+            rushingTeam = 0;
+            commentFeed.StopAllPosts();
+            return;
+        }
+
+        if (addedCount > 1)
         {
             StopRush();
             return;
@@ -141,10 +165,9 @@ public class StreamingReachMonitor : MonoBehaviour
             StopRush();
         }
 
-        // 置いたチームに、この一手で初めてリーチができたら始める。
+        // この一手で新しく勝てるマスができたら始める。
         if (addedCount == 1 && !otherChange
-            && !StreamingReachDetector.HasReach(before, placedTeam)
-            && StreamingReachDetector.HasReach(after, placedTeam))
+            && StreamingReachDetector.HasNewWinningCell(before, after, placedTeam))
         {
             rushingTeam = placedTeam;
             commentFeed.StartSuperChatRush();

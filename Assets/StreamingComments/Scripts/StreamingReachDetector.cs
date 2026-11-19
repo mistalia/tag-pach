@@ -18,59 +18,61 @@ public static class StreamingReachDetector
             return false;
         }
 
+        return FindWinningCell(board, team, null);
+    }
+
+    public static bool HasNewWinningCell(int[,] before, int[,] after, int team)
+    {
+        if (before == null || after == null || team <= 0
+            || before.GetLength(0) != after.GetLength(0)
+            || before.GetLength(1) != after.GetLength(1))
+        {
+            return false;
+        }
+
+        return FindWinningCell(after, team, before);
+    }
+
+    // 比較盤面があれば、その盤面ですでに勝てた位置は除く。
+    private static bool FindWinningCell(int[,] board, int team, int[,] before)
+    {
         for (int x = 0; x < board.GetLength(0); x++)
         {
             for (int y = 0; y < board.GetLength(1); y++)
             {
-                if (board[x, y] != 0)
-                {
-                    continue;
-                }
-
                 var position = new Vector2Int(x, y);
-                foreach (Vector2Int direction in directions)
+                if (board[x, y] == 0 && MakesFive(board, position, team)
+                    && (before == null || before[x, y] != 0 || !MakesFive(before, position, team)))
                 {
-                    // この空きマスに置く石1個と、両側に続く味方の石を数える。
-                    int count = 1
-                        + CountStones(board, position, direction, team)
-                        + CountStones(board, position, -direction, team);
-
-                    if (count >= 5)
-                    {
-                        return true;
-                    }
+                    return true;
                 }
             }
         }
-
         return false;
     }
 
-// 今置かれた石を起点に、同じチームの石が5個以上つながったか調べる。
-public static bool HasFiveAt(int[,] board, Vector2Int position, int team)
-{
-    if (board == null || team <= 0
-        || position.x < 0 || position.x >= board.GetLength(0)
-        || position.y < 0 || position.y >= board.GetLength(1)
-        || board[position.x, position.y] != team)
+    public static bool HasFiveAt(int[,] board, Vector2Int position, int team)
     {
-        return false;
+        return board != null && team > 0
+            && position.x >= 0 && position.x < board.GetLength(0)
+            && position.y >= 0 && position.y < board.GetLength(1)
+            && board[position.x, position.y] == team
+            && MakesFive(board, position, team);
     }
 
-    foreach (Vector2Int direction in directions)
+    private static bool MakesFive(int[,] board, Vector2Int position, int team)
     {
-        int count = 1
-            + CountStones(board, position, direction, team)
-            + CountStones(board, position, -direction, team);
-
-        if (count >= 5)
+        foreach (Vector2Int direction in directions)
         {
-            return true;
+            int count = 1 + CountStones(board, position, direction, team)
+                + CountStones(board, position, -direction, team);
+            if (count >= 5)
+            {
+                return true;
+            }
         }
+        return false;
     }
-
-    return false;
-}
 
     private static int CountStones(
         int[,] board, Vector2Int position, Vector2Int direction, int team)

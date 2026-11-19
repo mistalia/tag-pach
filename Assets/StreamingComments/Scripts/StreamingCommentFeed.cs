@@ -2,40 +2,62 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// ’ÊíƒRƒƒ“ƒg‚ÆÔƒXƒp˜A“Š‚ğØ‚è‘Ö‚¦‚éB
-/// ŠJnE’â~‚Ìƒ^ƒCƒ~ƒ“ƒO‚ÍŒÄ‚Ño‚µŒ³‚ªŒˆ‚ß‚éB
+/// é€šå¸¸ã‚³ãƒ¡ãƒ³ãƒˆã¨èµ¤ã‚¹ãƒ‘é€£æŠ•ã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹ã€‚
+/// é–‹å§‹ãƒ»åœæ­¢ã®ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã¯å‘¼ã³å‡ºã—å…ƒãŒæ±ºã‚ã‚‹ã€‚
 /// </summary>
 public class StreamingCommentFeed : MonoBehaviour
 {
     [SerializeField] private StreamingCommentList commentList;
 
-    [Header("’ÊíƒRƒƒ“ƒg")]
-    [Tooltip("’ÊíƒRƒƒ“ƒg‚ğ’Ç‰Á‚·‚éŠÔŠui•bjB")]
+    [Header("é€šå¸¸ã‚³ãƒ¡ãƒ³ãƒˆ")]
+    [Tooltip("é€šå¸¸ã‚³ãƒ¡ãƒ³ãƒˆã‚’è¿½åŠ ã™ã‚‹é–“éš”ï¼ˆç§’ï¼‰ã€‚")]
     [SerializeField, Min(0.1f)] private float normalInterval = 2f;
 
     [SerializeField]
     private string[] normalMessages =
     {
-        "‚¢‚¢‡‚¾I",
-        "ÅŒã‚Ü‚Å•ª‚©‚ç‚È‚¢‚¼",
-        "‚ª‚ñ‚Î‚ê[I"
+        "ã„ã„è©¦åˆã ï¼",
+        "æœ€å¾Œã¾ã§åˆ†ã‹ã‚‰ãªã„ã",
+        "ãŒã‚“ã°ã‚Œãƒ¼ï¼"
     };
 
-    [Header("ÔƒXƒp˜A“Š")]
-    [Tooltip("ÔƒXƒp‚ğ’Ç‰Á‚·‚éŠÔŠui•bjB")]
+    [Header("èµ¤ã‚¹ãƒ‘é€£æŠ•")]
+    [Tooltip("èµ¤ã‚¹ãƒ‘ã‚’è¿½åŠ ã™ã‚‹é–“éš”ï¼ˆç§’ï¼‰ã€‚")]
     [SerializeField, Min(0.1f)] private float rushInterval = 0.5f;
 
     [SerializeField]
     private string[] rushMessages =
     {
-        "‚±‚±ƒAƒc‚¢I",
-        "‚¤‚¨‚¨‚¨I",
-        "‚±‚Ì“WŠJ‚·‚²‚¢I"
+        "ã“ã“ã‚¢ãƒ„ã„ï¼",
+        "ã†ãŠãŠãŠï¼",
+        "ã“ã®å±•é–‹ã™ã”ã„ï¼"
     };
 
     private Coroutine playback;
     private bool isRushing;
     private int normalIndex;
+    private bool postsStopped;
+
+    public void StopAllPosts()
+    {
+        postsStopped = true;
+        isRushing = false;
+        StopPlayback();
+    }
+
+    public void ResumeNormalPosts()
+    {
+        if (!postsStopped)
+        {
+            return;
+        }
+
+        postsStopped = false;
+        if (isActiveAndEnabled)
+        {
+            RestartPlayback();
+        }
+    }
 
     private void OnEnable()
     {
@@ -48,11 +70,11 @@ public class StreamingCommentFeed : MonoBehaviour
         isRushing = false;
     }
 
-    // Inspector‚ÌƒRƒ“ƒ|[ƒlƒ“ƒgƒƒjƒ…[‚ÆAƒQ[ƒ€‘¤‚ÌƒR[ƒh‚©‚çŒÄ‚×‚éB
+    // Inspectorã®ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆãƒ¡ãƒ‹ãƒ¥ãƒ¼ã¨ã€ã‚²ãƒ¼ãƒ å´ã®ã‚³ãƒ¼ãƒ‰ã‹ã‚‰å‘¼ã¹ã‚‹ã€‚
     [ContextMenu("Start Super Chat Rush")]
     public void StartSuperChatRush()
     {
-        if (!Application.isPlaying || !isActiveAndEnabled || isRushing)
+        if (!Application.isPlaying || !isActiveAndEnabled || postsStopped || isRushing)
         {
             return;
         }
@@ -75,12 +97,17 @@ public class StreamingCommentFeed : MonoBehaviour
 
     private void RestartPlayback()
     {
-        // Ø‚è‘Ö‚¦‚ÉA‘O‚Ìƒ‚[ƒh‚Å‘Ò‹@‚µ‚Ä‚¢‚½ƒRƒƒ“ƒg‚Ì’Ç‰Á‚ğ~‚ß‚éB
+        // åˆ‡ã‚Šæ›¿ãˆæ™‚ã«ã€å‰ã®ãƒ¢ãƒ¼ãƒ‰ã§å¾…æ©Ÿã—ã¦ã„ãŸã‚³ãƒ¡ãƒ³ãƒˆã®è¿½åŠ ã‚’æ­¢ã‚ã‚‹ã€‚
         StopPlayback();
+
+        if (postsStopped)
+        {
+            return;
+        }
 
         if (commentList == null)
         {
-            Debug.LogWarning("Comment List‚ğİ’è‚µ‚Ä‚­‚¾‚³‚¢B", this);
+            Debug.LogWarning("Comment Listã‚’è¨­å®šã—ã¦ãã ã•ã„ã€‚", this);
             return;
         }
 
@@ -117,7 +144,7 @@ public class StreamingCommentFeed : MonoBehaviour
             }
             else
             {
-                // ˜A“Š‚ªI‚í‚Á‚½‚çA’ÊíƒRƒƒ“ƒg‚Í’†’f‚µ‚½‘±‚«‚©‚ç—¬‚·B
+                // é€£æŠ•ãŒçµ‚ã‚ã£ãŸã‚‰ã€é€šå¸¸ã‚³ãƒ¡ãƒ³ãƒˆã¯ä¸­æ–­ã—ãŸç¶šãã‹ã‚‰æµã™ã€‚
                 normalIndex %= messages.Length;
                 commentList.AddComment(messages[normalIndex]);
                 normalIndex = (normalIndex + 1) % messages.Length;
