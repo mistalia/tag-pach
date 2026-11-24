@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
-/// ’ÊíƒRƒƒ“ƒg‚ÆÔƒXƒp‚ğ“¯‚¶ˆê——‚É’Ç‰Á‚µAŒÃ‚¢s‚©‚çæ‚èœ‚­B
-/// •\¦‚·‚é“à—e‚âƒ^ƒCƒ~ƒ“ƒO‚ÍŒÄ‚Ño‚µŒ³‚ªŒˆ‚ß‚éB
+/// é€šå¸¸ã‚³ãƒ¡ãƒ³ãƒˆã¨èµ¤ã‚¹ãƒ‘ã‚’åŒã˜ä¸€è¦§ã«è¿½åŠ ã—ã€å¤ã„è¡Œã‹ã‚‰å–ã‚Šé™¤ã
+/// è¡¨ç¤ºã™ã‚‹å†…å®¹ã‚„ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã¯å‘¼ã³å‡ºã—å…ƒãŒæ±ºã‚ã‚‹
 /// </summary>
 public class StreamingCommentList : MonoBehaviour
 {
@@ -12,11 +13,20 @@ public class StreamingCommentList : MonoBehaviour
     [SerializeField] private GameObject commentRowPrefab;
     [SerializeField] private GameObject superChatRowPrefab;
 
-    [Tooltip("’ÊíƒRƒƒ“ƒg‚ÆÔƒXƒp‚ğ‡‚í‚¹‚Ä•Û‚·‚éÅ‘åŒ”B")]
+    [Tooltip("é€šå¸¸ã‚³ãƒ¡ãƒ³ãƒˆã¨èµ¤ã‚¹ãƒ‘ã‚’åˆã‚ã›ã¦ä¿æŒã™ã‚‹æœ€å¤§ä»¶æ•°ã€‚")]
     [SerializeField, Min(1)] private int maxVisibleComments = 6;
 
-    // í—Ş‚ÉŠÖŒW‚È‚­A’Ç‰Á‚µ‚½‡”Ô‚ÅŠÇ—‚·‚éB
+    // ç¨®é¡ã«é–¢ä¿‚ãªãã€è¿½åŠ ã—ãŸé †ç•ªã§ç®¡ç†ã™ã‚‹
     private readonly Queue<GameObject> rows = new Queue<GameObject>();
+
+    [Tooltip("ä¸Šé™ã‚’è¶…ãˆãŸè¡ŒãŒä¸Šã«æµã‚Œã¦æ¶ˆãˆã‚‹ã¾ã§ã®ç§’æ•°ã€‚")]
+    [SerializeField, Min(0f)] private float fadeDuration = 0.25f;
+
+    private GameObject leavingRow;
+    private CanvasGroup fadingGroup;
+    private Vector2 restingPosition;
+    private float slideDistance;
+    private float elapsed;
 
     public void AddComment(string message)
     {
@@ -37,31 +47,88 @@ public class StreamingCommentList : MonoBehaviour
 
         if (commentContent == null || prefab == null)
         {
-            Debug.LogError("Comment Content‚ÆAg—p‚·‚és‚ÌPrefab‚ğİ’è‚µ‚Ä‚­‚¾‚³‚¢B", this);
+            Debug.LogError("Comment Contentã¨ã€ä½¿ç”¨ã™ã‚‹è¡Œã®Prefabã‚’è¨­å®šã—ã¦ãã ã•ã„ã€‚", this);
             return;
         }
 
-        // ’Êís‚ÆÔƒXƒps‚Å‚ÍA–{•¶‚ª‚ ‚éŠK‘w‚ªˆá‚¤B
+        // é€šå¸¸è¡Œã¨èµ¤ã‚¹ãƒ‘è¡Œã§ã¯ã€æœ¬æ–‡ãŒã‚ã‚‹éšå±¤ãŒé•ã†
         Transform messageObject = prefab.transform.Find(messagePath);
         if (messageObject == null || !messageObject.TryGetComponent<TMP_Text>(out _))
         {
-            Debug.LogError($"{prefab.name}‚É–{•¶u{messagePath}v‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñB", this);
+            Debug.LogError($"{prefab.name}ã«æœ¬æ–‡ã€Œ{messagePath}ã€ãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“ã€‚", this);
             return;
+        }
+
+        FinishTransition();
+        int limit = Mathf.Max(1, maxVisibleComments);
+        while (rows.Count > limit)
+        {
+            RemoveRow(rows.Dequeue());
+        }
+
+        bool overflow = rows.Count == limit;
+        float oldHeight = 0f;
+        bool animate = overflow && isActiveAndEnabled && fadeDuration > 0f;
+        if (animate)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(commentContent);
+            oldHeight = commentContent.rect.height;
         }
 
         GameObject row = Instantiate(prefab, commentContent, false);
         row.transform.Find(messagePath).GetComponent<TMP_Text>().text = message;
         rows.Enqueue(row);
+        if (!overflow) return;
 
-        while (rows.Count > Mathf.Max(1, maxVisibleComments))
+        GameObject oldest = rows.Dequeue();
+        if (!animate || oldest == null)
         {
-            GameObject oldestRow = rows.Dequeue();
-            if (oldestRow != null)
-            {
-                // Destroy‚ğ‘Ò‚½‚¸‚ÉAƒŒƒCƒAƒEƒg‚©‚çŠO‚·B
-                oldestRow.SetActive(false);
-                Destroy(oldestRow);
-            }
+            RemoveRow(oldest);
+            return;
         }
+
+        // ä¸‹æƒãˆã®ä¸€è¦§ãŒä¼¸ã³ã‚‹åˆ†ã ã‘é–‹å§‹ä½ç½®ã‚’æˆ»ã—ã€å„è¡Œã‚’å…ƒã®ä½ç½®ã‹ã‚‰æ»‘ã‚‰ã›ã‚‹
+        LayoutRebuilder.ForceRebuildLayoutImmediate(commentContent);
+        slideDistance = Mathf.Max(0f, commentContent.rect.height - oldHeight);
+        restingPosition = commentContent.anchoredPosition;
+        commentContent.anchoredPosition = restingPosition + Vector2.down * slideDistance;
+        leavingRow = oldest;
+        if (!oldest.TryGetComponent(out fadingGroup))
+            fadingGroup = oldest.AddComponent<CanvasGroup>();
+        elapsed = 0f;
+    }
+
+    private void Update()
+    {
+        if (leavingRow == null) return;
+
+        elapsed += Time.deltaTime;
+        float progress = fadeDuration > 0f ? Mathf.Clamp01(elapsed / fadeDuration) : 1f;
+        float remaining = 1f - Mathf.SmoothStep(0f, 1f, progress);
+        commentContent.anchoredPosition = restingPosition + Vector2.down * (slideDistance * remaining);
+        fadingGroup.alpha = remaining;
+        if (progress >= 1f) FinishTransition();
+    }
+
+    private void OnDisable()
+    {
+        FinishTransition();
+    }
+
+    private void FinishTransition()
+    {
+        if (leavingRow == null) return;
+
+        commentContent.anchoredPosition = restingPosition;
+        RemoveRow(leavingRow);
+        leavingRow = null;
+        fadingGroup = null;
+    }
+
+    private static void RemoveRow(GameObject row)
+    {
+        if (row == null) return;
+        row.SetActive(false);
+        Destroy(row);
     }
 }
