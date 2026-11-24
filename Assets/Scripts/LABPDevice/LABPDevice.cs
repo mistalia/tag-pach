@@ -7,6 +7,13 @@ public class LABPDevice : MonoBehaviour
     [SerializeField] private string initializeStateKey = "chase";
     [SerializeField] private Animator animator;
     [SerializeField] private Player player;
+    [SerializeField] private ParticleSystem MoveEffect;
+    [SerializeField] private string spawnEffectKey = "Spawn_";
+    public string GetSpawnEffectKey() => spawnEffectKey;
+    [SerializeField] private string placeEffectKey = "Place_";
+    public string GetPlaceEffectKey() => placeEffectKey;
+
+    private LABPCommunication communication;
 
     private LABPState currentState;
 
@@ -29,6 +36,16 @@ public class LABPDevice : MonoBehaviour
             return;
         }
 
+        //------------------------------------------------------------------- 
+        communication = GetComponent<LABPCommunication>();
+        
+        if (communication == null)
+        {
+            Debug.LogError("LABPDevice: LABPCommunication is not found", this);
+        }
+        //-------------------------------------------------------------------
+
+        StopMoveEffect();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -54,6 +71,11 @@ public class LABPDevice : MonoBehaviour
         currentState?.FixedUpdateState();
     }
 
+    private void OnDestroy()
+    {
+        stateList.DestroyRunTimeCopies();
+    }
+
     public void ChangeState(string key)
     {
         if (string.IsNullOrWhiteSpace(key))
@@ -75,4 +97,87 @@ public class LABPDevice : MonoBehaviour
         currentState.EnterState(this, animator, player);
     }
 
+    //-------------------------------------------------------------------
+    // 指示UIを開く
+    public void OpenCommand()
+    {
+        if (IsCommanding() || IsPlacing)
+        {
+            return;
+        }
+
+        communication?.OpenCommand();
+    }
+
+    // 方向を選択
+    public void SelectCommandDirection(Vector2 direction)
+    {
+        communication?.SelectDirection(direction);
+    }
+
+    // 指示を確定
+    public void ConfirmCommand()
+    {
+        communication?.ConfirmCommand();
+    }
+
+    // 指示UIを閉じる
+    public void CloseCommand()
+    {
+        communication?.CloseCommand();
+    }
+
+    // 指示UIが開いているか
+    public bool IsCommandOpen()
+    {
+        return communication != null && communication.IsCommandOpen;
+    }
+
+    public void ShowCommandMarker()
+    {
+        if (communication)
+        {
+            communication.ShowCommandMarker();
+        }
+    }
+
+    public void HideCommandMarker()
+    {
+        if (communication)
+        {
+            communication.HideCommandMarker();
+        }
+    }
+
+    public Vector3 GetCommandDirection()
+    {
+        if (communication == null)
+        {
+            return Vector3.zero;
+        }
+
+        return communication.GetConfirmedWorldDirection();
+    }
+
+    public bool IsCommanding()
+    {
+        return currentState is LABP_Command;
+    }
+    //-------------------------------------------------------------------
+
+    public void PlayMoveEffect()
+    {
+        if (MoveEffect && !MoveEffect.isPlaying)
+        {
+            MoveEffect.Play();
+        }
+    }
+
+    public void StopMoveEffect()
+    {
+        if (MoveEffect && MoveEffect.isPlaying)
+        {
+            MoveEffect.Stop();
+        }
+    }
 }

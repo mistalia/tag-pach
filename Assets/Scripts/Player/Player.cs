@@ -2,13 +2,28 @@ using UnityEngine;
 
 public class Player : MonoBehaviour
 {
+    [Header("Spawn Settings")]
+    private Vector3 initialPosition;
+    private Quaternion initialRotation;
+
+    [Header("Fall Respawn Settings")]
+    [SerializeField] private float fallHeight = -10.0f;
+    [SerializeField] private float respawnDelay = 2.0f;
+
+    private float fallTimer;
+    private bool isFalling;
+
     [Header("Reference")]
     [SerializeField] private PlayerInputReader input;
+    [SerializeField] private Animator animator;
     [SerializeField] private PlayerStateList stateList;
     [SerializeField] private string initializeStatekey = "idle";
-    [SerializeField] private LayerMask fieldLayer; // ƒtƒB[ƒ‹ƒh‚ÌƒŒƒCƒ„[ƒ}ƒXƒN
+    [SerializeField] private LayerMask fieldLayer; // ãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã®ãƒ¬ã‚¤ãƒ¤ãƒ¼ãƒã‚¹ã‚¯
     [SerializeField] private LABPDevice labpDevice;
     [SerializeField] private GameObject rootDisableObj;
+    [SerializeField] private ParticleSystem runEffect;
+
+    public readonly float moveDeadzone = 0.3f; // ç§»å‹•å…¥åŠ›ã®ãƒ‡ãƒƒãƒ‰ã‚¾ãƒ¼ãƒ³
 
     public void SetLABPDevice(LABPDevice device)
     {
@@ -29,6 +44,18 @@ public class Player : MonoBehaviour
         canPlaceStone = value;
     }
 
+    private bool smashEnable = true;
+    public void SetSmashEnable(bool value)
+    {
+        smashEnable = value;
+    }
+
+    private bool forcePlaceEnable = true;
+    public void SetForcePlaceEnable(bool value)
+    {
+        forcePlaceEnable = value;
+    }
+
     private PlayerState currentState;
     public FieldTile OnStandingPiece { get; private set; }
 
@@ -45,27 +72,47 @@ public class Player : MonoBehaviour
             }
         }
 
-        // ƒXƒe[ƒ^ƒX‚ÌƒRƒs[ƒCƒ“ƒXƒ^ƒ“ƒX‚ğ¶¬
+        if(animator == null)
+        {
+            animator = GetComponentInChildren<Animator>();
+            if (animator == null)
+            {
+                Debug.LogError("Animator is not found");
+                return;
+            }
+        }
+
+        // ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã®ã‚³ãƒ”ãƒ¼ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’ç”Ÿæˆ
         stateList.CreateRunTimeCopies();
 
-        canPlaceStone = true;
+        SetCanPlaceStone(true);
+
+        // åˆæœŸä½ç½®ãƒ»åˆæœŸå›è»¢ã‚’ä¿å­˜
+        InitializeSpawnPoint();
     }
 
     void Start()
     {
         //---------------------------------------------------------------
-        TurnManager.Instance.RegisterPlayer(this);
+        TurnManager.Instance?.RegisterPlayer(this);
         //---------------------------------------------------------------
 
         ChangeState(initializeStatekey);
+        StopRunEffect();
     }
 
     // Update is called once per frame
     void Update()
     {
+        // è½ä¸‹ãƒ»å¾©å¸°å‡¦ç†
+        if (UpdateFallRespawn())
+        {
+            return;
+        }
+
         currentState?.UpdateState();
 
-        // Result’†‚Ì“ü—Íˆ—
+        // Resultä¸­ã®å…¥åŠ›å‡¦ç†
         if (UpdateResultInput())
         {
             return;
@@ -92,6 +139,13 @@ public class Player : MonoBehaviour
         stateList.DestroyRunTimeCopies();
     }
 
+    // Read-only access to this player's runtime state for skill UI.
+    public bool TryGetRuntimeState(string key, out PlayerState state)
+    {
+        state = null;
+        return stateList != null && stateList.TryGetRuntimeState(key, out state);
+    }
+
     public void ChangeState(string newStateKey)
     {
         if(!stateList.TryGetRuntimeState(newStateKey, out var newState))
@@ -100,12 +154,28 @@ public class Player : MonoBehaviour
             return;
         }
 
+        // CanUseãŒå¿…è¦ãªStateã ã‘ãƒã‚§ãƒƒã‚¯
+        if (newState is PlayerStateForcePlace forcePlace &&
+            !forcePlace.CanUse(this))
+        {
+            Debug.LogError("ForcePlace state CanUse is false ");
+            return;
+        }
+
+        if (newState is PlayerStateSmash smash &&
+            !smash.CanUse(this))
+        {
+            Debug.LogError("Smash state CanUse is false ");
+            return;
+        }
+
         if (currentState != null)
         {
             currentState.ExitState();
         }
+
         currentState = newState;
-        currentState.EnterState(this, input);
+        currentState.EnterState(this, input, animator);
     }
 
     public void AddKnockback(
@@ -119,7 +189,7 @@ public class Player : MonoBehaviour
             return;
         }
 
-        // ƒXƒ^ƒ“’†‚Ì’ÇŒ‚‚Å‚ÍAÅ‰‚Ì–½’†î•ñ‚ğã‘‚«‚µ‚È‚¢B
+        // ã‚¹ã‚¿ãƒ³ä¸­ã®è¿½æ’ƒã§ã¯ã€æœ€åˆã®å‘½ä¸­æƒ…å ±ã‚’ä¸Šæ›¸ãã—ãªã„ã€‚
         if (currentState is PlayerStateSmashed currentSmashed &&
             currentSmashed.IsStunned)
         {
@@ -137,7 +207,7 @@ public class Player : MonoBehaviour
             (distance > 0f && directionSqrMagnitude < 0.0001f))
         {
             Debug.LogWarning(
-                "ƒmƒbƒNƒoƒbƒNî•ñ‚ª•s³‚È‚½‚ßA”í’e‚ğó‚¯•t‚¯‚Ü‚¹‚ñB",
+                "ãƒãƒƒã‚¯ãƒãƒƒã‚¯æƒ…å ±ãŒä¸æ­£ãªãŸã‚ã€è¢«å¼¾ã‚’å—ã‘ä»˜ã‘ã¾ã›ã‚“ã€‚",
                 this);
             return;
         }
@@ -147,7 +217,7 @@ public class Player : MonoBehaviour
             state is not PlayerStateSmashed smashedState)
         {
             Debug.LogError(
-                "knockback‚ÉPlayerStateSmashed‚ª“o˜^‚³‚ê‚Ä‚¢‚Ü‚¹‚ñB",
+                "knockbackã«PlayerStateSmashedãŒç™»éŒ²ã•ã‚Œã¦ã„ã¾ã›ã‚“ã€‚",
                 this);
             return;
         }
@@ -155,14 +225,14 @@ public class Player : MonoBehaviour
         if (!TryGetComponent<Rigidbody>(out _))
         {
             Debug.LogError(
-                "ƒmƒbƒNƒoƒbƒN‚É•K—v‚ÈRigidbody‚ª‚ ‚è‚Ü‚¹‚ñB",
+                "ãƒãƒƒã‚¯ãƒãƒƒã‚¯ã«å¿…è¦ãªRigidbodyãŒã‚ã‚Šã¾ã›ã‚“ã€‚",
                 this);
             return;
         }
 
         ChangeState("knockback");
 
-        // EnterState‚Å‰Šú‰»‚µ‚½Œã‚ÉA¡‰ñ‚Ì”í’eî•ñ‚ğ“n‚·B
+        // EnterStateã§åˆæœŸåŒ–ã—ãŸå¾Œã«ã€ä»Šå›ã®è¢«å¼¾æƒ…å ±ã‚’æ¸¡ã™ã€‚
         if (currentState == smashedState)
         {
             smashedState.Setup(direction, distance, speed, stunDuration);
@@ -178,8 +248,8 @@ public class Player : MonoBehaviour
 
     private void AnyStateTransition()
     {
-        // Ä”z’u’†E”í’e’†E‹­§”z’uƒXƒLƒ‹’†‚Í“ü—Í‚ÅŠ„‚è‚Ü‚È‚¢B
-        if (IsResult() ||
+        // å†é…ç½®ä¸­ãƒ»è¢«å¼¾ä¸­ãƒ»å¼·åˆ¶é…ç½®ã‚¹ã‚­ãƒ«ä¸­ã¯å…¥åŠ›ã§å‰²ã‚Šè¾¼ã¾ãªã„ã€‚
+        if (IsResult() || IsBattleStart() ||
             currentState is PlayerStateSmashed ||
             currentState is PlayerStateForcePlace)
         {
@@ -192,10 +262,8 @@ public class Player : MonoBehaviour
         }
 
         if (input.ForcePlace != null &&
-            input.ForcePlace.Pressed &&
-            stateList.TryGetRuntimeState("forcePlace", out var skillState) &&
-            skillState is PlayerStateForcePlace forcePlaceState &&
-            forcePlaceState.CanUse(this))
+            input.ForcePlace.Pressed && 
+            forcePlaceEnable)
         {
             ChangeState("forcePlace");
             return;
@@ -203,55 +271,20 @@ public class Player : MonoBehaviour
 
         if (input.Attack != null &&
             input.Attack.Pressed &&
-            stateList.TryGetRuntimeState("smash", out var attackState) &&
-            attackState is PlayerStateSmash smashState &&
-            smashState.CanUse(this))
+            smashEnable)
         {
             ChangeState("smash");
             return;
         }
 
-        if (input.Place != null &&
-            input.Place.Pressed &&
-            TurnManager.Instance != null &&
-            TurnManager.Instance.IsAttackPlayer(this) &&
-            canPlaceStone)
+        if (input.Place != null 
+            && input.Place.Pressed 
+            && canPlaceStone)
         {
             ChangeState("place");
         }
-    }
 
-    private void OnCollisionEnter(Collision collision)
-    {
-        TryContactForcePlace(collision);
-    }
-
-    private void OnCollisionStay(Collision collision)
-    {
-        TryContactForcePlace(collision);
-    }
-
-    private void TryContactForcePlace(Collision collision)
-    {
-        if (!isActiveAndEnabled ||
-            currentState is not PlayerStateForcePlace forcePlaceState)
-        {
-            return;
-        }
-
-        Player opponent =
-            collision.collider.GetComponentInParent<Player>();
-
-        if (!forcePlaceState.TryHit(opponent))
-        {
-            return;
-        }
-
-        // –½’†Œã‚à©•ª‚ª“¯‚¶ƒXƒe[ƒg‚È‚çA’Êíó‘Ô‚Ö–ß‚·B
-        if (currentState == forcePlaceState)
-        {
-            ChangeState("idle");
-        }
+        UpdateCommunicationInput();
     }
 
     public bool TryGetFieldTileBelow(float rayStartHeight, float rayDistance, LayerMask fieldLayer)
@@ -267,7 +300,7 @@ public class Player : MonoBehaviour
             {
                 OnStandingPiece?.ResetTileColor();
                 OnStandingPiece = FieldTile;
-                OnStandingPiece.LightUpTile();
+                //OnStandingPiece.LightUpTile();
 
                 Debug.DrawLine(origin, hit.point, Color.red, 1f);
                 return true;
@@ -309,10 +342,10 @@ public class Player : MonoBehaviour
             return false;
         }
 
-        // ’Êí‚Ì”z’u‚Æ“¯‚¶ƒXƒe[ƒg‚ğg‚¤B
+        // é€šå¸¸ã®é…ç½®ã¨åŒã˜ã‚¹ãƒ†ãƒ¼ãƒˆã‚’ä½¿ã†ã€‚
         ChangeState("place");
 
-        // ‹î‚Ì¶¬‚ÍƒAƒjƒ[ƒVƒ‡ƒ“Œã‚È‚Ì‚ÅAŠJn‚Å‚«‚½‚©Šm”F‚·‚éB
+        // é§’ã®ç”Ÿæˆã¯ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³å¾Œãªã®ã§ã€é–‹å§‹ã§ããŸã‹ç¢ºèªã™ã‚‹ã€‚
         return labpDevice != null && labpDevice.IsPlacing;
     }
 
@@ -320,10 +353,10 @@ public class Player : MonoBehaviour
     //---------------------------------------------------------------
     public void StartResult()
     {
-        // ResultŠJn‚Í’Êíó‘Ô‚Ö–ß‚·
+        // Resulté–‹å§‹æ™‚ã¯é€šå¸¸çŠ¶æ…‹ã¸æˆ»ã™
         ChangeState("idle");
 
-        // Î‚Ì”z’u‚Í‹Ö~
+        // çŸ³ã®é…ç½®ã¯ç¦æ­¢
         SetCanPlaceStone(false);
     }
 
@@ -334,31 +367,23 @@ public class Player : MonoBehaviour
                    == TurnStateType.Result;
     }
 
-    //ƒvƒŒƒCƒ„[ƒŠƒZƒbƒg
-    public void ResetBattle()
+    public bool IsBattleStart()
     {
-        // Î‚ğ’u‚¯‚éó‘Ô‚É–ß‚·
-        canPlaceStone = true;
-
-        // Œ»İ—§‚Á‚Ä‚¢‚éTile‚ÌƒnƒCƒ‰ƒCƒg‰ğœ
-        if (OnStandingPiece != null)
-        {
-            OnStandingPiece.ResetTileColor();
-            OnStandingPiece = null;
-        }
-
-        // Rigidbody’â~
-        if (TryGetComponent<Rigidbody>(out var rb))
-        {
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Vector3.zero;
-        }
-
-        // ’Êíó‘Ô‚Ö–ß‚·
-        ChangeState("idle");
+        return TurnManager.Instance != null &&
+               TurnManager.Instance.GetCurrentStateType()
+                   == TurnStateType.BattleStart;
     }
 
-    // Result’†‚ÌŠm”F“ü—Í
+    //ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãƒªã‚»ãƒƒãƒˆ
+    public void ResetBattle()
+    {
+        // ï¿½Î‚ï¿½uï¿½ï¿½ï¿½ï¿½ï¿½Ô‚É–ß‚ï¿½
+        SetCanPlaceStone(true);
+
+        Respawn();
+    }
+
+    // Resultä¸­ã®ç¢ºèªå…¥åŠ›
     private bool UpdateResultInput()
     {
         if (!IsResult())
@@ -375,5 +400,122 @@ public class Player : MonoBehaviour
 
         return true;
     }
+
+    // åˆæœŸä½ç½®ãƒ»åˆæœŸå›è»¢ã‚’ä¿å­˜
+    private void InitializeSpawnPoint()
+    {
+        initialPosition = transform.position;
+        initialRotation = transform.rotation;
+    }
+
+    private bool UpdateFallRespawn()
+    {
+        // è½ä¸‹ä¸­ã§ã¯ãªã„å ´åˆ
+        if (!isFalling)
+        {
+            if (transform.position.y < fallHeight)
+            {
+                isFalling = true;
+                fallTimer = respawnDelay;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        // è½ä¸‹ä¸­ã¯å¾©å¸°æ™‚é–“ã‚’ã‚«ã‚¦ãƒ³ãƒˆ
+        fallTimer -= Time.deltaTime;
+
+        if (fallTimer <= 0.0f)
+        {
+            Respawn();
+        }
+
+        // ã“ã®ãƒ•ãƒ¬ãƒ¼ãƒ ã¯é€šå¸¸æ“ä½œã‚’è¡Œã‚ãªã„
+        return true;
+    }
+
+    public void Respawn()
+    {
+        // è½ä¸‹çŠ¶æ…‹ã‚’è§£é™¤
+        isFalling = false;
+        fallTimer = 0.0f;
+
+        // ç¾åœ¨ã®ã‚¹ãƒ†ãƒ¼ãƒˆã‚’çµ‚äº†ã—ã¦é€šå¸¸çŠ¶æ…‹ã¸
+        ChangeState("idle");
+
+        // Rigidbodyã®é€Ÿåº¦ã‚’ãƒªã‚»ãƒƒãƒˆ
+        if (TryGetComponent<Rigidbody>(out var rb))
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+
+        // åˆæœŸä½ç½®ãƒ»å›è»¢ã«æˆ»ã™
+        transform.SetPositionAndRotation(initialPosition, initialRotation);
+
+        // è¶³å…ƒã®Tileã‚’ãƒªã‚»ãƒƒãƒˆ
+        if (OnStandingPiece != null)
+        {
+            OnStandingPiece.ResetTileColor();
+            OnStandingPiece = null;
+        // Deviceã¸ã®æŒ‡ç¤ºå…¥åŠ›
+        }
+    }
+    private void UpdateCommunicationInput()
+    {
+        if (labpDevice == null || input == null)
+        {
+            return;
+        }
+
+        // Commandãƒœã‚¿ãƒ³ã§é–‹é–‰ã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹
+        if (input.Command.Pressed)
+        {
+            if (labpDevice.IsCommandOpen())
+            {
+                labpDevice.CloseCommand();
+            }
+            else
+            {
+                labpDevice.OpenCommand();
+            }
+
+            return;
+        }
+
+        // æŒ‡ç¤ºUIãŒé–‰ã˜ã¦ã„ã‚‹å ´åˆ
+        if (!labpDevice.IsCommandOpen())
+        {
+            return;
+        }
+
+        // ã‚¹ãƒ†ã‚£ãƒƒã‚¯ã§æ–¹å‘ã‚’é¸æŠ
+        labpDevice.SelectCommandDirection(input.MoveValue);
+
+        // ç¢ºå®šãƒœã‚¿ãƒ³
+        if (input.Select.Pressed)
+        {
+            labpDevice.ConfirmCommand();
+        }
+    }
+
     //---------------------------------------------------------------
+
+    public void StartRunEffect()
+    {
+        if (runEffect != null && !runEffect.isPlaying)
+        {
+            runEffect.Play();
+        }
+    }
+
+    public void StopRunEffect()
+    {
+        if (runEffect != null && runEffect.isPlaying)
+        {
+            runEffect.Stop();
+        }
+    }
 }
