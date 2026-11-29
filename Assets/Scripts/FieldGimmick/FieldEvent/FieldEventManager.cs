@@ -50,6 +50,7 @@ public class FieldEventManager : MonoBehaviour
     private Transform generatedRoot;
     private float fieldSpacing;
 
+    private GameObject[] EventSound = new GameObject[5];
 
     public bool IsEventPlaying { get; private set; }
 
@@ -749,6 +750,14 @@ public class FieldEventManager : MonoBehaviour
 
         SetRotationHolo(data, false);
 
+        foreach (var sound in EventSound)
+        {
+            if (sound != null)
+            {
+                SEManager.Instance.StopSE(sound);
+            }
+        }
+
         if (!success)
         {
             Debug.LogError(
@@ -1009,7 +1018,14 @@ public class FieldEventManager : MonoBehaviour
 
         /* トリックルームの実行 */
         TrickRoomEffectManager.Instance?.PlayEffect();
-        
+
+        EventSound[0] = SEManager.Instance.PlaySE("Hacking_1");
+        EventSound[1] = SEManager.Instance.PlaySE("Hacking_2");
+        EventSound[2] = SEManager.Instance.PlaySE("Hacking_3");
+
+        EventSound[3] = SEManager.Instance.PlaySE("MoveField_1");
+        EventSound[4] = SEManager.Instance.PlaySE("MoveField_2");
+
         StartCoroutine(PlayFieldEvents(events));
 
         return true;

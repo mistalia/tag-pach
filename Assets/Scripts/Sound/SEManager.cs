@@ -172,6 +172,14 @@ public class SEManager : MonoBehaviour
             return null;
         }
 
+        int limit = Mathf.Max(1, _configDictionary[key].maxCapacity);
+
+        // 使用中の数が上限に達していたら、今回の再生を拒否
+        if (pool.CountActive >= limit)
+        {
+            return null;
+        }
+
         GameObject obj = pool.Get();
         obj.transform.position = position;
 

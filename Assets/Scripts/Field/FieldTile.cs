@@ -68,6 +68,10 @@ public class FieldTile : MonoBehaviour
         }
         PutedStone = stone;
 
+        SEManager.Instance.PlaySE("Koma_1", PutedStone.transform.position);
+        SEManager.Instance.PlaySE("Koma_2", PutedStone.transform.position);
+        SEManager.Instance.PlaySE("Koma_3", PutedStone.transform.position);
+
         var position = this.transform.position + new Vector3(0, (this.transform.localScale.y * 0.5f), 0);
         PutedStone.transform.position = position;
 
@@ -166,7 +170,12 @@ public class FieldTile : MonoBehaviour
         if (PutedStone != null)
         {
             FieldManager.Instance.SubtractStoneCount();
+
             EffectManager.Instance.PlayEffect("WarunokoSpawn", PutedStone.transform.position);
+
+            SEManager.Instance.PlaySE("Remove_1", PutedStone.transform.position);
+            SEManager.Instance.PlaySE("Remove_2", PutedStone.transform.position);
+
             Destroy(PutedStone.gameObject);
             PutedStone = null;
         }

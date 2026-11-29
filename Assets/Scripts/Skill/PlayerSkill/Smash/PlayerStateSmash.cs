@@ -59,6 +59,8 @@ public class PlayerStateSmash : PlayerState
         animator?.SetTrigger("tSmash");
         EffectManager.Instance?.PlayEffect("Smash_" + owner.PlayerName, owner.transform.position, owner.transform.rotation);
 
+        SEManager.Instance?.PlaySE("Smash_" + owner.PlayerName, owner.transform.position);
+
         // UŒ‚”ÍˆÍ‚ğ•\¦
         ShowAttackRange(owner);
 

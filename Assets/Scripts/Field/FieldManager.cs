@@ -268,6 +268,7 @@ public class FieldManager : MonoBehaviour
         }
 
         IsRemoveing = true;
+
         removeCoroutine = StartCoroutine(RemoveStoneRoutine(target));
     }
 

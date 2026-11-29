@@ -90,6 +90,7 @@ public sealed class TitleSceneController : MonoBehaviour
 
         isTransitioning = true;
         menuCanvasGroup.interactable = false;
+        SEManager.Instance?.PlaySE("Submit");
         StartCoroutine(LoadRegistrationScene(sessionPrefab));
     }
 
