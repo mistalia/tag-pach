@@ -76,8 +76,8 @@ MonoBehaviour:
   - seKey: ForcePlace_Osh
     audioClip: {fileID: 8300000, guid: 85832113ee49fcd4e9e718f45c375895, type: 3}
     volume: 0.5
-    pitch: 0
-    spatialBlend: 1
+    pitch: 1
+    spatialBlend: 0.5
     defaultCapacity: 1
     maxCapacity: 1
   - seKey: ForcePlace_Mag
@@ -205,4 +205,4 @@ MonoBehaviour:
     pitch: 1
     spatialBlend: 0
     defaultCapacity: 1
-    maxCapacity: 1
+    maxCapacity: 3
