@@ -100,6 +100,7 @@ public class PlayerStateForcePlace : PlayerState
         }
 
         animator?.SetTrigger("tForcePlace");
+
     }
 
     public override void UpdateState()
@@ -154,6 +155,11 @@ public class PlayerStateForcePlace : PlayerState
         {
             return;
         }
+
+        Debug.Log("ForcePlace_" + owner.PlayerName);
+        var effectOffset = owner.transform.position + owner.transform.forward * settings.HitForwardOffset;
+        EffectManager.Instance?.PlayEffect("ForcePlace_" + owner.PlayerName, effectOffset, owner.transform.rotation);
+        SEManager.Instance?.PlaySE("ForcePlace_" + owner.PlayerName, owner.transform.position);
 
         // 攻撃判定を1回だけ実行
         if (TurnManager.Instance != null) 
@@ -221,7 +227,7 @@ public class PlayerStateForcePlace : PlayerState
             {
                 return false;
             }
-
+            opponent.AddKnockback(owner.transform.forward, settings.KnockbackDistance, settings.KnockbackSpeed, settings.KnockbackStunDuration);
             Debug.Log("ForcePlace命中：相手の駒を強制配置", owner);
 
             return true;

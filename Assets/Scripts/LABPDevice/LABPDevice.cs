@@ -11,9 +11,13 @@ public class LABPDevice : MonoBehaviour
     [SerializeField] private string spawnEffectKey = "Spawn_";
     public string GetSpawnEffectKey() => spawnEffectKey;
     [SerializeField] private string placeEffectKey = "Place_";
+
+    [SerializeField] private string deviceKey = "Gasha";
     public string GetPlaceEffectKey() => placeEffectKey;
 
     private LABPCommunication communication;
+
+    private LABPCommandPointController pointController;
 
     private LABPState currentState;
 
@@ -42,6 +46,13 @@ public class LABPDevice : MonoBehaviour
         if (communication == null)
         {
             Debug.LogError("LABPDevice: LABPCommunication is not found", this);
+        }
+
+        pointController = GetComponent<LABPCommandPointController>();
+
+        if (pointController == null)
+        {
+            Debug.LogError("LABPDevice: LABPCommandPointController is not found", this);
         }
         //-------------------------------------------------------------------
 
@@ -163,6 +174,61 @@ public class LABPDevice : MonoBehaviour
     {
         return currentState is LABP_Command;
     }
+
+
+    // =====================================
+    // 新しい位置指定コマンド
+    // =====================================
+
+    public void OpenPointCommand()
+    {
+        if (IsCommanding() || IsPlacing ||
+            IsCommandOpen())
+        {
+            return;
+        }
+
+        pointController?.OpenCommand();
+    }
+
+    public void SelectPointPosition(Vector2 input)
+    {
+        pointController?.SelectPosition(input);
+    }
+
+    public void ConfirmPointCommand()
+    {
+        pointController?.ConfirmCommand();
+    }
+
+    public void ClosePointCommand()
+    {
+        pointController?.CloseCommand();
+    }
+
+    public bool IsPointCommandOpen()
+    {
+        return pointController != null &&
+               pointController.IsCommandOpen;
+    }
+
+    public bool HasConfirmedPoint()
+    {
+        return pointController != null &&
+               pointController.HasConfirmedPosition();
+    }
+
+    public Vector3 GetCommandPointPosition()
+    {
+        return pointController != null
+            ? pointController.GetTargetPosition()
+            : Vector3.zero;
+    }
+
+    public Player GetPlayer()
+    {
+        return player;
+    }
     //-------------------------------------------------------------------
 
     public void PlayMoveEffect()
@@ -179,5 +245,12 @@ public class LABPDevice : MonoBehaviour
         {
             MoveEffect.Stop();
         }
+    }
+
+    public void PlaySearch()
+    {
+        animator?.SetTrigger("tSearch");
+        SEManager.Instance?.PlaySE("Search", player.transform.position);
+        EffectManager.Instance?.PlayEffect("Search_" + deviceKey, player.transform.position);
     }
 }

@@ -30,6 +30,10 @@ public class RandomRemoveEvent : MonoBehaviour
         if (Random.value < currentProbability)
         {
             // ランダムに石を削除する処理
+
+            SEManager.Instance.PlaySE("Hacking_2");
+            SEManager.Instance.PlaySE("Hacking_3");
+
             FieldManager.Instance.RandomRemove(Mathf.CeilToInt(eventRemoveRate * FieldManager.Instance.GetStoneCount()));
 
             // 確率をリセットする

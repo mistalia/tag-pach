@@ -16,6 +16,8 @@ TagManager:
   - 
   - LivePanel
   - 
+  - Space
+  - Foreground
   - 
   - 
   - 
@@ -35,9 +37,7 @@ TagManager:
   - 
   - 
   - 
-  - 
-  - 
-  - 
+  - ResultOpponent
   - 
   m_SortingLayers:
   - name: Default

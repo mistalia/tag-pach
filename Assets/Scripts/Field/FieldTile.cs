@@ -18,6 +18,10 @@ public class FieldTile : MonoBehaviour
     [SerializeField]private Vector2Int coordinate;
     public Stone PutedStone {get; private set; } = null;
 
+    [Header("フレームの発光")]
+    [SerializeField, Min(0f)]
+    private float frameIntensity = 3f;
+
     private Material defaultMaterial;
     private Color defaultColor;
 
@@ -37,18 +41,22 @@ public class FieldTile : MonoBehaviour
 
     private void Update()
     {
-        if (holo)
+        if (holo || meshRenderer == null)
         {
             return;
         }
 
-        if (PutedStone != null)
+        Color color = defaultColor;
+
+        if (PutedStone != null && PutedStone.Owner != null)
         {
             if(PutedStone.IsTransitioning)
             {
-                meshRenderer.material.SetColor("_Base_Color", Color.Lerp(PutedStone.Owner.TeamColor, defaultColor,PutedStone.CurrentProg));
+                color =  Color.Lerp(PutedStone.Owner.TeamColor, defaultColor,PutedStone.CurrentProg);
             }
         }
+
+        meshRenderer.material.SetColor("_Base_Color", color);
     }
 
     public bool PutStone(Stone stone, string effectColor = null)
@@ -59,6 +67,10 @@ public class FieldTile : MonoBehaviour
             return false;
         }
         PutedStone = stone;
+
+        SEManager.Instance.PlaySE("Koma_1", PutedStone.transform.position);
+        SEManager.Instance.PlaySE("Koma_2", PutedStone.transform.position);
+        SEManager.Instance.PlaySE("Koma_3", PutedStone.transform.position);
 
         var position = this.transform.position + new Vector3(0, (this.transform.localScale.y * 0.5f), 0);
         PutedStone.transform.position = position;
@@ -131,10 +143,12 @@ public class FieldTile : MonoBehaviour
         if (PutedStone && PutedStone.IsTransitioning)
         {
             meshRenderer.material.SetColor("_Base_Color", Color.Lerp(PutedStone.Owner.TeamColor, highlightColor, PutedStone.CurrentProg));
-            
+
         }
-        
-        meshRenderer.material.SetColor("_Base_Color", highlightColor);
+        else
+        {
+            meshRenderer.material.SetColor("_Base_Color", highlightColor);
+        }
     }
 
     public void ResetTileColor()
@@ -156,6 +170,12 @@ public class FieldTile : MonoBehaviour
         if (PutedStone != null)
         {
             FieldManager.Instance.SubtractStoneCount();
+
+            EffectManager.Instance.PlayEffect("WarunokoSpawn", PutedStone.transform.position);
+
+            SEManager.Instance.PlaySE("Remove_1", PutedStone.transform.position);
+            SEManager.Instance.PlaySE("Remove_2", PutedStone.transform.position);
+
             Destroy(PutedStone.gameObject);
             PutedStone = null;
         }
@@ -168,6 +188,8 @@ public class FieldTile : MonoBehaviour
             return;
         }
 
+        holo = active;
+
         if (active)
         {
             meshRenderer.material = holoMaterial;
@@ -176,14 +198,16 @@ public class FieldTile : MonoBehaviour
         {
             // ホログラム終了時は必ず通常マテリアルへ
             meshRenderer.material = defaultMaterial;
-        }
 
-        holo = active;
-        
+            // 回転前のハイライト色をリセット
+            ResetTileColor();
+        }
     }
 
     public void SetFrameColor(Color color)
     {
-        meshRenderer.material.SetColor("_Frame_Color", color);
+        Color hdrCol = new Color(color.r * frameIntensity, color.g * frameIntensity, color.b * frameIntensity);
+
+        meshRenderer.material.SetColor("_Frame_Color", hdrCol);
     }
 }

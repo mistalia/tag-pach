@@ -268,6 +268,7 @@ public class FieldManager : MonoBehaviour
         }
 
         IsRemoveing = true;
+
         removeCoroutine = StartCoroutine(RemoveStoneRoutine(target));
     }
 
@@ -367,6 +368,19 @@ public class FieldManager : MonoBehaviour
                 continue;
             }
             tile.SetFrameColor(color);
+        }
+    }
+
+    public void ResetAllTileColors()
+    {
+        foreach (FieldTile tile in FieldTile)
+        {
+            if (tile == null)
+            {
+                continue;
+            }
+
+            tile.ResetTileColor();
         }
     }
 }

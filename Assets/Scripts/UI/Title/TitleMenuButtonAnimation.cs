@@ -46,8 +46,16 @@ public sealed class TitleMenuButtonAnimation : MonoBehaviour, ISelectHandler, ID
 
     public void OnSelect(BaseEventData eventData)
     {
+        bool shouldPlaySound = !isSelected && button != null && button.IsInteractable();
+
         isSelected = true;
         ApplySelectionVisual();
+
+        
+        if (shouldPlaySound)
+        {
+            SEManager.Instance?.PlaySE("Cursor");
+        }
     }
 
     public void OnDeselect(BaseEventData eventData)

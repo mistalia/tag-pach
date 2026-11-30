@@ -22,6 +22,10 @@ public class Player : MonoBehaviour
     [SerializeField] private LABPDevice labpDevice;
     [SerializeField] private GameObject rootDisableObj;
     [SerializeField] private ParticleSystem runEffect;
+    [SerializeField] private string playerName = "Mag";
+    public string PlayerName { get; private set; }
+    [SerializeField] public ImpactFeedbackProfile impactFeedbackProfile;
+    public ImpactFeedbackProfile ImpactFeedbackProfile  { get; private set; } = null;
 
     public readonly float moveDeadzone = 0.3f; // 移動入力のデッドゾーン
 
@@ -82,6 +86,11 @@ public class Player : MonoBehaviour
             }
         }
 
+        if(impactFeedbackProfile)
+        {
+            ImpactFeedbackProfile = impactFeedbackProfile;
+        }
+
         // ステータスのコピーインスタンスを生成
         stateList.CreateRunTimeCopies();
 
@@ -89,6 +98,8 @@ public class Player : MonoBehaviour
 
         // 初期位置・初期回転を保存
         InitializeSpawnPoint();
+
+        PlayerName = playerName;
     }
 
     void Start()
@@ -265,6 +276,7 @@ public class Player : MonoBehaviour
             input.ForcePlace.Pressed && 
             forcePlaceEnable)
         {
+            //animator?.SetTrigger("tForcePlace");
             ChangeState("forcePlace");
             return;
         }
@@ -273,6 +285,7 @@ public class Player : MonoBehaviour
             input.Attack.Pressed &&
             smashEnable)
         {
+
             ChangeState("smash");
             return;
         }
@@ -284,7 +297,9 @@ public class Player : MonoBehaviour
             ChangeState("place");
         }
 
-        UpdateCommunicationInput();
+  
+        UpdatePointCommandInput();
+
     }
 
     public bool TryGetFieldTileBelow(float rayStartHeight, float rayDistance, LayerMask fieldLayer)
@@ -341,7 +356,8 @@ public class Player : MonoBehaviour
         {
             return false;
         }
-
+        animator?.SetTrigger("tDamage");
+        EffectManager.Instance?.PlayEffect("Damage", transform.position, Quaternion.identity);
         // 通常の配置と同じステートを使う。
         ChangeState("place");
 
@@ -460,44 +476,44 @@ public class Player : MonoBehaviour
         {
             OnStandingPiece.ResetTileColor();
             OnStandingPiece = null;
-        // Deviceへの指示入力
         }
     }
-    private void UpdateCommunicationInput()
+
+    // Deviceへの指示入力
+    private void UpdatePointCommandInput()
     {
         if (labpDevice == null || input == null)
         {
             return;
         }
 
-        // Commandボタンで開閉を切り替える
+        // コマンドボタンで開閉
         if (input.Command.Pressed)
         {
-            if (labpDevice.IsCommandOpen())
+            if (labpDevice.IsPointCommandOpen())
             {
-                labpDevice.CloseCommand();
+                labpDevice.ClosePointCommand();
             }
             else
             {
-                labpDevice.OpenCommand();
+                labpDevice.OpenPointCommand();
             }
 
             return;
         }
 
-        // 指示UIが閉じている場合
-        if (!labpDevice.IsCommandOpen())
+        if (!labpDevice.IsPointCommandOpen())
         {
             return;
         }
 
-        // スティックで方向を選択
-        labpDevice.SelectCommandDirection(input.MoveValue);
+        // マーカーを移動
+        labpDevice.SelectPointPosition(input.CommandMoveValue);
 
-        // 確定ボタン
+        // 確定
         if (input.Select.Pressed)
         {
-            labpDevice.ConfirmCommand();
+            labpDevice.ConfirmPointCommand();
         }
     }
 
