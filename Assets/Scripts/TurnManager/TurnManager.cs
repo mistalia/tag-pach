@@ -660,6 +660,22 @@ public class TurnManager : MonoBehaviour
         GUI.Label(new Rect(10, 70, 300, 30), $"ATTACK : {GetPlayerName(currentAttackPlayer)}");
         GUI.Label(new Rect(10, 100, 300, 30), $"STATE : {currentStateType}");
 
+        // 次のフィールドイベント情報
+        FieldEventManager eventManager = FieldEventManager.Instance;
+
+        if (eventManager != null)
+        {
+            int remainingTurns = eventManager.GetTurnsUntilNextEvent();
+            string eventName = eventManager.GetNextEventName();
+
+            // 残り1ターンの場合は赤色で表示
+            GUI.color = remainingTurns == 1 ? Color.red : Color.black;
+
+            GUI.Label(new Rect(10, 130, 300, 30), $"NEXT EVENT : {eventName}");
+
+            GUI.Label(new Rect(10, 160, 300, 30), $"EVENT IN : {(remainingTurns >= 0 ? remainingTurns.ToString() : "None")}");
+        }
+
         GUI.color = Color.white;
     }
 
