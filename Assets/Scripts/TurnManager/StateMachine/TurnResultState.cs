@@ -85,10 +85,12 @@ public class TurnResultState : TurnBaseState
 
         if (player == manager.GetPlayer1())
         {
+            gameEndUI.SetPlayerButtonColor(true, 1, player.TeamColor);
             player1Ready = true;
         }
         else if (player == manager.GetPlayer2())
         {
+            gameEndUI.SetPlayerButtonColor(true, 2, player.TeamColor);
             player2Ready = true;
         }
     }

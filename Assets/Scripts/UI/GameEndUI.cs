@@ -2,12 +2,20 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class GameEndUI : MonoBehaviour
 {
     [Header("Reference")]
     [SerializeField] private TMP_Text messageText;
     [SerializeField] private GameObject messageRoot;
+    [SerializeField] private Image player1Button;
+    [SerializeField] private Image player1Guid;
+    [SerializeField] private Image player2Button;
+    [SerializeField] private Image player2Guid;
+
+    [SerializeField] private Sprite guideSprite;
+    [SerializeField] private Sprite submitSprite;
 
     [Header("Message")]
     [SerializeField] private string winFormat = "{0} WIN!";
@@ -127,10 +135,53 @@ public class GameEndUI : MonoBehaviour
         {
             messageRoot.SetActive(false);
         }
+
+        SetPlayerButtonColor(false, 1, Color.gray);
+        SetPlayerButtonColor(false, 2, Color.gray);
     }
 
     private void OnDisable()
     {
         Hide();
+    }
+
+    public void SetPlayerButtonColor(bool submit, int player , Color color = default)
+    {
+        if (player == 0)
+        {
+            return;
+        }
+        
+        if(submit)
+        {
+            if (player == 1 && player1Button != null)
+            {
+                player1Button.color = color;
+                player1Guid.sprite = submitSprite;
+                player1Guid.color = Color.green;
+            }
+            else if (player == 2 && player2Button != null)
+            {
+                player2Button.color = color;
+                player2Guid.sprite = submitSprite;
+                player2Guid.color = Color.green;
+            }
+        }
+        else
+        {
+            if (player == 1 && player1Guid != null)
+            {
+                player1Button.color = Color.gray;
+                player1Guid.sprite = guideSprite;
+                player1Guid.color = Color.white;
+            }
+            else if (player == 2 && player2Guid != null)
+            {
+                player2Button.color = Color.gray;
+                player2Guid.sprite = guideSprite;
+                player2Guid.color = Color.white;
+            }
+        }
+
     }
 }

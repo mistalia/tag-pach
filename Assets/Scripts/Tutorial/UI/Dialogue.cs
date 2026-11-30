@@ -68,11 +68,15 @@ public class Dialogue : MonoBehaviour
                     TypeCoroutine = null;
                 }
 
+                SEManager.Instance?.PlaySE("Submit");
+
                 messageBox.maxVisibleCharacters = int.MaxValue;
                 isTyping = false;
             }
             else
             {
+                SEManager.Instance?.PlaySE("Submit");
+
                 if (dialogueData.Count > 0 && currentLineIndex < dialogueData.Count - 1)
                 {
                     ++currentLineIndex;

@@ -250,6 +250,7 @@ public class LABPDevice : MonoBehaviour
     public void PlaySearch()
     {
         animator?.SetTrigger("tSearch");
+        SEManager.Instance?.PlaySE("Search", player.transform.position);
         EffectManager.Instance?.PlayEffect("Search_" + deviceKey, player.transform.position);
     }
 }
