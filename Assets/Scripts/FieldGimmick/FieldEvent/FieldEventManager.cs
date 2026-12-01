@@ -1239,5 +1239,79 @@ public class FieldEventManager : MonoBehaviour
 
         return GetNextEventType(turnCount)?.ToString() ?? "None";
     }
+
+    //Debug用に指定したイベントを強制実行する
+    private bool ForceStartEvent(FieldRotationType type)
+    {
+        if (IsEventPlaying || IsRotating)
+        {
+            return false;
+        }
+
+        if (!FindFieldReference() ||
+            fieldManager.IsRemoveing ||
+            SEManager.Instance == null)
+        {
+            return false;
+        }
+
+        IsEventPlaying = true;
+
+        // トリックルーム演出
+        TrickRoomEffectManager.Instance?.PlayEffect();
+
+        // SE再生
+        EventSound[0] = SEManager.Instance.PlaySE("Hacking_1");
+        EventSound[1] = SEManager.Instance.PlaySE("Hacking_2");
+        EventSound[2] = SEManager.Instance.PlaySE("Hacking_3");
+
+        EventSound[3] = SEManager.Instance.PlaySE("MoveField_1");
+        EventSound[4] = SEManager.Instance.PlaySE("MoveField_2");
+
+        // 指定したイベントを実行
+        StartCoroutine(
+            PlayFieldEvents(
+                new List<FieldRotationType> { type }
+            )
+        );
+
+        return true;
+    }
+
+    // F3：全体回転
+    public bool ForceWholeEvent()
+    {
+        return ForceStartEvent(FieldRotationType.Whole);
+    }
+
+    // F4：左右分割回転
+    public bool ForceLeftRightEvent()
+    {
+        return ForceStartEvent(FieldRotationType.LeftRight);
+    }
+
+    // F5：上下分割回転
+    public bool ForceTopBottomEvent()
+    {
+        return ForceStartEvent(FieldRotationType.TopBottom);
+    }
+
+    // F6：4分割回転
+    public bool ForceFourSectionsEvent()
+    {
+        return ForceStartEvent(FieldRotationType.FourSections);
+    }
+
+    // F7：4領域循環移動
+    public bool ForceFourCycleEvent()
+    {
+        return ForceStartEvent(FieldRotationType.FourCycle);
+    }
+
+    // F8：ランダム回転
+    public bool ForceRandomEvent()
+    {
+        return ForceStartEvent(FieldRotationType.Random);
+    }
 }
 

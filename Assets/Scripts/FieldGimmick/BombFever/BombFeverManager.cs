@@ -224,4 +224,37 @@ public sealed class BombFeverManager : MonoBehaviour
         feverRemainingTime = 0.0f;
         nextDropTimer = 0.0f;
     }
+
+    // Debug用にFeverを強制開始する
+    public bool ForceStartFever()
+    {
+        TurnManager turnManager = TurnManager.Instance;
+
+        if (turnManager == null ||
+            !isActiveAndEnabled ||
+            settings == null ||
+            bombSpawner == null ||
+            !CanUpdateFever(turnManager))
+        {
+            return false;
+        }
+
+        // 初期化完了前は実行しない
+        if (observedTurnManager != turnManager ||
+            !isBattlePrepared ||
+            !wasBattleStarted)
+        {
+            return false;
+        }
+
+        // 既にFever中なら実行しない
+        if (isFeverActive)
+        {
+            return false;
+        }
+
+        StartFever();
+
+        return true;
+    }
 }
