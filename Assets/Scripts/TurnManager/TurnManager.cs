@@ -640,6 +640,14 @@ public class TurnManager : MonoBehaviour
         currentAttackPlayer.SetCanPlaceStone(true);
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
 #if UNITY_EDITOR
 
     private void OnGUI()

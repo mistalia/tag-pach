@@ -237,6 +237,14 @@ public class BattleManager : MonoBehaviour
         return battleWinner;
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
 #if UNITY_EDITOR
 
     private void OnGUI()
