@@ -46,4 +46,17 @@ public class GameSystem : MonoBehaviour
             Instantiate(config.managerPrefab, transform);
         }
     }
+
+    public void DestroyGameSystem()
+    {
+        Destroy(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
 }

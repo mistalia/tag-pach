@@ -183,6 +183,9 @@ public class BattleManager : MonoBehaviour
 
         ResetBattle();
         SceneManager.LoadScene("ResultScene", LoadSceneMode.Additive);
+
+        // GameSystem‚ÆŽqManager‚ð”jŠü
+        GameSystem.Instance?.DestroyGameSystem();
     }
 
     // ========================================
