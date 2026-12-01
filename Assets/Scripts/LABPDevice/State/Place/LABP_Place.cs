@@ -30,7 +30,7 @@ public class LABP_Place : LABPState
     {
         base.EnterState(owner, animator, player);
 
-        owner.CloseCommand();
+        owner.ClosePointCommand();
 
         currentPlaceState = PlaceState.None;
 

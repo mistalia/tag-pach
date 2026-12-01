@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class GameSystem : MonoBehaviour
 {
@@ -46,4 +47,115 @@ public class GameSystem : MonoBehaviour
             Instantiate(config.managerPrefab, transform);
         }
     }
+
+    public void DestroyGameSystem()
+    {
+        Destroy(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
+
+
+
+    // ========================================
+    // Debug Settings
+    // ========================================
+
+    [Header("Debug Event Settings")]
+    [SerializeField]
+    private bool enableDebugEvents = false;
+
+    // ========================================
+    // Debug Input
+    // ========================================
+
+    private void Update()
+    {
+        UpdateDebugEventInput();
+    }
+
+    private void UpdateDebugEventInput()
+    {
+        if (!enableDebugEvents)
+            return;
+
+        Keyboard keyboard = Keyboard.current;
+
+        if (keyboard == null)
+            return;
+
+        TurnManager turnManager = TurnManager.Instance;
+
+        // バトル中のみ実行可能
+        if (turnManager == null ||
+            !turnManager.IsBattleStarted() ||
+            turnManager.IsBattlePaused() ||
+            turnManager.GetCurrentStateType() != TurnStateType.Playing ||
+            Time.timeScale <= 0.0f)
+        {
+            return;
+        }
+
+        FieldEventManager fieldEventManager =
+            FieldEventManager.Instance;
+
+        // F1：ランダムリムーブ
+        if (keyboard.f1Key.wasPressedThisFrame)
+        {
+            Debug.Log("Debug: Force Random Remove Event");
+            RandomRemoveEvent.Instance?.ForceRandomRemoveEvent();
+        }
+
+        // F2：Bomb Fever
+        else if (keyboard.f2Key.wasPressedThisFrame)
+        {
+            GetComponentInChildren<BombFeverManager>()
+                ?.ForceStartFever();
+        }
+
+        // F3：全体回転
+        else if (keyboard.f3Key.wasPressedThisFrame)
+        {
+            fieldEventManager?.ForceWholeEvent();
+        }
+
+        // F4：左右分割回転
+        else if (keyboard.f4Key.wasPressedThisFrame)
+        {
+            fieldEventManager?.ForceLeftRightEvent();
+        }
+
+        // F5：上下分割回転
+        else if (keyboard.f5Key.wasPressedThisFrame)
+        {
+            fieldEventManager?.ForceTopBottomEvent();
+        }
+
+        // F6：4分割回転
+        else if (keyboard.f6Key.wasPressedThisFrame)
+        {
+            fieldEventManager?.ForceFourSectionsEvent();
+        }
+
+        // F7：4領域循環移動
+        else if (keyboard.f7Key.wasPressedThisFrame)
+        {
+            fieldEventManager?.ForceFourCycleEvent();
+        }
+
+        // F8：ランダム回転
+        else if (keyboard.f8Key.wasPressedThisFrame)
+        {
+            fieldEventManager?.ForceRandomEvent();
+        }
+    }
+
+
 }

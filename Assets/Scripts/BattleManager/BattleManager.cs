@@ -183,6 +183,9 @@ public class BattleManager : MonoBehaviour
 
         ResetBattle();
         SceneManager.LoadScene("ResultScene", LoadSceneMode.Additive);
+
+        // GameSystem‚ÆŽqManager‚ð”jŠü
+        GameSystem.Instance?.DestroyGameSystem();
     }
 
     // ========================================
@@ -232,6 +235,14 @@ public class BattleManager : MonoBehaviour
     public Player GetBattleWinner()
     {
         return battleWinner;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
     }
 
 #if UNITY_EDITOR
