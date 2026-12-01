@@ -58,6 +58,10 @@ public class FieldEventManager : MonoBehaviour
     [SerializeField]
     private List<FieldEventConfig> turnEventConfigs = new List<FieldEventConfig>();
 
+    // イベントのループ設定
+    [SerializeField]
+    private bool loopTurnEvents = true;
+
     // 実行済みイベントの管理
     private HashSet<int> executedEventIndices = new HashSet<int>();
 
@@ -967,16 +971,16 @@ public class FieldEventManager : MonoBehaviour
 
     public bool HasTurnEvent(int turnCount)
     {
-        for (int i = 0; i < turnEventConfigs.Count; i++)
-        {
-            FieldEventConfig config = turnEventConfigs[i];
+        int eventTurn = GetEventTurn(turnCount);
 
-            if (config == null || executedEventIndices.Contains(i))
+        foreach (FieldEventConfig config in turnEventConfigs)
+        {
+            if (config == null)
             {
                 continue;
             }
 
-            if (config.turn == turnCount)
+            if (config.turn == eventTurn)
             {
                 return true;
             }
@@ -997,11 +1001,13 @@ public class FieldEventManager : MonoBehaviour
             return false;
         }
 
+        int eventTurn = GetEventTurn(turnCount);
+
         List<FieldRotationType> events = new List<FieldRotationType>();
 
         foreach (FieldEventConfig config in turnEventConfigs)
         {
-            if (config == null || config.turn != turnCount)
+            if (config == null || config.turn != eventTurn)
             {
                 continue;
             }
@@ -1135,6 +1141,128 @@ public class FieldEventManager : MonoBehaviour
         };
 
         return types[Random.Range(0, types.Length)];
+    }
+
+    private int GetEventTurn(int turnCount)
+    {
+        if (!loopTurnEvents || turnCount <= 0)
+        {
+            return turnCount;
+        }
+
+        int maxEventTurn = GetMaxEventTurn();
+
+        if (maxEventTurn <= 0)
+        {
+            return turnCount;
+        }
+
+        return (turnCount - 1) % maxEventTurn + 1;
+    }
+
+    private int GetMaxEventTurn()
+    {
+        int maxEventTurn = 0;
+
+        foreach (FieldEventConfig config in turnEventConfigs)
+        {
+            if (config == null)
+            {
+                continue;
+            }
+
+            maxEventTurn = Mathf.Max(maxEventTurn, config.turn);
+        }
+
+        return maxEventTurn;
+    }
+
+    private bool TryGetNextEvent(
+    int turnCount,
+    out FieldEventConfig nextEvent,
+    out int remainingTurns)
+    {
+        nextEvent = null;
+        remainingTurns = int.MaxValue;
+
+        int eventTurn = GetEventTurn(turnCount);
+        int maxEventTurn = GetMaxEventTurn();
+
+        foreach (FieldEventConfig config in turnEventConfigs)
+        {
+            if (config == null || config.turn <= 0)
+            {
+                continue;
+            }
+
+            int distance = config.turn - eventTurn;
+
+            // 現在のターン以前のイベント
+            if (distance <= 0)
+            {
+                if (!loopTurnEvents || maxEventTurn <= 0)
+                {
+                    continue;
+                }
+
+                // 次の周期のイベントとして計算
+                distance += maxEventTurn;
+            }
+
+            // 最も近いイベントを取得
+            if (distance < remainingTurns)
+            {
+                remainingTurns = distance;
+                nextEvent = config;
+            }
+        }
+
+        if (nextEvent == null)
+        {
+            remainingTurns = -1;
+            return false;
+        }
+
+        return true;
+    }
+
+    public FieldRotationType? GetNextEventType(int turnCount)
+    {
+        if (TryGetNextEvent(turnCount, out var nextEvent, out _))
+        {
+            return nextEvent.eventType;
+        }
+
+        return null;
+    }
+
+    public int GetTurnsUntilNextEvent()
+    {
+        if (TurnManager.Instance == null)
+        {
+            return -1;
+        }
+
+        int turnCount = TurnManager.Instance.GetTurnCount();
+
+        if (TryGetNextEvent(turnCount, out _, out int remainingTurns))
+        {
+            return remainingTurns;
+        }
+
+        return -1;
+    }
+
+    public string GetNextEventName()
+    {
+        if (TurnManager.Instance == null)
+        {
+            return "None";
+        }
+
+        int turnCount = TurnManager.Instance.GetTurnCount();
+
+        return GetNextEventType(turnCount)?.ToString() ?? "None";
     }
 }
 
