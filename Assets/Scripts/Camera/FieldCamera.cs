@@ -184,4 +184,12 @@ public class FieldCamera : MonoBehaviour
 
         transform.position = originalPosition;
     }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
 }
