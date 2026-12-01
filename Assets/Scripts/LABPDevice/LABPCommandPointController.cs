@@ -97,6 +97,17 @@ public class LABPCommandPointController : MonoBehaviour
         }
     }
 
+    public void ShowPin()
+    {
+        if (commandPoint == null ||
+            !commandPoint.IsConfirmed)
+        {
+            return;
+        }
+
+        commandPoint.ShowPin();
+    }
+
     // =====================================
     // Šm’èˆÊ’u‚ðŽæ“¾
     // =====================================

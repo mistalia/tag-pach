@@ -105,7 +105,10 @@ public class Player : MonoBehaviour
     void Start()
     {
         //---------------------------------------------------------------
-        TurnManager.Instance?.RegisterPlayer(this);
+        if (TurnManager.Instance != null)
+        {
+            TurnManager.Instance.RegisterPlayer(this);
+        }
         //---------------------------------------------------------------
 
         ChangeState(initializeStatekey);
@@ -487,12 +490,19 @@ public class Player : MonoBehaviour
             return;
         }
 
+        // Command実行中・駒配置中は操作禁止
+        if (labpDevice.IsCommanding() ||
+            labpDevice.IsPlacing)
+        {
+            return;
+        }
+
         // コマンドボタンで開閉
         if (input.Command.Pressed)
         {
             if (labpDevice.IsPointCommandOpen())
             {
-                labpDevice.ClosePointCommand();
+                labpDevice.ConfirmPointCommand();
             }
             else
             {
@@ -513,7 +523,7 @@ public class Player : MonoBehaviour
         // 確定
         if (input.Select.Pressed)
         {
-            labpDevice.ConfirmPointCommand();
+            labpDevice.ClosePointCommand();
         }
     }
 

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Stone : MonoBehaviour
@@ -32,6 +33,20 @@ public class Stone : MonoBehaviour
 
     [Header("Animation")]
     [SerializeField] private Animator animator;
+
+    [Header("Stone Rotation Animation")]
+    [SerializeField, Min(0f)]
+    private float stoneJumpDuration = 0.3f;
+
+    [SerializeField, Min(0f)]
+    private float stoneRotationDuration = 0.5f;
+
+    [SerializeField, Min(0f)]
+    private float stoneFallDuration = 0.3f;
+
+    private bool isRotationAnimating;
+
+    public bool IsRotationAnimating => isRotationAnimating;
 
     private sealed class RimTarget
     {
@@ -315,5 +330,76 @@ public class Stone : MonoBehaviour
             return;
 
         SetHolo(false);
+    }
+
+    public void PlayRotationAnimation()
+    {
+        if (isRotationAnimating || !isActiveAndEnabled)
+        {
+            return;
+        }
+
+        StartCoroutine(RotationAnimationRoutine());
+    }
+
+    private IEnumerator RotationAnimationRoutine()
+    {
+        isRotationAnimating = true;
+
+        Quaternion startRotation = transform.rotation;
+
+        // =====================================
+        // 1. ジャンプ
+        // =====================================
+
+        animator?.SetBool("bRotate", true);
+
+        yield return new WaitForSeconds(stoneJumpDuration);
+
+        // =====================================
+        // 2. 空中回転
+        // =====================================
+
+        float elapsed = 0.0f;
+
+        while (elapsed < stoneRotationDuration)
+        {
+            elapsed += Time.deltaTime;
+
+            float t = Mathf.Clamp01(
+                elapsed / stoneRotationDuration
+            );
+
+            float smoothT = Mathf.SmoothStep(
+                0.0f,
+                1.0f,
+                t
+            );
+
+            transform.rotation =
+                Quaternion.AngleAxis(
+                    180.0f * smoothT,
+                    Vector3.up
+                ) * startRotation;
+
+            yield return null;
+        }
+
+        // 最終角度を確定
+        transform.rotation =
+            Quaternion.AngleAxis(
+                180.0f,
+                Vector3.up
+            ) * startRotation;
+
+        // =====================================
+        // 3. 落下
+        // =====================================
+
+        animator?.SetBool("bRotate", false);
+
+        yield return new WaitForSeconds(stoneFallDuration);
+
+        isRotationAnimating = false;
     }
 }

@@ -72,4 +72,47 @@ public class RandomRemoveEvent : MonoBehaviour
         eventProbability -= eventProbabilityIncrease;
     }
 
+    // Debug用にランダム削除イベントを強制実行する
+    public bool ForceRandomRemoveEvent()
+    {
+        FieldManager fieldManager = FieldManager.Instance;
+
+        if (fieldManager == null ||
+            fieldManager.IsRemoveing)
+        {
+            return false;
+        }
+
+        FieldEventManager fieldEventManager =
+            FieldEventManager.Instance;
+
+        // フィールドイベント中は実行しない
+        if (fieldEventManager != null &&
+            (fieldEventManager.IsRotating ||
+             fieldEventManager.IsEventPlaying))
+        {
+            return false;
+        }
+
+        int stoneCount = fieldManager.GetStoneCount();
+
+        if (stoneCount <= 0)
+        {
+            return false;
+        }
+
+        // SE再生
+        SEManager.Instance?.PlaySE("Hacking_2");
+        SEManager.Instance?.PlaySE("Hacking_3");
+
+        // 確率判定なしでランダム削除
+        fieldManager.RandomRemove(
+            Mathf.CeilToInt(eventRemoveRate * stoneCount)
+        );
+
+        ResetEventProbability();
+
+        return true;
+    }
+
 }

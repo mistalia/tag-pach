@@ -15,8 +15,6 @@ public class LABPDevice : MonoBehaviour
     [SerializeField] private string deviceKey = "Gasha";
     public string GetPlaceEffectKey() => placeEffectKey;
 
-    private LABPCommunication communication;
-
     private LABPCommandPointController pointController;
 
     private LABPState currentState;
@@ -41,13 +39,6 @@ public class LABPDevice : MonoBehaviour
         }
 
         //------------------------------------------------------------------- 
-        communication = GetComponent<LABPCommunication>();
-        
-        if (communication == null)
-        {
-            Debug.LogError("LABPDevice: LABPCommunication is not found", this);
-        }
-
         pointController = GetComponent<LABPCommandPointController>();
 
         if (pointController == null)
@@ -109,81 +100,18 @@ public class LABPDevice : MonoBehaviour
     }
 
     //-------------------------------------------------------------------
-    // 指示UIを開く
-    public void OpenCommand()
-    {
-        if (IsCommanding() || IsPlacing)
-        {
-            return;
-        }
-
-        communication?.OpenCommand();
-    }
-
-    // 方向を選択
-    public void SelectCommandDirection(Vector2 direction)
-    {
-        communication?.SelectDirection(direction);
-    }
-
-    // 指示を確定
-    public void ConfirmCommand()
-    {
-        communication?.ConfirmCommand();
-    }
-
-    // 指示UIを閉じる
-    public void CloseCommand()
-    {
-        communication?.CloseCommand();
-    }
-
-    // 指示UIが開いているか
-    public bool IsCommandOpen()
-    {
-        return communication != null && communication.IsCommandOpen;
-    }
-
-    public void ShowCommandMarker()
-    {
-        if (communication)
-        {
-            communication.ShowCommandMarker();
-        }
-    }
-
-    public void HideCommandMarker()
-    {
-        if (communication)
-        {
-            communication.HideCommandMarker();
-        }
-    }
-
-    public Vector3 GetCommandDirection()
-    {
-        if (communication == null)
-        {
-            return Vector3.zero;
-        }
-
-        return communication.GetConfirmedWorldDirection();
-    }
 
     public bool IsCommanding()
     {
         return currentState is LABP_Command;
     }
-
-
     // =====================================
     // 新しい位置指定コマンド
     // =====================================
 
     public void OpenPointCommand()
     {
-        if (IsCommanding() || IsPlacing ||
-            IsCommandOpen())
+        if (IsCommanding() || IsPlacing )
         {
             return;
         }
@@ -198,12 +126,40 @@ public class LABPDevice : MonoBehaviour
 
     public void ConfirmPointCommand()
     {
-        pointController?.ConfirmCommand();
+        if (pointController == null ||
+            !pointController.IsCommandOpen ||
+            IsCommanding() ||
+            IsPlacing)
+        {
+            return;
+        }
+
+        // Pointの位置を確定
+        pointController.ConfirmCommand();
+
+        if (!HasConfirmedPoint())
+        {
+            return;
+        }
+
+        // Commandステートへ遷移
+        ChangeState("command");
+
+        // ステート遷移に失敗した場合の後処理
+        if (!IsCommanding())
+        {
+            ClosePointCommand();
+        }
     }
 
     public void ClosePointCommand()
     {
         pointController?.CloseCommand();
+    }
+
+    public void ShowCommandPin()
+    {
+        pointController?.ShowPin();
     }
 
     public bool IsPointCommandOpen()
