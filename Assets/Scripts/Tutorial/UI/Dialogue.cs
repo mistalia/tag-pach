@@ -12,6 +12,7 @@ public class Dialogue : MonoBehaviour
     [SerializeField] private GameObject dialogueRoot;
     [SerializeField] private Image speakerIcon;
     [SerializeField] private TMP_Text messageBox;
+    [SerializeField] private InputActionReference submitAction;
 
     [Header("Settings")]
     [SerializeField] private float messageSpeed = 0.3f;
@@ -56,7 +57,7 @@ public class Dialogue : MonoBehaviour
         if (!dialogueData) return;
 
 
-        if (TutorialManager.Instance?.GetPlayerInputMag().Place.Pressed == true || TutorialManager.Instance?.GetPlayerInputOsh().Place.Pressed == true)
+        if (submitAction.action.triggered)
         {
 
 

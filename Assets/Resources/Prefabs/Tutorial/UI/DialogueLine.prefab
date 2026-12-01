@@ -52,6 +52,7 @@ MonoBehaviour:
   dialogueRoot: {fileID: 2682157697741722099}
   speakerIcon: {fileID: 1746761322816757586}
   messageBox: {fileID: 8610049272334509915}
+  submitAction: {fileID: 392368643174621059, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   messageSpeed: 0.05
 --- !u!1 &2682157697741722099
 GameObject:
