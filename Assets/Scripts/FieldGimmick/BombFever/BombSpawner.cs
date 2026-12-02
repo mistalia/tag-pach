@@ -73,10 +73,7 @@ public sealed class BombSpawner : MonoBehaviour
 
         Vector3 direction = landingPosition - bomb.transform.position;
 
-        Quaternion rotation =
-            direction.sqrMagnitude > 0.0001f
-            ? Quaternion.LookRotation(direction)
-            : Quaternion.identity;
+        Quaternion rotation = direction.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(direction) : Quaternion.identity;
 
         Warunoko_BombThrower thrower = GetThrower(position, rotation);
 
@@ -89,6 +86,18 @@ public sealed class BombSpawner : MonoBehaviour
 
         thrower.Initialize(this, bomb, landingPosition, selectedTile);
         return true;
+    }
+
+    public void CancelFeverObjects()
+    {
+        CancelActiveThrowers();
+        CancelActiveBombs();
+    }
+
+    public void ReturnPendingBomb(Bomb bomb)
+    {
+        if (bomb != null)
+            bombPool.Return(bomb);
     }
 
     public void ResetBattle()
@@ -295,9 +304,7 @@ public sealed class BombSpawner : MonoBehaviour
         candidateTiles.Clear();
     }
 
-    private Warunoko_BombThrower GetThrower(
-    Vector3 position,
-    Quaternion rotation)
+    private Warunoko_BombThrower GetThrower(Vector3 position, Quaternion rotation)
     {
         Warunoko_BombThrower thrower = null;
 
@@ -344,6 +351,35 @@ public sealed class BombSpawner : MonoBehaviour
         thrower.transform.SetParent(transform, false);
 
         availableThrowers.Enqueue(thrower);
+    }
+
+    private void CancelActiveThrowers()
+    {
+        if (activeThrowers.Count == 0)
+            return;
+
+        var targets = new List<Warunoko_BombThrower>(activeThrowers);
+
+        foreach (var thrower in targets)
+        {
+            if (thrower != null)
+                thrower.Cancel();
+        }
+    }
+
+    private void CancelActiveBombs()
+    {
+        if (bombTiles.Count == 0)
+            return;
+
+        Bomb[] bombs = new Bomb[bombTiles.Count];
+        bombTiles.Keys.CopyTo(bombs, 0);
+
+        foreach (Bomb bomb in bombs)
+        {
+            if (bomb != null)
+                bomb.Cancel();
+        }
     }
 
     private void ReturnAllThrowers()

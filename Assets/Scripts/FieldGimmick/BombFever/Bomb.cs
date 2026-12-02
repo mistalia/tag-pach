@@ -58,6 +58,20 @@ public sealed class Bomb : MonoBehaviour
             trailEffect.Play();
     }
 
+    public void Cancel()
+    {
+        StopAllCoroutines();
+
+        if (trailEffect != null && trailEffect.isPlaying)
+            trailEffect.Stop();
+
+        if (waitingEffect != null && waitingEffect.isPlaying)
+            waitingEffect.Stop();
+
+        EffectManager.Instance?.PlayEffect("WarunokoSpawn", transform.position);
+        Release();
+    }
+
     public void ResetForPool()
     {
         StopAllCoroutines();
