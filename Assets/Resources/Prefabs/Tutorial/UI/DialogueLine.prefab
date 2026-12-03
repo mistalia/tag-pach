@@ -30,7 +30,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7119749744650576431}
-  - {fileID: 6482959853043036637}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -50,7 +49,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c91dfe3187a4214d99a0f3269677c4b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueLine
-  dialogueRoot: {fileID: 2682157697741722099}
+  dialogueRoot: {fileID: 6961808504996049215}
   speakerIcon: {fileID: 1746761322816757586}
   messageBox: {fileID: 8610049272334509915}
   submitAction: {fileID: 392368643174621059, guid: 052faaac586de48259a63d0c4782560b, type: 3}
@@ -80,16 +79,16 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2514065023031125391}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.6420899, y: 0.57690024, z: 0.57690024}
+  m_LocalScale: {x: 0.21373582, y: 0.19203581, z: 0.19203581}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 107598773632830679}
+  m_Father: {fileID: 7119749744650576431}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -175, y: 24}
+  m_AnchoredPosition: {x: -59.231255, y: -43.35894}
   m_SizeDelta: {x: 205.8, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7054352200516139805
@@ -387,6 +386,7 @@ Transform:
   m_Children:
   - {fileID: 7260620649994189567}
   - {fileID: 5261289065481408433}
+  - {fileID: 6482959853043036637}
   m_Father: {fileID: 107598773632830679}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7176954284472667124
