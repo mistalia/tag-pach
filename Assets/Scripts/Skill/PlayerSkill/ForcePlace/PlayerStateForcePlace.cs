@@ -1,4 +1,3 @@
-using System.Xml.Serialization;
 using UnityEngine;
 
 [CreateAssetMenu(
@@ -245,6 +244,16 @@ public class PlayerStateForcePlace : PlayerState
             return false;
         }
 
+        // ‘Šè‚ÌCapsuleCollider‚ğæ“¾
+        CapsuleCollider capsule =
+            opponent.GetComponentInChildren<CapsuleCollider>();
+
+        if (capsule == null || !capsule.enabled)
+        {
+            return false;
+        }
+
+        // UŒ‚•ûŒü
         Vector3 forward = owner.transform.forward;
         forward.y = 0f;
 
@@ -255,15 +264,30 @@ public class PlayerStateForcePlace : PlayerState
 
         forward.Normalize();
 
-        // ‰~‚Ì’†S
-        Vector3 center = owner.transform.position + forward * settings.HitForwardOffset;
+        // UŒ‚”ÍˆÍ‚Ì’†S
+        Vector3 center = owner.transform.position
+            + forward * settings.HitForwardOffset;
 
-        Vector3 direction = opponent.transform.position - center;
+        // CapsuleCollider‚Ìƒ[ƒ‹ƒhÀ•Wã‚Ì’†S
+        Vector3 capsuleCenter =
+            capsule.transform.TransformPoint(capsule.center);
 
-        // …•½•ûŒü‚Ì‹——£‚Å”»’è
+        // ƒXƒP[ƒ‹‚ğl—¶‚µ‚½Collider‚Ì”¼Œa
+        Vector3 scale = capsule.transform.lossyScale;
+
+        float capsuleRadius = capsule.radius * Mathf.Max(
+            Mathf.Abs(scale.x),
+            Mathf.Abs(scale.z)
+        );
+
+        // …•½•ûŒü‚Ì‹——£
+        Vector3 direction = capsuleCenter - center;
         direction.y = 0f;
 
-        return direction.sqrMagnitude <= settings.HitRadius * settings.HitRadius;
+        // UŒ‚”¼Œa + ‘Šè‚ÌCollider”¼Œa
+        float hitRadius = settings.HitRadius + capsuleRadius;
+
+        return direction.sqrMagnitude <= hitRadius * hitRadius;
     }
 
     // UŒ‚”»’è‚ğÀs
