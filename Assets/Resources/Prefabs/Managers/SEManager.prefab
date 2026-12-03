@@ -206,3 +206,17 @@ MonoBehaviour:
     spatialBlend: 0
     defaultCapacity: 1
     maxCapacity: 3
+  - seKey: Connect_1
+    audioClip: {fileID: 8300000, guid: e31a70002ed38db42825ddf0c42e677e, type: 3}
+    volume: 0.5
+    pitch: 2
+    spatialBlend: 0.5
+    defaultCapacity: 2
+    maxCapacity: 4
+  - seKey: Connect_2
+    audioClip: {fileID: 8300000, guid: 4e3dbbd45f029b1499fc31f7a9948ebf, type: 3}
+    volume: 0.5
+    pitch: 1.3
+    spatialBlend: 0.5
+    defaultCapacity: 2
+    maxCapacity: 4

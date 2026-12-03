@@ -363,6 +363,11 @@ public class Player : MonoBehaviour
         EffectManager.Instance?.PlayEffect("Damage", transform.position, Quaternion.identity);
         // 通常の配置と同じステートを使う。
         ChangeState("place");
+        if(labpDevice != null && EffectManager.Instance != null)
+        {
+            EffectManager.Instance.PlayEffect("Glitch", labpDevice.transform.position, Quaternion.identity);
+            SEManager.Instance?.PlaySE("Hacking_2",transform.position);
+        }
 
         // 駒の生成はアニメーション後なので、開始できたか確認する。
         return labpDevice != null && labpDevice.IsPlacing;

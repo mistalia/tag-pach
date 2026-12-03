@@ -109,3 +109,7 @@ MonoBehaviour:
     effectPrefab: {fileID: 8554915844643629224, guid: 73d1e4039dc9338488a59cf856de784a, type: 3}
     defaultCapacity: 15
     maxCapacity: 30
+  - effectKey: Glitch
+    effectPrefab: {fileID: 8253077783752401808, guid: ca962bcc2abc09d478bd311d0f6ff46d, type: 3}
+    defaultCapacity: 15
+    maxCapacity: 30
