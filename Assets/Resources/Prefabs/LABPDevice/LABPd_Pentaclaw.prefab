@@ -52,7 +52,6 @@ MonoBehaviour:
   spawnOffset: {x: 0, y: 0, z: 0}
   floatHeight: 0.2
   floatSpeed: 4
-  displayDuration: 3
   pinOffset: {x: 0, y: 1, z: 0.5}
 --- !u!1 &6991867150088284401
 GameObject:
@@ -87,7 +86,7 @@ Transform:
   m_Children:
   - {fileID: 4702296905467704275}
   - {fileID: 5903345488632730612}
-  - {fileID: 2895891981976769277}
+  - {fileID: 1828305146330771338}
   - {fileID: 461874714491093056}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -114,7 +113,7 @@ MonoBehaviour:
   initializeStateKey: chase
   animator: {fileID: 508002569854257550}
   player: {fileID: 0}
-  MoveEffect: {fileID: 4046130736324064103}
+  MoveEffect: {fileID: 0}
   spawnEffectKey: Spawn_Penta
   placeEffectKey: Place_Penta
   deviceKey: Penta
@@ -398,14 +397,9 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0a67791040b28d34d94fa6f0b3fd9373, type: 3}
---- !u!4 &2895891981976769277 stripped
+--- !u!4 &1828305146330771338 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 3931442500746536613, guid: 0a67791040b28d34d94fa6f0b3fd9373, type: 3}
-  m_PrefabInstance: {fileID: 2215503242408653912}
-  m_PrefabAsset: {fileID: 0}
---- !u!198 &4046130736324064103 stripped
-ParticleSystem:
-  m_CorrespondingSourceObject: {fileID: 2781449967999174463, guid: 0a67791040b28d34d94fa6f0b3fd9373, type: 3}
+  m_CorrespondingSourceObject: {fileID: 567591739165907922, guid: 0a67791040b28d34d94fa6f0b3fd9373, type: 3}
   m_PrefabInstance: {fileID: 2215503242408653912}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &3419636993888906262

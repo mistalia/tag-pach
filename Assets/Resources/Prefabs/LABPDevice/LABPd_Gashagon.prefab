@@ -52,7 +52,6 @@ MonoBehaviour:
   spawnOffset: {x: 0, y: 0, z: 0}
   floatHeight: 0.2
   floatSpeed: 4
-  displayDuration: 3
   pinOffset: {x: 0, y: 1, z: 0.5}
 --- !u!1 &6991867150088284401
 GameObject:
@@ -86,7 +85,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4702296905467704275}
-  - {fileID: 2191361962947281763}
+  - {fileID: 6720597433650653540}
   - {fileID: 9180766644018082218}
   - {fileID: 5095809105825057278}
   m_Father: {fileID: 0}
@@ -114,9 +113,10 @@ MonoBehaviour:
   initializeStateKey: chase
   animator: {fileID: 2992798402796727248}
   player: {fileID: 0}
-  MoveEffect: {fileID: 3589934177317197867}
+  MoveEffect: {fileID: 0}
   spawnEffectKey: Spawn_Gasha
   placeEffectKey: Place_Gasha
+  deviceKey: Gasha
 --- !u!114 &8445951320550167093
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -562,6 +562,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4849337627268345661}
     m_Modifications:
+    - target: {fileID: 1393867868574583610, guid: d3ff6a838aa42fd4fba5e1a4c4016409, type: 3}
+      propertyPath: moveWithTransform
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2326227345398268899, guid: d3ff6a838aa42fd4fba5e1a4c4016409, type: 3}
+      propertyPath: moveWithTransform
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5532230170256079619, guid: d3ff6a838aa42fd4fba5e1a4c4016409, type: 3}
       propertyPath: m_Name
       value: eff_gasha_move
@@ -615,13 +623,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d3ff6a838aa42fd4fba5e1a4c4016409, type: 3}
---- !u!4 &2191361962947281763 stripped
+--- !u!4 &6720597433650653540 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 7036249614677670864, guid: d3ff6a838aa42fd4fba5e1a4c4016409, type: 3}
-  m_PrefabInstance: {fileID: 9208893285455755443}
-  m_PrefabAsset: {fileID: 0}
---- !u!198 &3589934177317197867 stripped
-ParticleSystem:
-  m_CorrespondingSourceObject: {fileID: 5629092422049292440, guid: d3ff6a838aa42fd4fba5e1a4c4016409, type: 3}
+  m_CorrespondingSourceObject: {fileID: 2488472323459895767, guid: d3ff6a838aa42fd4fba5e1a4c4016409, type: 3}
   m_PrefabInstance: {fileID: 9208893285455755443}
   m_PrefabAsset: {fileID: 0}

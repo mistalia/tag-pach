@@ -44,7 +44,11 @@ public class Warunoko_BombThrower : MonoBehaviour
         animated = false;
         throwWaiting = true;
         currentCountTime = throwWaitTime;
-        EffectManager.Instance?.PlayEffect("WarunokoSpawn", transform.position);
+        if(EffectManager.Instance != null)
+        {
+            EffectManager.Instance?.PlayEffect("WarunokoSpawn", transform.position);
+            EffectManager.Instance?.PlayEffect("Glitch", transform.position);
+        }
     }
 
     public void Cancel()
