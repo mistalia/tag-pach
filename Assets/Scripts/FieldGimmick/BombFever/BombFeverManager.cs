@@ -46,6 +46,12 @@ public sealed class BombFeverManager : MonoBehaviour
 
         UpdateBattleState(turnManager);
 
+        if (ShouldFinishFever(turnManager.GetCurrentStateType()))
+        {
+            FinishActiveFever(turnManager.GetTurnCount(), turnManager.GetCurrentStateType() != TurnStateType.Result);
+            return;
+        }
+
         if (!CanUpdateFever(turnManager))
             return;
 
@@ -76,6 +82,14 @@ public sealed class BombFeverManager : MonoBehaviour
             return false;
 
         return turnManager.GetCurrentStateType() == TurnStateType.Playing;
+    }
+
+    private bool ShouldFinishFever(TurnStateType currentState)
+    {
+        if (!isFeverActive)
+            return false;
+
+        return currentState == TurnStateType.FieldEvent || currentState == TurnStateType.Result;
     }
 
     private void HandleTurnManagerChanged(TurnManager turnManager)
@@ -174,6 +188,13 @@ public sealed class BombFeverManager : MonoBehaviour
     private void UpdateFever(int currentTurn)
     {
         feverRemainingTime -= Time.deltaTime;
+
+        if (feverRemainingTime <= 0.0f)
+        {
+            FinishActiveFever(currentTurn, true);
+            return;
+        }
+
         nextDropTimer -= Time.deltaTime;
 
         if (nextDropTimer <= 0.0f)
@@ -181,9 +202,6 @@ public sealed class BombFeverManager : MonoBehaviour
             bombSpawner.TrySpawnBomb();
             nextDropTimer = GetNextDropInterval();
         }
-
-        if (feverRemainingTime <= 0.0f)
-            FinishFever(currentTurn);
     }
 
     private float GetNextDropInterval()
@@ -202,10 +220,16 @@ public sealed class BombFeverManager : MonoBehaviour
         return Mathf.Clamp01(1.0f - feverRemainingTime / feverDuration);
     }
 
-    private void FinishFever(int currentTurn)
+    private void FinishActiveFever(int currentTurn, bool scheduleNextFever)
     {
+        if (!isFeverActive)
+            return;
+
+        bombSpawner.CancelFeverObjects();
         ResetFeverState();
-        ScheduleNextFever(currentTurn);
+
+        if (scheduleNextFever)
+            ScheduleNextFever(currentTurn);
     }
 
     private void ResetBattle()
