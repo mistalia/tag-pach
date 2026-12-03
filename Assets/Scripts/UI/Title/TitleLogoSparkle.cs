@@ -8,6 +8,7 @@ public sealed class TitleLogoSparkle : MaskableGraphic
 {
     [SerializeField, Min(0.0f)] private float delay = 0.35f;
     [SerializeField, Min(0.01f)] private float duration = 0.9f;
+    [SerializeField, Min(0.1f)] private float repeatInterval = 3.5f;
     [SerializeField] private Color glowColor = new Color(0.65f, 1.0f, 0.3f, 0.45f);
     [SerializeField] private float rotationDegrees = 25.0f;
 
@@ -38,7 +39,17 @@ public sealed class TitleLogoSparkle : MaskableGraphic
             elapsed += Time.unscaledDeltaTime;
         }
 
-        elapsed = 0.0f;
+        while (true)
+        {
+            yield return Flash();
+            color = Color.clear;
+            yield return new WaitForSecondsRealtime(Mathf.Max(0.0f, repeatInterval - duration));
+        }
+    }
+
+    private IEnumerator Flash()
+    {
+        float elapsed = 0.0f;
         while (elapsed < duration)
         {
             float progress = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, duration));
@@ -52,7 +63,6 @@ public sealed class TitleLogoSparkle : MaskableGraphic
             yield return null;
             elapsed += Time.unscaledDeltaTime;
         }
-        gameObject.SetActive(false);
     }
 
     protected override void OnPopulateMesh(VertexHelper vertexHelper)

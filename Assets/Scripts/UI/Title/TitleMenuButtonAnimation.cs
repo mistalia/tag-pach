@@ -8,19 +8,19 @@ public sealed class TitleMenuButtonAnimation : MonoBehaviour, ISelectHandler, ID
     IPointerEnterHandler
 {
     [SerializeField, Range(1.0f, 1.2f)] private float selectedScale = 1.04f;
-    [SerializeField, Min(0.1f)] private float glowCycleDuration = 2.4f;
-    [SerializeField, Range(0.0f, 1.0f)] private float minimumGlowIntensity = 0.55f;
+    [SerializeField] private RectTransform cursor;
+    private Vector2 cursorOrigin;
 
     private Vector3 initialScale;
     private Button button;
     private bool isSelected;
-    private TitleModeButtonGraphic backgroundGraphic;
 
     private void Awake()
     {
         button = GetComponent<Button>();
         initialScale = transform.localScale;
-        backgroundGraphic = GetComponentInChildren<TitleModeButtonGraphic>();
+        if (cursor != null)
+            cursorOrigin = cursor.anchoredPosition;
     }
 
     private void Update()
@@ -32,16 +32,12 @@ public sealed class TitleMenuButtonAnimation : MonoBehaviour, ISelectHandler, ID
     {
         bool isHighlighted = isSelected && button.IsInteractable();
         transform.localScale = initialScale * (isHighlighted ? selectedScale : 1.0f);
-        if (backgroundGraphic == null)
-            return;
-
-        float glowIntensity = 0.0f;
-        if (isHighlighted)
+        if (cursor != null)
         {
-            float pulse = (Mathf.Sin(Time.unscaledTime * Mathf.PI * 2.0f / Mathf.Max(0.1f, glowCycleDuration)) + 1.0f) * 0.5f;
-            glowIntensity = Mathf.Lerp(minimumGlowIntensity, 1.0f, pulse);
+            cursor.gameObject.SetActive(isHighlighted);
+            if (isHighlighted)
+                cursor.anchoredPosition = cursorOrigin + Vector2.right * (6f * Mathf.Sin(Time.unscaledTime * 6f));
         }
-        backgroundGraphic.SetSelectionVisual(isHighlighted ? 1.0f : 0.0f, glowIntensity);
     }
 
     public void OnSelect(BaseEventData eventData)
@@ -75,7 +71,7 @@ public sealed class TitleMenuButtonAnimation : MonoBehaviour, ISelectHandler, ID
         isSelected = false;
         if (button != null)
             transform.localScale = initialScale;
-        if (backgroundGraphic != null)
-            backgroundGraphic.SetSelectionVisual(0.0f, 0.0f);
+        if (cursor != null)
+            cursor.gameObject.SetActive(false);
     }
 }
