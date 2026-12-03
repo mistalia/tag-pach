@@ -300,9 +300,11 @@ public class Player : MonoBehaviour
             ChangeState("place");
         }
 
-  
-        UpdatePointCommandInput();
 
+        if (ControllerSessionManager.Instance.BindingMode == ControllerBindingMode.FourControllers)
+        {
+            UpdatePointCommandInput();
+        }
     }
 
     public bool TryGetFieldTileBelow(float rayStartHeight, float rayDistance, LayerMask fieldLayer)
