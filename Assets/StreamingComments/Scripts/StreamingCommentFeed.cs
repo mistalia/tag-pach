@@ -1,8 +1,9 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 通常コメントと赤スパ連投を切り替える。
+/// 通常コメントの投稿枠に、イベントで予約したスパチャを1件ずつ挟む。
 /// 開始・停止のタイミングは呼び出し元が決める。
 /// </summary>
 public class StreamingCommentFeed : MonoBehaviour
@@ -19,18 +20,6 @@ public class StreamingCommentFeed : MonoBehaviour
         "いい試合だ！",
         "最後まで分からないぞ",
         "がんばれー！"
-    };
-
-    [Header("赤スパ連投")]
-    [Tooltip("赤スパを追加する間隔（秒）。")]
-    [SerializeField, Min(0.1f)] private float rushInterval = 0.5f;
-
-    [SerializeField]
-    private string[] rushMessages =
-    {
-        "ここアツい！",
-        "うおおお！",
-        "この展開すごい！"
     };
 
     [System.Serializable]
@@ -94,36 +83,46 @@ public class StreamingCommentFeed : MonoBehaviour
         return selected;
     }
 
-    private IEnumerator ShowScoreComments()
-    {
-        yield return null;
-        while (true)
-        {
-            int score = excitement.Score;
-            // 長期戦でも終盤の候補を使う。実際のスコアはそのまま記録する。
-            int peak = Mathf.Max(middleScore + 1, lateScore);
-            if (candidates != null)
-            {
-                foreach (Candidate candidate in candidates)
-                {
-                    if (candidate != null && !string.IsNullOrWhiteSpace(candidate.message))
-                        peak = Mathf.Max(peak, candidate.center);
-                }
-                string message = PickMessage(Mathf.Min(score, peak));
-                if (message != null)
-                    commentList.AddComment(message);
-                else
-                    PostFallback();
-            }
-            else
-            {
-                PostFallback();
-            }
+    private readonly Queue<StreamingSuperChatData.Card> pendingSuperChats = new Queue<StreamingSuperChatData.Card>();
 
-            float seconds = normalInterval;
-            if (score >= Mathf.Max(middleScore + 1, lateScore)) seconds = lateInterval;
-            else if (score >= middleScore) seconds = middleInterval;
-            yield return new WaitForSeconds(Mathf.Max(0.1f, seconds));
+    public void EnqueueSuperChat(StreamingSuperChatSelection selection) => EnqueueCard(selection.Resolve());
+
+    public void EnqueueSuperChat(StreamingSuperChatData data, string cardId)
+    {
+        EnqueueCard(data == null ? null : data.FindCard(cardId));
+    }
+
+    private void EnqueueCard(StreamingSuperChatData.Card card)
+    {
+        if (!Application.isPlaying || !isActiveAndEnabled || postsStopped || commentList == null) return;
+        if (card == null || string.IsNullOrWhiteSpace(card.message))
+        {
+            Debug.LogWarning("送信するスパチャと本文を確認してください。", this);
+            return;
+        }
+        pendingSuperChats.Enqueue(card);
+    }
+
+    private void PostScoreComment(int score)
+    {
+        // 長期戦でも終盤の候補を使う。実際のスコアはそのまま記録する。
+        int peak = Mathf.Max(middleScore + 1, lateScore);
+        if (candidates != null)
+        {
+            foreach (Candidate candidate in candidates)
+            {
+                if (candidate != null && !string.IsNullOrWhiteSpace(candidate.message))
+                    peak = Mathf.Max(peak, candidate.center);
+            }
+            string message = PickMessage(Mathf.Min(score, peak));
+            if (message != null)
+                commentList.AddComment(message);
+            else
+                PostFallback();
+        }
+        else
+        {
+            PostFallback();
         }
     }
 
@@ -136,14 +135,13 @@ public class StreamingCommentFeed : MonoBehaviour
     }
 
     private Coroutine playback;
-    private bool isRushing;
     private int normalIndex;
     private bool postsStopped;
 
     public void StopAllPosts()
     {
         postsStopped = true;
-        isRushing = false;
+        pendingSuperChats.Clear();
         StopPlayback();
     }
 
@@ -169,38 +167,12 @@ public class StreamingCommentFeed : MonoBehaviour
 
     private void OnDisable()
     {
+        pendingSuperChats.Clear();
         StopPlayback();
-        isRushing = false;
-    }
-
-    // Inspectorのコンポーネントメニューと、ゲーム側のコードから呼べる。
-    [ContextMenu("Start Super Chat Rush")]
-    public void StartSuperChatRush()
-    {
-        if (!Application.isPlaying || !isActiveAndEnabled || postsStopped || isRushing || excitement != null)
-        {
-            return;
-        }
-
-        isRushing = true;
-        RestartPlayback();
-    }
-
-    [ContextMenu("Stop Super Chat Rush")]
-    public void StopSuperChatRush()
-    {
-        if (!Application.isPlaying || !isActiveAndEnabled || !isRushing)
-        {
-            return;
-        }
-
-        isRushing = false;
-        RestartPlayback();
     }
 
     private void RestartPlayback()
     {
-        // 切り替え時に、前のモードで待機していたコメントの追加を止める。
         StopPlayback();
 
         if (postsStopped)
@@ -214,19 +186,7 @@ public class StreamingCommentFeed : MonoBehaviour
             return;
         }
 
-        if (excitement != null)
-        {
-            playback = StartCoroutine(ShowScoreComments());
-            return;
-        }
-
-        string[] messages = isRushing ? rushMessages : normalMessages;
-        if (messages == null || messages.Length == 0)
-        {
-            return;
-        }
-
-        playback = StartCoroutine(ShowComments(messages, isRushing));
+        playback = StartCoroutine(ShowComments());
     }
 
     private void StopPlayback()
@@ -240,26 +200,27 @@ public class StreamingCommentFeed : MonoBehaviour
         playback = null;
     }
 
-    private IEnumerator ShowComments(string[] messages, bool rush)
+    private IEnumerator ShowComments()
     {
-        int rushIndex = 0;
+        if (excitement != null)
+            yield return null;
 
         while (true)
         {
-            if (rush)
-            {
-                commentList.AddSuperChat(messages[rushIndex]);
-                rushIndex = (rushIndex + 1) % messages.Length;
-            }
+            int score = excitement != null ? excitement.Score : 0;
+            if (pendingSuperChats.Count > 0)
+                commentList.AddSuperChat(pendingSuperChats.Dequeue());
+            else if (excitement != null)
+                PostScoreComment(score);
             else
-            {
-                // 連投が終わったら、通常コメントは中断した続きから流す。
-                normalIndex %= messages.Length;
-                commentList.AddComment(messages[normalIndex]);
-                normalIndex = (normalIndex + 1) % messages.Length;
-            }
+                PostFallback();
 
-            float interval = rush ? rushInterval : normalInterval;
+            float interval = normalInterval;
+            if (excitement != null)
+            {
+                if (score >= Mathf.Max(middleScore + 1, lateScore)) interval = lateInterval;
+                else if (score >= middleScore) interval = middleInterval;
+            }
             yield return new WaitForSeconds(Mathf.Max(0.1f, interval));
         }
     }

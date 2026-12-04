@@ -6,7 +6,6 @@ public class StreamingReachMonitor : MonoBehaviour
 
     private int[,] previousBoard;
     private int[,] currentBoard;
-    private int rushingTeam;
     private bool waitingForBattle;
 
     private void LateUpdate()
@@ -85,7 +84,6 @@ public class StreamingReachMonitor : MonoBehaviour
     {
         int addedCount = 0;
         int placedTeam = 0;
-        bool otherChange = false;
         Vector2Int placedAt = default;
 
         for (int x = 0; x < after.GetLength(0); x++)
@@ -106,17 +104,11 @@ public class StreamingReachMonitor : MonoBehaviour
                     placedTeam = newCell;
                     placedAt = new Vector2Int(x, y);
                 }
-                else
-                {
-                    otherChange = true;
-                }
             }
         }
 
-        if (addedCount > 0 || otherChange)
-        {
-            ReactToBoardChange(before, after, addedCount, placedTeam, placedAt, otherChange);
-        }
+        if (addedCount == 1 && StreamingReachDetector.HasFiveAt(after, placedAt, placedTeam))
+            commentFeed.StopAllPosts();
     }
 
     private static int ReadCell(FieldTile tile, Player player1, Player player2)
@@ -140,57 +132,8 @@ public class StreamingReachMonitor : MonoBehaviour
         return stone.Owner == player2 ? 2 : -1;
     }
 
-    private void ReactToBoardChange(
-        int[,] before, int[,] after, int addedCount, int placedTeam,
-        Vector2Int placedAt, bool otherChange)
-    {
-        if (addedCount == 1 && StreamingReachDetector.HasFiveAt(after, placedAt, placedTeam))
-        {
-            rushingTeam = 0;
-            commentFeed.StopAllPosts();
-            return;
-        }
-
-        if (addedCount > 1)
-        {
-            StopRush();
-            return;
-        }
-
-        // 相手が置いたか、石の削除などでリーチが消えたら止める。
-        if (rushingTeam != 0
-            && ((addedCount == 1 && placedTeam != rushingTeam)
-                || !StreamingReachDetector.HasReach(after, rushingTeam)))
-        {
-            StopRush();
-        }
-
-        // この一手で新しく勝てるマスができたら始める。
-        if (addedCount == 1 && !otherChange
-            && StreamingReachDetector.HasNewWinningCell(before, after, placedTeam))
-        {
-            rushingTeam = placedTeam;
-            commentFeed.StartSuperChatRush();
-        }
-    }
-
-    private void StopRush()
-    {
-        if (rushingTeam == 0)
-        {
-            return;
-        }
-
-        rushingTeam = 0;
-        if (commentFeed != null)
-        {
-            commentFeed.StopSuperChatRush();
-        }
-    }
-
     private void ResetMonitoring()
     {
-        StopRush();
         previousBoard = null;
         currentBoard = null;
     }

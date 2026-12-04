@@ -38,7 +38,12 @@ public class StreamingCommentList : MonoBehaviour
         AddRow(superChatRowPrefab, "SuperChatBody/MessageText", message);
     }
 
-    private void AddRow(GameObject prefab, string messagePath, string message)
+    public void AddSuperChat(StreamingSuperChatData.Card card)
+    {
+        AddRow(superChatRowPrefab, "SuperChatBody/MessageText", card.message, card);
+    }
+
+    private void AddRow(GameObject prefab, string messagePath, string message, StreamingSuperChatData.Card card = null)
     {
         if (string.IsNullOrWhiteSpace(message))
         {
@@ -77,6 +82,18 @@ public class StreamingCommentList : MonoBehaviour
 
         GameObject row = Instantiate(prefab, commentContent, false);
         row.transform.Find(messagePath).GetComponent<TMP_Text>().text = message;
+        if (card != null)
+        {
+            Transform header = row.transform.Find("SuperChatHeader");
+            if (header != null)
+            {
+                TMP_Text label = header.Find("SuperChatLabel")?.GetComponent<TMP_Text>();
+                if (label != null)
+                    label.text = $"{card.sender}   ¥{card.amount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}";
+                Image icon = header.Find("UserIcon")?.GetComponent<Image>();
+                if (icon != null && card.icon != null) icon.sprite = card.icon;
+            }
+        }
         rows.Enqueue(row);
         if (!overflow) return;
 
