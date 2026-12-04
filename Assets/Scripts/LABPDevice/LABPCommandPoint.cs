@@ -16,7 +16,6 @@ public class LABP_CommandPoint : MonoBehaviour
     [Header("Pin Animation")]
     [SerializeField] private float floatHeight = 0.2f;
     [SerializeField] private float floatSpeed = 3.0f;
-    [SerializeField] private float displayDuration = 3.0f;
 
     [Header("Pin Transform")]
     [SerializeField]
@@ -32,7 +31,7 @@ public class LABP_CommandPoint : MonoBehaviour
 
     private bool isSelecting;
     private bool isConfirmed;
-    private float confirmedTimer;
+    private bool isPinVisible;
 
     public bool IsSelecting => isSelecting;
     public bool IsConfirmed => isConfirmed;
@@ -66,6 +65,12 @@ public class LABP_CommandPoint : MonoBehaviour
                 "gasha_pin is not found", this);
         }
 
+        if (markerEffect != null)
+        {
+            markerParticles =
+                markerEffect.GetComponentsInChildren<ParticleSystem>(true);
+        }
+
         SetupRenderOrder();
 
         Hide();
@@ -79,13 +84,6 @@ public class LABP_CommandPoint : MonoBehaviour
         }
 
         UpdatePinVisual();
-
-        confirmedTimer -= Time.deltaTime;
-
-        if (confirmedTimer <= 0.0f)
-        {
-            Hide();
-        }
     }
 
     private void FindFieldRoot()
@@ -185,7 +183,7 @@ public class LABP_CommandPoint : MonoBehaviour
 
         isSelecting = true;
         isConfirmed = false;
-        confirmedTimer = 0.0f;
+        isPinVisible = false;
 
         gameObject.SetActive(true);
 
@@ -249,24 +247,31 @@ public class LABP_CommandPoint : MonoBehaviour
 
         isSelecting = false;
         isConfirmed = true;
-        confirmedTimer = displayDuration;
+    }
 
-        // 確定後はピンと子エフェクトを表示
-        if (pinFront != null)
+    public void ShowPin()
+    {
+        if (!isConfirmed ||
+            pinFront == null ||
+            isPinVisible)
         {
-            pinFront.gameObject.SetActive(true);
-
-            UpdatePinVisual();
-
-            PlayParticles(pinParticles);
+            return;
         }
+
+        isPinVisible = true;
+
+        pinFront.gameObject.SetActive(true);
+
+        UpdatePinVisual();
+
+        PlayParticles(pinParticles);
     }
 
     public void Hide()
     {
         isSelecting = false;
         isConfirmed = false;
-        confirmedTimer = 0.0f;
+        isPinVisible = false;
 
         // マーカー停止
         StopParticles(markerParticles);
@@ -393,4 +398,6 @@ public class LABP_CommandPoint : MonoBehaviour
             }
         }
     }
+
+
 }

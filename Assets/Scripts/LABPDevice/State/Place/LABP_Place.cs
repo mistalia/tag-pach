@@ -30,7 +30,7 @@ public class LABP_Place : LABPState
     {
         base.EnterState(owner, animator, player);
 
-        owner.CloseCommand();
+        owner.ClosePointCommand();
 
         currentPlaceState = PlaceState.None;
 
@@ -119,6 +119,12 @@ public class LABP_Place : LABPState
                         dropTimer = 0f;
                         EffectManager.Instance.PlayEffect(owner.GetPlaceEffectKey(), targetPosition, Quaternion.identity);
                         currentPlaceState = PlaceState.EndDrop;
+
+                        if (SEManager.Instance != null)
+                        {
+                            SEManager.Instance.PlaySE("Connect_1", targetPosition);
+                            SEManager.Instance.PlaySE("Connect_2", targetPosition);
+                        }
                     }
                 }
                 break;

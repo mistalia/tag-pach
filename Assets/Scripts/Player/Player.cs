@@ -105,7 +105,10 @@ public class Player : MonoBehaviour
     void Start()
     {
         //---------------------------------------------------------------
-        TurnManager.Instance?.RegisterPlayer(this);
+        if (TurnManager.Instance != null)
+        {
+            TurnManager.Instance.RegisterPlayer(this);
+        }
         //---------------------------------------------------------------
 
         ChangeState(initializeStatekey);
@@ -297,9 +300,11 @@ public class Player : MonoBehaviour
             ChangeState("place");
         }
 
-  
-        UpdatePointCommandInput();
 
+        if (ControllerSessionManager.Instance.BindingMode == ControllerBindingMode.FourControllers)
+        {
+            UpdatePointCommandInput();
+        }
     }
 
     public bool TryGetFieldTileBelow(float rayStartHeight, float rayDistance, LayerMask fieldLayer)
@@ -360,6 +365,11 @@ public class Player : MonoBehaviour
         EffectManager.Instance?.PlayEffect("Damage", transform.position, Quaternion.identity);
         // 通常の配置と同じステートを使う。
         ChangeState("place");
+        if(labpDevice != null && EffectManager.Instance != null)
+        {
+            EffectManager.Instance.PlayEffect("Glitch", labpDevice.transform.position, Quaternion.identity);
+            SEManager.Instance?.PlaySE("Hacking_2",transform.position);
+        }
 
         // 駒の生成はアニメーション後なので、開始できたか確認する。
         return labpDevice != null && labpDevice.IsPlacing;
@@ -487,12 +497,19 @@ public class Player : MonoBehaviour
             return;
         }
 
+        // Command実行中・駒配置中は操作禁止
+        if (labpDevice.IsCommanding() ||
+            labpDevice.IsPlacing)
+        {
+            return;
+        }
+
         // コマンドボタンで開閉
         if (input.Command.Pressed)
         {
             if (labpDevice.IsPointCommandOpen())
             {
-                labpDevice.ClosePointCommand();
+                labpDevice.ConfirmPointCommand();
             }
             else
             {
@@ -513,7 +530,7 @@ public class Player : MonoBehaviour
         // 確定
         if (input.Select.Pressed)
         {
-            labpDevice.ConfirmPointCommand();
+            labpDevice.ClosePointCommand();
         }
     }
 

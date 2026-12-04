@@ -5,6 +5,17 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class TitleEntranceAnimation : MonoBehaviour
 {
+    [System.Serializable]
+    private class CharacterEntrance
+    {
+        public RectTransform pivot;
+        [Min(0f)] public float delay;
+        [Min(0.01f)] public float duration = 1f;
+        public float turnDegrees;
+    }
+
+    [SerializeField] private CharacterEntrance[] characterEntrances = new CharacterEntrance[0];
+
     [Header("Scene References")]
     [SerializeField] private Image revealImage;
     [SerializeField] private RectTransform logo;
@@ -20,10 +31,11 @@ public sealed class TitleEntranceAnimation : MonoBehaviour
     [SerializeField, Range(0.001f, 0.5f)] private float featherWidth = 0.12f;
 
     [Header("Pop Out")]
-    [SerializeField, Range(0.01f, 1.0f)] private float initialLogoScale = 0.18f;
-    [SerializeField, Range(0.1f, 1.0f)] private float initialArtworkScale = 0.86f;
-    [SerializeField, Min(0.0f)] private float logoDelay = 0.18f;
-    [SerializeField, Min(0.01f)] private float logoDuration = 1.9f;
+    [SerializeField, Min(0.01f)] private float logoDropDuration = 0.45f;
+    private const float LandingDuration = 0.16f;
+    private float LandingTime => holdDuration + revealDuration + logoDropDuration;
+
+    [SerializeField, Min(0.01f)] private float artworkDuration = 1.0f;
     [SerializeField, Range(0.0f, 3.0f)] private float logoOvershoot = 1.35f;
     [SerializeField, Min(0.01f)] private float optionsDuration = 0.7f;
 
@@ -34,6 +46,8 @@ public sealed class TitleEntranceAnimation : MonoBehaviour
     private Material revealMaterial;
     private Vector2 logoPosition;
     private Vector3 logoScale;
+    [SerializeField, Range(0f, 45f)] private float artworkTurnDegrees = 16f;
+    private Quaternion[] artworkRotations;
     private Vector3[] artworkScales;
     private bool isInitialized;
 
@@ -50,11 +64,15 @@ public sealed class TitleEntranceAnimation : MonoBehaviour
 
         logoPosition = logo.anchoredPosition;
         logoScale = logo.localScale;
+        artworkRotations = new Quaternion[artworkLayers.Length];
         artworkScales = new Vector3[artworkLayers.Length];
         for (int index = 0; index < artworkLayers.Length; index++)
         {
             if (artworkLayers[index] != null)
+            {
                 artworkScales[index] = artworkLayers[index].localScale;
+                artworkRotations[index] = artworkLayers[index].localRotation;
+            }
         }
 
         // マテリアルを共有する別シーンの表示を変えないよう、再生時だけ複製する。
@@ -74,9 +92,10 @@ public sealed class TitleEntranceAnimation : MonoBehaviour
         if (!isInitialized)
             yield break;
 
-        float logoEnd = holdDuration + logoDelay + logoDuration;
         float optionsEnd = holdDuration + revealDuration * 0.8f + optionsDuration;
-        float duration = Mathf.Max(holdDuration + revealDuration, Mathf.Max(logoEnd, optionsEnd));
+        float duration = Mathf.Max(LandingTime + Mathf.Max(artworkDuration, LandingDuration), optionsEnd);
+        foreach (var character in characterEntrances)
+            duration = Mathf.Max(duration, LandingTime + character.delay + character.duration);
         float elapsed = 0.0f;
         while (elapsed < duration)
         {
@@ -97,16 +116,35 @@ public sealed class TitleEntranceAnimation : MonoBehaviour
         revealMaterial.SetFloat(FeatherWidthId, featherWidth);
         revealMaterial.SetFloat(RevealProgressId, revealProgress * revealProgress);
 
-        float logoProgress = Progress(elapsed, holdDuration + logoDelay, logoDuration);
-        float popProgress = EaseOutBack(logoProgress);
-        logo.localScale = logoScale * Mathf.LerpUnclamped(initialLogoScale, 1.0f, popProgress);
-        logo.anchoredPosition = Vector2.LerpUnclamped(Vector2.zero, logoPosition, popProgress);
+        float drop = Progress(elapsed, holdDuration + revealDuration, logoDropDuration);
+        logo.anchoredPosition = logoPosition + Vector2.up * overlayRect.height * (1f - drop * drop);
 
-        float artworkProgress = Mathf.Lerp(initialArtworkScale, 1.0f, EaseOutCubic(revealProgress));
+        float landing = Progress(elapsed, LandingTime, LandingDuration);
+        float squash = Mathf.Sin(landing * Mathf.PI) * 0.12f;
+        logo.localScale = drop <= 0f ? Vector3.zero :
+            Vector3.Scale(logoScale, new Vector3(1f + squash, 1f - squash, 1f));
+
+        foreach (var character in characterEntrances)
+        {
+            if (character.pivot == null)
+                continue;
+            float time = Progress(elapsed, LandingTime + character.delay, character.duration);
+            float scale = time > 0f ? EaseOutBack(time * time) : 0f;
+            character.pivot.localScale = Vector3.one * scale;
+            character.pivot.localRotation = Quaternion.Euler(0f, 0f, Mathf.SmoothStep(-character.turnDegrees, 0f, time));
+        }
+
+        float artworkTime = Progress(elapsed, LandingTime, artworkDuration);
+        float turn = Mathf.SmoothStep(-artworkTurnDegrees, 0f, artworkTime);
+        Quaternion turnOffset = Quaternion.Euler(0f, 0f, turn);
+        float artworkProgress = artworkTime > 0f ? EaseOutBack(artworkTime * artworkTime) : 0f;
         for (int index = 0; index < artworkLayers.Length; index++)
         {
             if (artworkLayers[index] != null)
+            {
                 artworkLayers[index].localScale = artworkScales[index] * artworkProgress;
+                artworkLayers[index].localRotation = artworkRotations[index] * turnOffset;
+            }
         }
 
         float optionsProgress = Progress(elapsed, holdDuration + revealDuration * 0.8f, optionsDuration);
@@ -137,6 +175,13 @@ public sealed class TitleEntranceAnimation : MonoBehaviour
 
     private void RestoreLayout()
     {
+        foreach (var character in characterEntrances)
+        {
+            if (character.pivot == null)
+                continue;
+            character.pivot.localScale = Vector3.one;
+            character.pivot.localRotation = Quaternion.identity;
+        }
         if (logo != null)
         {
             logo.anchoredPosition = logoPosition;
@@ -145,7 +190,10 @@ public sealed class TitleEntranceAnimation : MonoBehaviour
         for (int index = 0; index < artworkLayers.Length; index++)
         {
             if (artworkLayers[index] != null)
+            {
                 artworkLayers[index].localScale = artworkScales[index];
+                artworkLayers[index].localRotation = artworkRotations[index];
+            }
         }
         foreach (CanvasGroup group in optionGroups)
         {

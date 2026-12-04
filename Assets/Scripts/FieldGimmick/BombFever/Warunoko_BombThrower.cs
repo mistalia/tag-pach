@@ -44,7 +44,31 @@ public class Warunoko_BombThrower : MonoBehaviour
         animated = false;
         throwWaiting = true;
         currentCountTime = throwWaitTime;
+        if(EffectManager.Instance != null)
+        {
+            EffectManager.Instance?.PlayEffect("WarunokoSpawn", transform.position);
+            EffectManager.Instance?.PlayEffect("Glitch", transform.position);
+        }
+    }
+
+    public void Cancel()
+    {
+        throwWaiting = false;
+        animated = false;
+        currentCountTime = 0.0f;
+
+        if (throwObject != null)
+        {
+            spawner?.ReturnPendingBomb(throwObject);
+            throwObject = null;
+        }
+
         EffectManager.Instance?.PlayEffect("WarunokoSpawn", transform.position);
+
+        if (spawner != null)
+            spawner.ReturnThrower(this);
+        else
+            Destroy(this.gameObject);
     }
 
     private void FixedUpdate()
@@ -71,7 +95,12 @@ public class Warunoko_BombThrower : MonoBehaviour
             {
                 //Ç±Ç±Ç≈çÌèúÉCÉxÉìÉg
                 EffectManager.Instance?.PlayEffect("WarunokoSpawn", transform.position);
-                Destroy(this.gameObject);
+
+                if (spawner != null)
+                    spawner.ReturnThrower(this);
+                else
+                    Destroy(this.gameObject);
+
                 animated = false;
             }
         }
@@ -88,6 +117,7 @@ public class Warunoko_BombThrower : MonoBehaviour
         throwObject.transform.position = transform.position + (Vector3.up * 1.5f);
         spawner.RegisterBomb(throwObject, targetTile);
         spawner.StartBomb(throwObject, landingPoint);
+        throwObject = null;
         animated = true;
         currentCountTime = afterWaitTime;
     }

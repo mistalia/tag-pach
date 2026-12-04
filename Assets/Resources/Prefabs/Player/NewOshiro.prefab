@@ -307,7 +307,7 @@ Transform:
   - {fileID: 4569968588418161366}
   - {fileID: 5839275167549993239}
   - {fileID: 821765519887149626}
-  - {fileID: 609656447232833922}
+  - {fileID: 425232201328546094}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!114 &4017418924714245317
@@ -362,7 +362,7 @@ MonoBehaviour:
     m_Bits: 1
   labpDevice: {fileID: 0}
   rootDisableObj: {fileID: 0}
-  runEffect: {fileID: 8410598881715091155}
+  runEffect: {fileID: 0}
   playerName: Osh
   impactFeedbackProfile: {fileID: 11400000, guid: 70969834e3a53a842b1407f27a64803d, type: 2}
   teamColor: {r: 0.09955848, g: 0.57642716, b: 0.89433956, a: 1}
@@ -819,6 +819,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4771774816506607261}
     m_Modifications:
+    - target: {fileID: 431423069073223533, guid: 738711c54f156484fa8f8080406c9461, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431423069073223533, guid: 738711c54f156484fa8f8080406c9461, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 431423069073223533, guid: 738711c54f156484fa8f8080406c9461, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.403
+      objectReference: {fileID: 0}
     - target: {fileID: 607966016675022785, guid: 738711c54f156484fa8f8080406c9461, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -868,14 +880,9 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 738711c54f156484fa8f8080406c9461, type: 3}
---- !u!4 &609656447232833922 stripped
+--- !u!4 &425232201328546094 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 607966016675022785, guid: 738711c54f156484fa8f8080406c9461, type: 3}
-  m_PrefabInstance: {fileID: 7321175470014019}
-  m_PrefabAsset: {fileID: 0}
---- !u!198 &8410598881715091155 stripped
-ParticleSystem:
-  m_CorrespondingSourceObject: {fileID: 8404404713014331536, guid: 738711c54f156484fa8f8080406c9461, type: 3}
+  m_CorrespondingSourceObject: {fileID: 431423069073223533, guid: 738711c54f156484fa8f8080406c9461, type: 3}
   m_PrefabInstance: {fileID: 7321175470014019}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &931618536851557841
