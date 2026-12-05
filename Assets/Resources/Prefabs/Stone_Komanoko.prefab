@@ -46,6 +46,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfddcedb6256ff34687c4a391314247f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Stone
+  faceRenderer: {fileID: 3197189061680618159}
+  materialIndex: 1
+  dafaultFace: {fileID: 21300000, guid: 22801dba34bab794ea8da79201ff59df, type: 3}
+  sleapFace: {fileID: 21300000, guid: 84e49db05a05de74abd8475444579400, type: 3}
   revealedRimIntensity: 1
   holdDuration: 1
   fadeDuration: 3
