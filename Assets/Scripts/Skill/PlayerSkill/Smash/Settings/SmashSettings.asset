@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea738fc2f4cc18d40be2df059d614d67, type: 3}
   m_Name: SmashSettings
   m_EditorClassIdentifier: Assembly-CSharp::SmashSettings
-  range: 2
+  range: 3
   attackAngle: 180
   knockbackDistance: 5
   knockbackSpeed: 20

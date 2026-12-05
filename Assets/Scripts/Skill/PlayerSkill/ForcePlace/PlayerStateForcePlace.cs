@@ -288,9 +288,12 @@ public class PlayerStateForcePlace : PlayerState
 
         foreach(var target in dummies)
         {
+            var playerScript = target.GetPlayer();
             if (IsInHitRange(target.gameObject))
             {
                 target.HitAttack(owner);
+                playerScript.ChangeState("place");
+                playerScript.AddKnockback(owner.transform.forward, settings.KnockbackDistance, settings.KnockbackSpeed, settings.KnockbackStunDuration);
             }
         }
 
