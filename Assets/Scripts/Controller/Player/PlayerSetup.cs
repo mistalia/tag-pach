@@ -33,6 +33,11 @@ public sealed class PlayerSetup : MonoBehaviour
         SetupPlayers();
     }
 
+    public void RefreshControllerAssignments()
+    {
+        SetupPlayers();
+    }
+
     private void OnValidate()
     {
         if (players == null)

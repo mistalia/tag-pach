@@ -14,8 +14,6 @@ public class TurnManager : MonoBehaviour
     [SerializeField]
     private float turnTimeLimit = 20.0f;
 
-    [SerializeField] TransitionSettings transitionSettings;
-
     // 現在のターン数
     private int turnCount = 0;
 
@@ -306,22 +304,23 @@ public class TurnManager : MonoBehaviour
             return;
         }
 
-        //SetFirstPlayer(firstPlayer);
+        PlayerSetup playerSetup = FindAnyObjectByType<PlayerSetup>();
+
+        if (playerSetup == null)
+        {
+            Debug.LogError("[TurnManager] PlayerSetupが見つかりません。");
+            return;
+        }
+
+        playerSetup.RefreshControllerAssignments();
+
+        SetFirstPlayer(firstPlayer);
 
         // ========================================
         // 次Battle開始
         // ========================================
 
-        //StartBattle();
-
-        if (ControllerSessionManager.Instance.BindingMode == ControllerBindingMode.FourControllers)
-        {
-            SceneTransitionManager.Instance.LoadScene("ChangeScene", transitionSettings);
-        }
-        else
-        {
-            SceneTransitionManager.Instance.LoadScene("BindScene", transitionSettings);
-        }
+        StartBattle();
     }
 
     // ========================================
