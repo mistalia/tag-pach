@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce0a88e78880444aad9d67afcf01e043, type: 3}
+  m_Name: EventSuperChatCards
+  m_EditorClassIdentifier: Assembly-CSharp::StreamingSuperChatData
+  cards:
+  - displayName: "サンプル：dowa"
+    id: komatsubu-fever
+    sender: "\u3053\u307E\u3064\u3076"
+    icon: {fileID: 21300000, guid: 1831d67d88254df6b99c377ff3f3d445, type: 3}
+    amount: 50000
+    message: "\u3069\u308F\u3041\u3041\u3041\u3041\u3041\u3041\u3041"
+  - displayName: "サンプル：\u306A\u306B\u3053\u308C"
+    id: reach-support
+    sender: "\u3064\u3076\u3053\u307E"
+    icon: {fileID: 21300000, guid: 1831d67d88254df6b99c377ff3f3d445, type: 3}
+    amount: 10000
+    message: "\u306A\u306B\u3053\u308C\u3047\u3047\u3047\u3047\u3047\u3047\u3047\n"
+  - displayName: "サンプル：\u3046\u304A"
+    id: b9eef540744248fcb8903c11f429c494
+    sender: "\u3064\u3076\u3053\u307E"
+    icon: {fileID: 21300000, guid: 1831d67d88254df6b99c377ff3f3d445, type: 3}
+    amount: 10000
+    message: "\u3046\u304A\n"
+  messages: []
