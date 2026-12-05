@@ -17,6 +17,12 @@ public class GameEndUI : MonoBehaviour
     [SerializeField] private Sprite guideSprite;
     [SerializeField] private Sprite submitSprite;
 
+    [Header("Two Controllers")]
+    [SerializeField] private Image twoPlayer1Button;
+    [SerializeField] private Image twoplayer1Guid;
+    [SerializeField] private Image twoPlayer2Button;
+    [SerializeField] private Image twoplayer2Guid;
+
     [Header("Message")]
     [SerializeField] private string winFormat = "{0} WIN!";
 
@@ -38,6 +44,8 @@ public class GameEndUI : MonoBehaviour
         {
             messageRoot.SetActive(false);
         }
+
+        SetPlayerConfirmationVisible(false);
     }
 
     // 結果UI表示開始
@@ -136,6 +144,8 @@ public class GameEndUI : MonoBehaviour
             messageRoot.SetActive(false);
         }
 
+        SetPlayerConfirmationVisible(false);
+
         SetPlayerButtonColor(false, 1, Color.gray);
         SetPlayerButtonColor(false, 2, Color.gray);
     }
@@ -145,43 +155,89 @@ public class GameEndUI : MonoBehaviour
         Hide();
     }
 
-    public void SetPlayerButtonColor(bool submit, int player , Color color = default)
+    public void SetPlayerConfirmationVisible(bool isVisible)
+    {
+        bool isFourControllers = ShouldUseFourControllerUI();
+
+        if (player1Button != null)
+            player1Button.gameObject.SetActive(isVisible && isFourControllers);
+
+        if (player2Button != null)
+            player2Button.gameObject.SetActive(isVisible && isFourControllers);
+
+
+        if (twoPlayer1Button != null)
+            twoPlayer1Button.gameObject.SetActive(isVisible && !isFourControllers);
+
+        if (twoPlayer2Button != null)
+            twoPlayer2Button.gameObject.SetActive(isVisible && !isFourControllers);
+
+
+        if (player1Guid != null)
+            player1Guid.gameObject.SetActive(isVisible && isFourControllers);
+
+        if (player2Guid != null)
+            player2Guid.gameObject.SetActive(isVisible && isFourControllers);
+
+
+        if (twoplayer1Guid != null)
+            twoplayer1Guid.gameObject.SetActive(isVisible && !isFourControllers);
+
+        if (twoplayer2Guid != null)
+            twoplayer2Guid.gameObject.SetActive(isVisible && !isFourControllers);
+
+    }
+
+    public void SetPlayerButtonColor(bool submit, int player, Color color = default)
     {
         if (player == 0)
-        {
             return;
-        }
-        
-        if(submit)
+
+        bool isFourControllers = ShouldUseFourControllerUI();
+
+        Image targetPlayer1Button = isFourControllers ? player1Button : twoPlayer1Button;
+        Image targetPlayer2Button = isFourControllers ? player2Button : twoPlayer2Button;
+
+        Image targetPlayer1Guid = isFourControllers ? player1Guid : twoplayer1Guid;
+        Image targetPlayer2Guid = isFourControllers ? player2Guid : twoplayer2Guid;
+
+        if (submit)
         {
-            if (player == 1 && player1Button != null)
+            if (player == 1 && targetPlayer1Button != null && targetPlayer1Guid != null)
             {
-                player1Button.color = color;
-                player1Guid.sprite = submitSprite;
-                player1Guid.color = Color.green;
+                targetPlayer1Button.color = color;
+                targetPlayer1Guid.sprite = submitSprite;
+                targetPlayer1Guid.color = Color.green;
             }
-            else if (player == 2 && player2Button != null)
+            else if (player == 2 && targetPlayer2Button != null && targetPlayer2Guid != null)
             {
-                player2Button.color = color;
-                player2Guid.sprite = submitSprite;
-                player2Guid.color = Color.green;
+                targetPlayer2Button.color = color;
+                targetPlayer2Guid.sprite = submitSprite;
+                targetPlayer2Guid.color = Color.green;
             }
         }
         else
         {
-            if (player == 1 && player1Guid != null)
+            if (player == 1 && targetPlayer1Button != null && targetPlayer1Guid != null)
             {
-                player1Button.color = Color.gray;
-                player1Guid.sprite = guideSprite;
-                player1Guid.color = Color.white;
+                targetPlayer1Button.color = Color.gray;
+                targetPlayer1Guid.sprite = guideSprite;
+                targetPlayer1Guid.color = Color.white;
             }
-            else if (player == 2 && player2Guid != null)
+            else if (player == 2 && targetPlayer2Button != null && targetPlayer2Guid != null)
             {
-                player2Button.color = Color.gray;
-                player2Guid.sprite = guideSprite;
-                player2Guid.color = Color.white;
+                targetPlayer2Button.color = Color.gray;
+                targetPlayer2Guid.sprite = guideSprite;
+                targetPlayer2Guid.color = Color.white;
             }
         }
+    }
 
+    private bool ShouldUseFourControllerUI()
+    {
+        ControllerSessionManager session = ControllerSessionManager.Instance;
+
+        return session != null && session.BindingMode == ControllerBindingMode.FourControllers
+            && (BattleManager.Instance == null || BattleManager.Instance.GetBattleWinner() == null);
     }
 }

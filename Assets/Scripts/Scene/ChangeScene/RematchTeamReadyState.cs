@@ -1,4 +1,4 @@
-// Äí€”õ‰æ–Ê‚É‚¨‚¯‚é1Team•ª‚ÌRole‚ÆReadyó‘Ô‚ðŠÇ—‚·‚é
+// Äí€”õ‚É‚¨‚¯‚é1Team•ª‚ÌRole‚ÆReadyó‘Ô‚ðŠÇ—‚·‚é
 public sealed class RematchTeamReadyState
 {
     public int FirstControllerNumber { get; }
@@ -12,7 +12,7 @@ public sealed class RematchTeamReadyState
 
     public bool AreAllReady => FirstPlayerReadyState.IsReady && SecondPlayerReadyState.IsReady;
 
-    public RematchTeamReadyState(int teamIndex, int firstControllerNumber, int secondControllerNumber, ControllerRole firstControllerRole, ControllerRole secondControllerRole)
+    public RematchTeamReadyState(int firstControllerNumber, int secondControllerNumber, ControllerRole firstControllerRole, ControllerRole secondControllerRole)
     {
         FirstControllerNumber = firstControllerNumber;
         SecondControllerNumber = secondControllerNumber;

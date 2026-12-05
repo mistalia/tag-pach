@@ -15,19 +15,16 @@ public sealed class RematchReadyManager : MonoBehaviour
 
     public event Action<int, int, ControllerRole> RoleChanged;
     public event Action<int, int, bool> ReadyChanged;
-    public event Action<int> TeamChanged;
     public event Action AllPlayersReady;
     public event Action<float> RemainingTimeChanged;
-    public event Action TransitionRequested;
-    public event Action<RematchReadyPhase> PhaseChanged;
+    public event Action RematchPreparationStarted;
+    public event Action RematchPreparationCompleted;
 
     private float remainingTime;
-    private float finalConfirmationRemainingTime;
     private bool isReadyPhaseActive;
 
     public float RemainingTime => remainingTime;
-    public float FinalConfirmationRemainingTime => finalConfirmationRemainingTime;
-    public RematchReadyPhase CurrentPhase { get; private set; } = RematchReadyPhase.WaitingForPlayers;
+    public bool IsReadyPhaseActive => isReadyPhaseActive;
     public bool IsAllPlayersReady => teamStates[0] != null && teamStates[1] != null && teamStates[0].AreAllReady && teamStates[1].AreAllReady;
 
     private void Awake()
@@ -39,23 +36,15 @@ public sealed class RematchReadyManager : MonoBehaviour
         }
 
         Instance = this;
-
-        // Viewより先にTeam状態を生成できるようAwake時点で初期化する
-        Initialize();
+        isReadyPhaseActive = false;
     }
 
     private void Update()
     {
-        switch (CurrentPhase)
-        {
-            case RematchReadyPhase.WaitingForPlayers:
-                UpdateReadyPhase();
-                break;
+        if (!isReadyPhaseActive)
+            return;
 
-            case RematchReadyPhase.FinalConfirmation:
-                UpdateFinalConfirmation();
-                break;
-        }
+        UpdateReadyPhase();
     }
 
     private void OnDestroy()
@@ -102,7 +91,22 @@ public sealed class RematchReadyManager : MonoBehaviour
 
         remainingTime = settings.TimeLimit;
         isReadyPhaseActive = true;
-        CurrentPhase = RematchReadyPhase.WaitingForPlayers;
+    }
+
+    public bool StartRematchPreparation()
+    {
+        isReadyPhaseActive = false;
+        enabled = true;
+
+        Initialize();
+
+        if (!enabled)
+            return false;
+
+        RemainingTimeChanged?.Invoke(remainingTime);
+        RematchPreparationStarted?.Invoke();
+
+        return true;
     }
 
     // 準備中は残り時間を減らし、時間切れ時に未回答Playerを自動Readyにする
@@ -115,18 +119,6 @@ public sealed class RematchReadyManager : MonoBehaviour
 
         if (remainingTime <= 0.0f)
             HandleTimeLimitReached();
-    }
-
-    // Automaticの場合のみ最終確認の表示時間終了後に遷移を要求する
-    private void UpdateFinalConfirmation()
-    {
-        if (settings.TransitionMode != RematchTransitionMode.Automatic)
-            return;
-
-        finalConfirmationRemainingTime -= Time.deltaTime;
-
-        if (finalConfirmationRemainingTime <= 0.0f)
-            RequestTransition();
     }
 
     // 時間切れ時は未回答Playerのみ現在RoleのままReadyにする
@@ -172,7 +164,7 @@ public sealed class RematchReadyManager : MonoBehaviour
         if (!TryGetCurrentRole(session, teamIndex, team.SecondController.Device, out ControllerRole secondRole))
             return false;
 
-        teamStates[teamIndex] = new RematchTeamReadyState(teamIndex, team.FirstController.ControllerNumber, team.SecondController.ControllerNumber, firstRole, secondRole);
+        teamStates[teamIndex] = new RematchTeamReadyState(team.FirstController.ControllerNumber, team.SecondController.ControllerNumber, firstRole, secondRole);
 
         return true;
     }
@@ -210,7 +202,7 @@ public sealed class RematchReadyManager : MonoBehaviour
 
     public bool SetPlayerReady(int controllerNumber, InputDevice requestingDevice)
     {
-        if (CurrentPhase != RematchReadyPhase.WaitingForPlayers)
+        if (!isReadyPhaseActive)
             return false;
 
         if (!TryGetPlayerState(controllerNumber, requestingDevice, out int teamIndex, out RematchPlayerReadyState readyState))
@@ -225,20 +217,10 @@ public sealed class RematchReadyManager : MonoBehaviour
         return true;
     }
 
-    // 最終確認中でも残り時間があればCancelして準備状態へ戻れる
     public bool CancelPlayerReady(int controllerNumber, InputDevice requestingDevice)
     {
-        if (CurrentPhase == RematchReadyPhase.FinalConfirmation)
-        {
-            if (remainingTime <= 0.0f)
-                return false;
-
-            ReturnToWaitingForPlayers();
-        }
-        else if (CurrentPhase != RematchReadyPhase.WaitingForPlayers)
-        {
+        if (!isReadyPhaseActive)
             return false;
-        }
 
         if (!TryGetPlayerState(controllerNumber, requestingDevice, out int teamIndex, out RematchPlayerReadyState readyState))
             return false;
@@ -251,23 +233,10 @@ public sealed class RematchReadyManager : MonoBehaviour
         return true;
     }
 
-    // 最終確認を解除し、残っている準備時間から再開する
-    private void ReturnToWaitingForPlayers()
-    {
-        if (CurrentPhase != RematchReadyPhase.FinalConfirmation)
-            return;
-
-        CurrentPhase = RematchReadyPhase.WaitingForPlayers;
-        isReadyPhaseActive = true;
-        finalConfirmationRemainingTime = 0.0f;
-
-        PhaseChanged?.Invoke(CurrentPhase);
-    }
-
     // Team内のどちらのControllerからでもRoleを交換でき、変更時はTeam内のReadyを解除する
     public bool ChangeTeamRoles(int teamIndex, InputDevice requestingDevice)
     {
-        if (CurrentPhase != RematchReadyPhase.WaitingForPlayers)
+        if (!isReadyPhaseActive)
             return false;
 
         RematchTeamReadyState teamState = GetTeamState(teamIndex);
@@ -293,7 +262,6 @@ public sealed class RematchReadyManager : MonoBehaviour
         RoleChanged?.Invoke(teamIndex, teamState.SecondControllerNumber, teamState.SecondControllerRole);
         ReadyChanged?.Invoke(teamIndex, teamState.FirstControllerNumber, false);
         ReadyChanged?.Invoke(teamIndex, teamState.SecondControllerNumber, false);
-        TeamChanged?.Invoke(teamIndex);
 
         return true;
     }
@@ -334,65 +302,12 @@ public sealed class RematchReadyManager : MonoBehaviour
         if (!IsAllPlayersReady)
             return;
 
-        EnterFinalConfirmation();
+        CompleteInGamePreparation();
     }
 
-    // 全員Readyになった時点で通常操作を停止し、最終確認状態へ移行する
-    private void EnterFinalConfirmation()
+    private void CompleteInGamePreparation()
     {
-        if (CurrentPhase != RematchReadyPhase.WaitingForPlayers)
-            return;
-
-        isReadyPhaseActive = false;
-        CurrentPhase = RematchReadyPhase.FinalConfirmation;
-        finalConfirmationRemainingTime = settings.AutomaticTransitionDelay;
-
-        AllPlayersReady?.Invoke();
-        PhaseChanged?.Invoke(CurrentPhase);
-    }
-
-    // Button方式では登録済みControllerの入力だけを最終遷移として受け付ける
-    public bool ProceedByButton(InputDevice requestingDevice)
-    {
-        if (settings.TransitionMode != RematchTransitionMode.Button)
-            return false;
-
-        if (CurrentPhase != RematchReadyPhase.FinalConfirmation)
-            return false;
-
-        if (!IsRegisteredController(requestingDevice))
-            return false;
-
-        RequestTransition();
-
-        return true;
-    }
-
-    private bool IsRegisteredController(InputDevice device)
-    {
-        if (device == null)
-            return false;
-
-        ControllerSessionManager session = ControllerSessionManager.Instance;
-
-        if (session == null)
-            return false;
-
-        for (int controllerNumber = 1; controllerNumber <= ControllerSessionManager.MaxControllerCount; controllerNumber++)
-        {
-            RegisteredController controller = session.GetRegisteredController(controllerNumber);
-
-            if (controller?.Device == device)
-                return true;
-        }
-
-        return false;
-    }
-
-    // ChangeSceneで確定したRoleをSessionへ反映してからScene遷移を要求する
-    private void RequestTransition()
-    {
-        if (CurrentPhase != RematchReadyPhase.FinalConfirmation)
+        if (!isReadyPhaseActive)
             return;
 
         if (!ApplyConfirmedRoles())
@@ -401,10 +316,10 @@ public sealed class RematchReadyManager : MonoBehaviour
             return;
         }
 
-        CurrentPhase = RematchReadyPhase.Transitioning;
+        isReadyPhaseActive = false;
 
-        PhaseChanged?.Invoke(CurrentPhase);
-        TransitionRequested?.Invoke();
+        AllPlayersReady?.Invoke();
+        RematchPreparationCompleted?.Invoke();
     }
 
     // 再戦準備中の仮Roleを全Teamの確定RoleとしてControllerSessionManagerへ反映する
