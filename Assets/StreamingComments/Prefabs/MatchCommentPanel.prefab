@@ -1,0 +1,317 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &1628397149
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1205676302341264455, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_Name
+      value: MatchCommentPanel
+      objectReference: {fileID: 0}
+    - target: {fileID: 1205676302341264455, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2025028798136079464, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2025028798136079464, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: previewMixedRows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2670524978053303588, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3105948793771211975, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6292258945309166426, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_Padding.m_Bottom
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_Pivot.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_Pivot.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 340
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 400
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -32
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -32
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8285534062685994677, guid: 797837397855c6445b3442514930537f, type: 3}
+      propertyPath: maxVisibleComments
+      value: 8
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1205676302341264455, guid: 797837397855c6445b3442514930537f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1628397154}
+    - targetCorrespondingSourceObject: {fileID: 1205676302341264455, guid: 797837397855c6445b3442514930537f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1628397153}
+    - targetCorrespondingSourceObject: {fileID: 1205676302341264455, guid: 797837397855c6445b3442514930537f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1628397155}
+  m_SourcePrefab: {fileID: 100100000, guid: 797837397855c6445b3442514930537f, type: 3}
+--- !u!224 &1628397150 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 6599677154709319297, guid: 797837397855c6445b3442514930537f, type: 3}
+  m_PrefabInstance: {fileID: 1628397149}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1628397151 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1205676302341264455, guid: 797837397855c6445b3442514930537f, type: 3}
+  m_PrefabInstance: {fileID: 1628397149}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1628397152 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8285534062685994677, guid: 797837397855c6445b3442514930537f, type: 3}
+  m_PrefabInstance: {fileID: 1628397149}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1628397151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f88d270ccc83c94b99dcd5c9d0c6bbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StreamingCommentList
+--- !u!114 &1628397153
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1628397151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5115c2aba90bd1c4dac583b3a5a9ab3d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StreamingReachMonitor
+  commentFeed: {fileID: 1628397154}
+--- !u!114 &1628397154
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1628397151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd05aad2a0a0bc547b528d29f07ab211, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StreamingCommentFeed
+  commentList: {fileID: 1628397152}
+  normalInterval: 2
+  normalMessages:
+  - "\u3044\u3044\u8A66\u5408\u3060\uFF01"
+  - "\u6700\u5F8C\u307E\u3067\u5206\u304B\u3089\u306A\u3044\u305E"
+  - "\u304C\u3093\u3070\u308C\u30FC\uFF01"
+  candidates:
+  - message: "\u3053\u3093\u3071\u3063\u3061\u30FC\uFF01"
+    center: 0
+    leftWidth: 1
+    rightWidth: 2
+  - message: "\u59CB\u307E\u3063\u305F"
+    center: 0
+    leftWidth: 1
+    rightWidth: 3
+  - message: "\u521D\u898B\u3067\u3059"
+    center: 1
+    leftWidth: 3
+    rightWidth: 10
+  - message: "\u304D\u305F\u30FC"
+    center: 1
+    leftWidth: 2
+    rightWidth: 2
+  - message: "\u30CE"
+    center: 2
+    leftWidth: 4
+    rightWidth: 8
+  - message: "\u53C2\u4E0A\uFF01"
+    center: 2
+    leftWidth: 4
+    rightWidth: 7
+  - message: "\u3055\u3041\u3069\u3046\u306A\u308B"
+    center: 4
+    leftWidth: 7
+    rightWidth: 29
+  - message: wkwk
+    center: 5
+    leftWidth: 6
+    rightWidth: 8
+  - message: "\u3069\u3063\u3061\u3082\u304C\u3093\u3070\u308C\u30FC"
+    center: 5
+    leftWidth: 9
+    rightWidth: 30
+  - message: "\u304A\u30FC\u3063\u3068\uFF1F"
+    center: 12
+    leftWidth: 3
+    rightWidth: 7
+  - message: "\u3044\u3044\u52DD\u8CA0\u306B\u306A\u3063\u3066\u304D\u305F"
+    center: 13
+    leftWidth: 4
+    rightWidth: 8
+  - message: "もうそろそろかな"
+    center: 13
+    leftWidth: 4
+    rightWidth: 8
+  - message: "そろってきたかも"
+    center: 15
+    leftWidth: 4
+    rightWidth: 8
+  - message: "この勝負ずっと見てたい"
+    center: 15
+    leftWidth: 6
+    rightWidth: 10
+  - message: "\u307E\u3060\u308F\u304B\u3089\u306A\u3044\u305E"
+    center: 16
+    leftWidth: 5
+    rightWidth: 12
+  - message: "手に汗かいてきた"
+    center: 20
+    leftWidth: 4
+    rightWidth: 10
+  - message: "\u3044\u3044\u3068\u3053\u7F6E\u304F\u306D"
+    center: 20
+    leftWidth: 4
+    rightWidth: 10
+  - message: "見てるこっちも緊張する"
+    center: 20
+    leftWidth: 4
+    rightWidth: 10
+  - message: "次の一手、見逃せん"
+    center: 20
+    leftWidth: 4
+    rightWidth: 9
+  - message: "\u3069\u3063\u3061\u304C\u52DD\u3064\u3093\u3060\uFF01\uFF1F"
+    center: 21
+    leftWidth: 5
+    rightWidth: 9
+  - message: "\u3053\u30FC\u308C\u5927\u4E8B\u3060\u305E"
+    center: 21
+    leftWidth: 5
+    rightWidth: 10
+  - message: "\u3044\u3051\u30FC\u30FC\uFF01\uFF01"
+    center: 21
+    leftWidth: 5
+    rightWidth: 10
+  - message: "たのむーー！"
+    center: 21
+    leftWidth: 5
+    rightWidth: 10
+  - message: "\u6FC0\u30A2\u30C4"
+    center: 22
+    leftWidth: 5
+    rightWidth: 10
+  - message: "今息止めてたわ"
+    center: 22
+    leftWidth: 5
+    rightWidth: 9
+  - message: "\u3046\u304A\u3049\u3049\u3049"
+    center: 22
+    leftWidth: 5
+    rightWidth: 10
+  - message: "\u6C7A\u307E\u308B\u304B\uFF01\uFF1F"
+    center: 23
+    leftWidth: 5
+    rightWidth: 9
+  - message: "最後まで応援するぞ"
+    center: 23
+    leftWidth: 6
+    rightWidth: 10
+  middleScore: 3
+  lateScore: 7
+  middleInterval: 1.5
+  lateInterval: 0.8
+--- !u!114 &1628397155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1628397151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a410b2a025992b34fa3c90edb74b4f45, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StreamingExcitementScore
