@@ -872,7 +872,7 @@
                 {
                     "name": "",
                     "id": "5214b59c-b9d5-4f33-a72f-649657f9fadc",
-                    "path": "<HID::Nintendo Wireless Gamepad>/button14",
+                    "path": "<HID::Nintendo Wireless Gamepad>/trigger",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Joystick",
@@ -883,7 +883,7 @@
                 {
                     "name": "",
                     "id": "eaf4995c-bfdb-48bc-bce9-1ebab9eedaf8",
-                    "path": "<HID::Nintendo Wireless Gamepad>/button13",
+                    "path": "<HID::Nintendo Wireless Gamepad>/trigger",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Joystick",
@@ -1070,7 +1070,7 @@
                 {
                     "name": "",
                     "id": "40afb8d3-efaf-4523-8a39-c7d18fce2b5e",
-                    "path": "<HID::Nintendo Wireless Gamepad>/button14",
+                    "path": "<HID::Nintendo Wireless Gamepad>/button3",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Joystick",
@@ -1081,7 +1081,7 @@
                 {
                     "name": "",
                     "id": "2b77d71f-eaf8-41bb-8f8c-9527391becf5",
-                    "path": "<HID::Nintendo Wireless Gamepad>/button13",
+                    "path": "<HID::Nintendo Wireless Gamepad>/button3",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Joystick",
