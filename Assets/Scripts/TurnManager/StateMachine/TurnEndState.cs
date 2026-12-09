@@ -3,9 +3,12 @@ using UnityEngine.SceneManagement;
 
 public class TurnEndState : TurnBaseState
 {
- 
+    private bool isWaitingForWinSequence;
+
     public override void Enter(TurnManager manager)
     {
+        isWaitingForWinSequence = false;
+
         int matchCount = MatchStorage.Instance.GetMatchCount();
         if (matchCount > 0)
         {
@@ -23,14 +26,14 @@ public class TurnEndState : TurnBaseState
                     // 6ライン以上
                     Debug.Log($"6ライン以上を検知(所有者:{matchData.Owner}): 起点位置:{matchData.Coordinate} / ライン方向{matchData.Direction}]");
                     manager.SetBattleWinner(matchData.Owner);
-                    manager.ChangeState(TurnStateType.Result);
+                    StartWinSequence(manager, matchData);
                     return;
 
                 case 5:
                     // 5ライン
                     Debug.Log($"5ラインを検知(所有者:{matchData.Owner}): 起点位置:{matchData.Coordinate} / ライン方向{matchData.Direction}]");
                     manager.SetBattleWinner(matchData.Owner);
-                    manager.ChangeState(TurnStateType.Result);
+                    StartWinSequence(manager, matchData);
                     return;
 
                 case 4:
@@ -74,7 +77,10 @@ public class TurnEndState : TurnBaseState
 
     public override void UpdateState(TurnManager manager)
     {
-        if(FieldManager.Instance.IsRemoveing)
+        if (isWaitingForWinSequence)
+            return;
+
+        if (FieldManager.Instance.IsRemoveing)
         {
             return;
         }
@@ -88,5 +94,23 @@ public class TurnEndState : TurnBaseState
     {
         if(WarningEvent.Instance != null)
             WarningEvent.Instance.SetWarningEventActive(false);
+    }
+
+    // 勝利カメラ演出を開始し、終了後にResultへ移行する
+    private void StartWinSequence(TurnManager manager, MatchData matchData)
+    {
+        WinCameraSequence winCameraSequence = Object.FindAnyObjectByType<WinCameraSequence>();
+
+        if (winCameraSequence == null || !winCameraSequence.StartSequence(matchData, () =>
+        {
+            if (manager.GetCurrentStateType() == TurnStateType.TurnEnd)
+                manager.ChangeState(TurnStateType.Result);
+        }))
+        {
+            manager.ChangeState(TurnStateType.Result);
+            return;
+        }
+
+        isWaitingForWinSequence = true;
     }
 }
