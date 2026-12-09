@@ -560,6 +560,17 @@
                 },
                 {
                     "name": "",
+                    "id": "635d7aaf-2ce5-4629-8654-8db2b0a91902",
+                    "path": "<HID::TagPachCon>/stick",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
+                    "action": "Move",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "d30cccd0-6603-48db-95b0-f947e694ea0c",
                     "path": "<Keyboard>/e",
                     "interactions": "",
@@ -615,6 +626,17 @@
                 },
                 {
                     "name": "",
+                    "id": "3010cbe5-bd29-4068-b13c-3202af2487fe",
+                    "path": "<HID::TagPachCon>/button3",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
+                    "action": "Attack",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "ee35ed93-ee4e-47ff-98f1-3800b6eb6141",
                     "path": "<Keyboard>/r",
                     "interactions": "",
@@ -661,6 +683,17 @@
                     "name": "",
                     "id": "a22ae0f4-39cc-4661-be0c-57b9cffa8f43",
                     "path": "<HID::Nintendo Wireless Gamepad>/trigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
+                    "action": "ForcePlace",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "4ed554e0-b137-4b47-81e0-4586fbb00c54",
+                    "path": "<HID::TagPachCon>/trigger",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Joystick",
@@ -772,17 +805,6 @@
                 },
                 {
                     "name": "",
-                    "id": "c9e4876f-d10c-4924-8122-e58144a3b000",
-                    "path": "<HID::E502-2>/trigger",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Joystick",
-                    "action": "Place",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "adaa6dca-c1ca-4682-bce9-fa47a0e184c9",
                     "path": "<Keyboard>/enter",
                     "interactions": "",
@@ -794,22 +816,22 @@
                 },
                 {
                     "name": "",
-                    "id": "1ce4ccc6-c6a7-493d-b281-1fac9943a4b2",
-                    "path": "<Keyboard>/q",
+                    "id": "64aa4b0b-7dac-48b1-a931-d12a0a451075",
+                    "path": "<HID::TagPachCon>/button2",
                     "interactions": "",
                     "processors": "",
-                    "groups": ";KeyboardLeft;Keyboard&Mouse",
-                    "action": "Skill",
+                    "groups": ";Joystick",
+                    "action": "Place",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
                 {
                     "name": "",
-                    "id": "e527626e-bee9-4260-bc83-1438b665ce5f",
-                    "path": "<HID::E502-2>/button2",
+                    "id": "1ce4ccc6-c6a7-493d-b281-1fac9943a4b2",
+                    "path": "<Keyboard>/q",
                     "interactions": "",
                     "processors": "",
-                    "groups": ";Joystick",
+                    "groups": ";KeyboardLeft;Keyboard&Mouse",
                     "action": "Skill",
                     "isComposite": false,
                     "isPartOfComposite": false
@@ -860,6 +882,17 @@
                 },
                 {
                     "name": "",
+                    "id": "e218eaa8-6728-4370-9b2a-3d06213c0bf2",
+                    "path": "<HID::TagPachCon>/button4",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
+                    "action": "Skill",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "8d46469e-733c-41ac-ae3e-fbc1faf78692",
                     "path": "<Keyboard>/v",
                     "interactions": "",
@@ -884,6 +917,17 @@
                     "name": "",
                     "id": "eaf4995c-bfdb-48bc-bce9-1ebab9eedaf8",
                     "path": "<HID::Nintendo Wireless Gamepad>/trigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
+                    "action": "Select",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "94e0de82-11e8-4795-8ac0-3026be4ce5a9",
+                    "path": "<HID::TagPachCon>/trigger",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Joystick",
@@ -1058,6 +1102,17 @@
                 },
                 {
                     "name": "",
+                    "id": "3ee06023-33ca-4682-ae97-42e578fd2495",
+                    "path": "<HID::TagPachCon>/stick",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
+                    "action": "CommandMove",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "1ad85d92-5e1c-47b6-a2d3-7151192c7e8b",
                     "path": "<Keyboard>/c",
                     "interactions": "",
@@ -1082,6 +1137,17 @@
                     "name": "",
                     "id": "2b77d71f-eaf8-41bb-8f8c-9527391becf5",
                     "path": "<HID::Nintendo Wireless Gamepad>/button3",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
+                    "action": "Command",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "0af46e9a-e502-485a-9e9a-c12f83f85e08",
+                    "path": "<HID::TagPachCon>/button3",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Joystick",
@@ -1485,6 +1551,17 @@
                 },
                 {
                     "name": "",
+                    "id": "50c8d679-404e-45f6-9346-741b6ae4a271",
+                    "path": "<HID::TagPachCon>/stick",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
+                    "action": "Navigate",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "dc3b38dd-b72f-4b91-bfb6-c0212391772b",
                     "path": "<Gamepad>/buttonEast",
                     "interactions": "",
@@ -1509,6 +1586,17 @@
                     "name": "",
                     "id": "c74d0098-58bf-45b1-9213-a6a1dbfa70f1",
                     "path": "<HID::Nintendo Wireless Gamepad>/button2",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
+                    "action": "Submit",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "0a73dfa6-7e5c-48a3-8af4-30850daae33d",
+                    "path": "<HID::TagPachCon>/button2",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Joystick",
@@ -1680,6 +1768,17 @@
                     "action": "Cancel",
                     "isComposite": false,
                     "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "189f0a08-1599-447f-bd25-3ef3e0e68445",
+                    "path": "<HID::TagPachCon>/trigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
+                    "action": "Cancel",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         },
@@ -1766,6 +1865,17 @@
                 },
                 {
                     "name": "",
+                    "id": "000932ec-1e77-4c71-a6ea-05d7bc304425",
+                    "path": "<HID::TagPachCon>/button2",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
+                    "action": "Proceed",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "7bb8c784-912b-468e-8a26-0d54a4f7d7c6",
                     "path": "<Gamepad>/leftTrigger",
                     "interactions": "",
@@ -1804,6 +1914,17 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
+                    "action": "Back",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c068ad71-a6f0-4e33-beda-09561ef8ca7b",
+                    "path": "<HID::TagPachCon>/trigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
                     "action": "Back",
                     "isComposite": false,
                     "isPartOfComposite": false
@@ -2144,6 +2265,17 @@
                 },
                 {
                     "name": "",
+                    "id": "4bfcc2b4-53e6-41e8-8fae-7e63df41a29c",
+                    "path": "<HID::TagPachCon>/stick",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
+                    "action": "Navigate",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "2b23cf39-0d86-4b46-a6f2-5c0806c1c597",
                     "path": "<HID::Nintendo Wireless Gamepad>/button2",
                     "interactions": "",
@@ -2182,6 +2314,17 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
+                    "action": "Submit",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "de08b678-ced7-4eb0-8b27-8aafcc477c18",
+                    "path": "<HID::TagPachCon>/button2",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
                     "action": "Submit",
                     "isComposite": false,
                     "isPartOfComposite": false
@@ -2232,6 +2375,17 @@
                 },
                 {
                     "name": "",
+                    "id": "275d72f1-5637-434d-a401-06ce40cd84f1",
+                    "path": "<HID::TagPachCon>/button3",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
+                    "action": "Cancel",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "e9213838-97f9-44c9-a201-b4da8ce16400",
                     "path": "<HID::Nintendo Wireless Gamepad>/button4",
                     "interactions": "",
@@ -2270,6 +2424,17 @@
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
+                    "action": "Change",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "39d02465-1d37-4dbc-9118-c9f4ad6d9586",
+                    "path": "<HID::TagPachCon>/button4",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
                     "action": "Change",
                     "isComposite": false,
                     "isPartOfComposite": false
