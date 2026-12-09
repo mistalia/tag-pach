@@ -134,6 +134,12 @@ public sealed class BombFeverManager : MonoBehaviour
 
     private void UpdateFeverTrigger(TurnManager turnManager)
     {
+        // デバッグモード中は自動発生しない
+        if (GameSystem.IsDebugEventMode)
+        {
+            return;
+        }
+
         switch (settings.TriggerMode)
         {
             case BombFeverTriggerMode.ElapsedTime:

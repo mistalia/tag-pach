@@ -72,6 +72,10 @@ public class GameSystem : MonoBehaviour
     [SerializeField]
     private bool enableDebugEvents = false;
 
+    public bool EnableDebugEvents => enableDebugEvents;
+
+    public static bool IsDebugEventMode => Instance != null && Instance.enableDebugEvents;
+
     // ========================================
     // Debug Input
     // ========================================
