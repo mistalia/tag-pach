@@ -25,6 +25,12 @@ public class RandomRemoveEvent : MonoBehaviour
 
     public bool ExecuteRandomRemoveEvent()
     {
+        // デバッグモード中は自動発生しない
+        if (GameSystem.IsDebugEventMode)
+        {
+            return false;
+        }
+
         float currentProbability = eventProbability;
         // イベント発生確率を計算
         if (Random.value < currentProbability)
