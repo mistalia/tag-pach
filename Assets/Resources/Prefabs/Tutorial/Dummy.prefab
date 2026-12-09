@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3536520931024498355}
   - component: {fileID: 5868775690889583933}
+  - component: {fileID: 2182515769316660196}
   m_Layer: 0
   m_Name: Dummy
   m_TagString: Untagged
@@ -46,6 +47,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dummy_Player
   animator: {fileID: 1214103163759072414}
+--- !u!136 &2182515769316660196
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4624871171089382912}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 1
+  m_Height: 3
+  m_Direction: 1
+  m_Center: {x: 0, y: 1, z: 0.2}
 --- !u!1001 &4734349515321583887
 PrefabInstance:
   m_ObjectHideFlags: 0
