@@ -102,5 +102,6 @@ public class Ope_Force : TutorialState
     public override void ExitState()
     {
         base.ExitState();
+        FieldManager.Instance.ResetField();
     }
 }

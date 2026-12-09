@@ -10,6 +10,14 @@ public class Stone : MonoBehaviour
     public float CurrentProg { get; private set; }
     public bool IsTransitioning { get; private set; }
 
+
+    [Header("顔")]
+    [SerializeField] private Renderer faceRenderer;
+    [SerializeField] private int materialIndex = 1;
+    private Material faceMaterial;
+    [SerializeField] private Sprite dafaultFace;
+    [SerializeField] private Sprite sleapFace;
+
     [Header("リム表示")]
     [SerializeField, Min(0f)]
     private float revealedRimIntensity = 1f;
@@ -90,6 +98,23 @@ public class Stone : MonoBehaviour
         {
             holoMaterial =
                 Resources.Load<Material>("Materials/HologramMaterial");
+        }
+
+        if (faceRenderer != null)
+        {
+            Material[] materials = faceRenderer.sharedMaterials;
+
+            if (materialIndex >= 0 &&
+                materialIndex < materials.Length &&
+                materials[materialIndex] != null)
+            {
+                // 顔だけ、この駒専用にコピーする
+                faceMaterial = new Material(materials[materialIndex]);
+
+                // 描画側も専用コピーに差し替える
+                materials[materialIndex] = faceMaterial;
+                faceRenderer.sharedMaterials = materials;
+            }
         }
 
         RegisterRimTargets();
@@ -198,6 +223,7 @@ public class Stone : MonoBehaviour
 
         ApplyRim(revealedRimIntensity);
         animator?.SetBool("bLightUp", true);
+        SetFace(dafaultFace);
 
         if (activeHoldDuration == 0f && activeFadeDuration == 0f)
             CompleteReveal();
@@ -236,6 +262,7 @@ public class Stone : MonoBehaviour
 
         ApplyRim(0f);
         animator?.SetBool("bLightUp", false);
+        SetFace(sleapFace);
     }
 
     public void ResetColor()
@@ -248,6 +275,7 @@ public class Stone : MonoBehaviour
 
         ApplyRim(0f);
         animator?.SetBool("bLightUp", false);
+        SetFace(sleapFace);
     }
 
     private void ApplyRim(float intensity)
@@ -332,6 +360,15 @@ public class Stone : MonoBehaviour
         SetHolo(false);
     }
 
+    private void OnDestroy()
+    {
+        if(faceMaterial != null)
+        {
+            Destroy(faceMaterial);
+            faceMaterial = null;
+        }
+    }
+
     public void PlayRotationAnimation()
     {
         if (isRotationAnimating || !isActiveAndEnabled)
@@ -401,5 +438,13 @@ public class Stone : MonoBehaviour
         yield return new WaitForSeconds(stoneFallDuration);
 
         isRotationAnimating = false;
+    }
+
+    private void SetFace(Sprite face)
+    {
+        if (faceMaterial != null)
+        {
+            faceMaterial.SetTexture("_LeftEyeMask", face.texture);
+        }
     }
 }

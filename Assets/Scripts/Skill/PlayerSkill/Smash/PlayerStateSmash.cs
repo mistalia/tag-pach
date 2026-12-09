@@ -272,6 +272,8 @@ public class PlayerStateSmash : PlayerState
 
         foreach (var dummy in dummies)
         {
+            var playerScript = dummy.GetPlayer();
+
             if (dummy == null ||
                 !dummy.isActiveAndEnabled ||
                 !IsInAttackRange(dummy.transform))
@@ -279,7 +281,8 @@ public class PlayerStateSmash : PlayerState
                 continue;
             }
 
-            dummy.HitAttack(owner);
+            dummy.HitAttack(owner);  
+            playerScript.AddKnockback(owner.transform.forward, settings.KnockbackDistance, settings.KnockbackSpeed, settings.StunDuration);
         }
     }
 }

@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ope_Smash
   startDialogueData: {fileID: 11400000, guid: c0e3bb7628f375a4a8660198b3941f63, type: 2}
   DialogueData_2: {fileID: 11400000, guid: 10ed226578437e84f92317a614aea788, type: 2}
-  dummyPrefub: {fileID: 4624871171089382912, guid: 063647213f37f39469b41bb9966653df, type: 3}
+  dummyPrefub: {fileID: 4624871171089382912, guid: 219a34651e88ea3479cea99059b49dc7, type: 3}
