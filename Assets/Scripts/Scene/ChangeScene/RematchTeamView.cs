@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 再戦準備画面における1Team分のRole・Ready表示を管理する
+// 再戦準備中の1Team分のRole・Ready表示を管理する
 public sealed class RematchTeamView : MonoBehaviour
 {
     [Header("Team")]
@@ -42,7 +42,7 @@ public sealed class RematchTeamView : MonoBehaviour
 
         manager.RoleChanged += HandleRoleChanged;
         manager.ReadyChanged += HandleReadyChanged;
-        manager.TeamChanged += HandleTeamChanged;
+        manager.RematchPreparationStarted += Refresh;
 
         Refresh();
     }
@@ -54,7 +54,7 @@ public sealed class RematchTeamView : MonoBehaviour
 
         manager.RoleChanged -= HandleRoleChanged;
         manager.ReadyChanged -= HandleReadyChanged;
-        manager.TeamChanged -= HandleTeamChanged;
+        manager.RematchPreparationStarted -= Refresh;
     }
 
     // 現在保持されているTeam内のRole・Ready状態を表示へ反映する
@@ -112,15 +112,6 @@ public sealed class RematchTeamView : MonoBehaviour
 
         if (controllerNumber == teamState.SecondControllerNumber)
             secondReadyFrame?.SetReady(isReady);
-    }
-
-    // Team単位の変更後はRoleとReadyをまとめて再同期する
-    private void HandleTeamChanged(int changedTeamIndex)
-    {
-        if (changedTeamIndex != teamIndex)
-            return;
-
-        Refresh();
     }
 
     private void ApplyFirstRole(ControllerRole role)

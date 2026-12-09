@@ -12,15 +12,13 @@ public sealed class RematchReadyInput : MonoBehaviour
         public InputAction Submit { get; }
         public InputAction Cancel { get; }
         public InputAction Change { get; }
-        public InputAction Proceed { get; }
 
-        public ControllerActions(InputActionAsset asset, InputAction submit, InputAction cancel, InputAction change, InputAction proceed)
+        public ControllerActions(InputActionAsset asset, InputAction submit, InputAction cancel, InputAction change)
         {
             Asset = asset;
             Submit = submit;
             Cancel = cancel;
             Change = change;
-            Proceed = proceed;
         }
     }
 
@@ -41,13 +39,12 @@ public sealed class RematchReadyInput : MonoBehaviour
     [SerializeField]
     private string changeActionName = "ControllerSelection/Change";
 
-    [SerializeField]
-    private string proceedActionName = "SceneFlow/Proceed";
-
     private ControllerActions firstControllerActions;
     private ControllerActions secondControllerActions;
 
     private bool isInitialized;
+
+    private RematchReadyManager manager;
 
     private void Start()
     {
@@ -58,6 +55,17 @@ public sealed class RematchReadyInput : MonoBehaviour
             Debug.LogError("[RematchReadyInput] ControllerSessionManagerÇ™ë∂ç›ÇµÇ‹ÇπÇÒÅB", this);
             return;
         }
+
+        manager = RematchReadyManager.Instance;
+
+        if (manager == null)
+        {
+            Debug.LogError("[RematchReadyInput] RematchReadyManagerÇ™ë∂ç›ÇµÇ‹ÇπÇÒÅB", this);
+            return;
+        }
+
+        manager.RematchPreparationStarted += HandleRematchPreparationStarted;
+        manager.RematchPreparationCompleted += HandleRematchPreparationCompleted;
 
         // Controllerìoò^Ç™SceneäJénå„ÇÃèÍçáÇ‡ÅAìoò^äÆóπå„Ç…ì¸óÕÇèâä˙âªÇ∑ÇÈ
         session.ControllerRegistered += HandleControllerRegistered;
@@ -71,6 +79,12 @@ public sealed class RematchReadyInput : MonoBehaviour
 
         if (session != null)
             session.ControllerRegistered -= HandleControllerRegistered;
+
+        if (manager != null)
+        {
+            manager.RematchPreparationStarted -= HandleRematchPreparationStarted;
+            manager.RematchPreparationCompleted -= HandleRematchPreparationCompleted;
+        }
 
         ReleaseActions();
     }
@@ -105,14 +119,16 @@ public sealed class RematchReadyInput : MonoBehaviour
         if (team == null || !team.HasBothControllers)
             return;
 
-        firstControllerActions = CreateControllerActions(team.FirstController, HandleFirstSubmit, HandleFirstCancel, HandleFirstChange, HandleFirstProceed);
-        secondControllerActions = CreateControllerActions(team.SecondController, HandleSecondSubmit, HandleSecondCancel, HandleSecondChange, HandleSecondProceed);
+        firstControllerActions = CreateControllerActions(team.FirstController, HandleFirstSubmit, HandleFirstCancel, HandleFirstChange);
+        secondControllerActions = CreateControllerActions(team.SecondController, HandleSecondSubmit, HandleSecondCancel, HandleSecondChange);
 
         isInitialized = true;
+
+        SetInputsEnabled(manager != null && manager.IsReadyPhaseActive);
     }
 
     // Action AssetÇï°êªÇµÅAéwíËÇ≥ÇÍÇΩControllerÇÃDeviceÇæÇØÇéÛÇØïtÇØÇÈÇÊÇ§Ç…êßå¿Ç∑ÇÈ
-    private ControllerActions CreateControllerActions(RegisteredController controller, Action<InputAction.CallbackContext> submitHandler, Action<InputAction.CallbackContext> cancelHandler, Action<InputAction.CallbackContext> changeHandler, Action<InputAction.CallbackContext> proceedHandler)
+    private ControllerActions CreateControllerActions(RegisteredController controller, Action<InputAction.CallbackContext> submitHandler, Action<InputAction.CallbackContext> cancelHandler, Action<InputAction.CallbackContext> changeHandler)
     {
         InputActionAsset asset = Instantiate(inputActions);
         asset.devices = new[] { controller.Device };
@@ -120,16 +136,41 @@ public sealed class RematchReadyInput : MonoBehaviour
         InputAction submitAction = asset.FindAction(submitActionName, true);
         InputAction cancelAction = asset.FindAction(cancelActionName, true);
         InputAction changeAction = asset.FindAction(changeActionName, true);
-        InputAction proceedAction = asset.FindAction(proceedActionName, true);
 
         submitAction.performed += submitHandler;
         cancelAction.performed += cancelHandler;
         changeAction.performed += changeHandler;
-        proceedAction.performed += proceedHandler;
+        
+        return new ControllerActions(asset, submitAction, cancelAction, changeAction);
+    }
 
-        asset.Enable();
+    private void HandleRematchPreparationStarted()
+    {
+        SetInputsEnabled(true);
+    }
 
-        return new ControllerActions(asset, submitAction, cancelAction, changeAction, proceedAction);
+    private void HandleRematchPreparationCompleted()
+    {
+        SetInputsEnabled(false);
+    }
+
+    private void SetInputsEnabled(bool isEnabled)
+    {
+        if (firstControllerActions != null)
+        {
+            if (isEnabled)
+                firstControllerActions.Asset.Enable();
+            else
+                firstControllerActions.Asset.Disable();
+        }
+
+        if (secondControllerActions != null)
+        {
+            if (isEnabled)
+                secondControllerActions.Asset.Enable();
+            else
+                secondControllerActions.Asset.Disable();
+        }
     }
 
     private void HandleFirstSubmit(InputAction.CallbackContext context)
@@ -156,14 +197,6 @@ public sealed class RematchReadyInput : MonoBehaviour
         RematchReadyManager.Instance?.ChangeTeamRoles(teamIndex, context.control.device);
     }
 
-    private void HandleFirstProceed(InputAction.CallbackContext context)
-    {
-        if (!context.ReadValueAsButton())
-            return;
-
-        RematchReadyManager.Instance?.ProceedByButton(context.control.device);
-    }
-
     private void HandleSecondSubmit(InputAction.CallbackContext context)
     {
         if (!context.ReadValueAsButton())
@@ -188,14 +221,6 @@ public sealed class RematchReadyInput : MonoBehaviour
         RematchReadyManager.Instance?.ChangeTeamRoles(teamIndex, context.control.device);
     }
 
-    private void HandleSecondProceed(InputAction.CallbackContext context)
-    {
-        if (!context.ReadValueAsButton())
-            return;
-
-        RematchReadyManager.Instance?.ProceedByButton(context.control.device);
-    }
-
     private int GetFirstControllerNumber()
     {
         ControllerTeam team = ControllerSessionManager.Instance?.GetTeam(teamIndex);
@@ -211,7 +236,7 @@ public sealed class RematchReadyInput : MonoBehaviour
     }
 
     // ï°êªÇµÇΩActionÇÃçwì«ÇâèúÇµÇƒAssetÇîjä¸Ç∑ÇÈ
-    private void ReleaseControllerActions(ControllerActions actions, Action<InputAction.CallbackContext> submitHandler, Action<InputAction.CallbackContext> cancelHandler, Action<InputAction.CallbackContext> changeHandler, Action<InputAction.CallbackContext> proceedHandler)
+    private void ReleaseControllerActions(ControllerActions actions, Action<InputAction.CallbackContext> submitHandler, Action<InputAction.CallbackContext> cancelHandler, Action<InputAction.CallbackContext> changeHandler)
     {
         if (actions == null)
             return;
@@ -219,7 +244,6 @@ public sealed class RematchReadyInput : MonoBehaviour
         actions.Submit.performed -= submitHandler;
         actions.Cancel.performed -= cancelHandler;
         actions.Change.performed -= changeHandler;
-        actions.Proceed.performed -= proceedHandler;
 
         actions.Asset.Disable();
         Destroy(actions.Asset);
@@ -227,8 +251,8 @@ public sealed class RematchReadyInput : MonoBehaviour
 
     private void ReleaseActions()
     {
-        ReleaseControllerActions(firstControllerActions, HandleFirstSubmit, HandleFirstCancel, HandleFirstChange, HandleFirstProceed);
-        ReleaseControllerActions(secondControllerActions, HandleSecondSubmit, HandleSecondCancel, HandleSecondChange, HandleSecondProceed);
+        ReleaseControllerActions(firstControllerActions, HandleFirstSubmit, HandleFirstCancel, HandleFirstChange);
+        ReleaseControllerActions(secondControllerActions, HandleSecondSubmit, HandleSecondCancel, HandleSecondChange);
 
         firstControllerActions = null;
         secondControllerActions = null;
