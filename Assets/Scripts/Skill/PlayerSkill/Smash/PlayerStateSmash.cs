@@ -140,8 +140,28 @@ public class PlayerStateSmash : PlayerState
             return false;
         }
 
+        CapsuleCollider capsule =
+            target.GetComponentInChildren<CapsuleCollider>();
+
+        if (capsule == null || !capsule.enabled)
+        {
+            return false;
+        }
+
+        // カプセルのワールド座標
+        Vector3 center =
+            capsule.transform.TransformPoint(capsule.center);
+
+        // カプセルのワールド半径
+        Vector3 scale = capsule.transform.lossyScale;
+
+        float radius = capsule.radius * Mathf.Max(
+            Mathf.Abs(scale.x),
+            Mathf.Abs(scale.z)
+        );
+
         Vector3 direction =
-            target.position - owner.transform.position;
+            center - owner.transform.position;
 
         direction.y = 0f;
 
@@ -155,21 +175,55 @@ public class PlayerStateSmash : PlayerState
 
         forward.Normalize();
 
+        float distance = direction.magnitude;
+
         // 距離判定
-        if (direction.sqrMagnitude > settings.Range * settings.Range)
+        if (distance > settings.Range + radius)
         {
             return false;
         }
 
-        // 角度判定
-        if (direction.sqrMagnitude < MinDirectionSqrMagnitude)
+        // 攻撃の始点がカプセル内にある場合
+        if (distance <= radius)
         {
-            direction = forward;
+            return true;
         }
 
+        float halfAngle = settings.AttackAngle * 0.5f;
         float angle = Vector3.Angle(forward, direction);
 
-        return angle <= settings.AttackAngle * 0.5f;
+        // カプセルの中心が扇形の角度内にある場合
+        if (angle <= halfAngle)
+        {
+            return true;
+        }
+
+        // 扇形の左右の境界線を取得
+        Vector3 left = Quaternion.AngleAxis(
+            -halfAngle, Vector3.up) * forward;
+
+        Vector3 right = Quaternion.AngleAxis(
+            halfAngle, Vector3.up) * forward;
+
+        // 境界線上でカプセルに最も近い点
+        Vector3 leftPoint = left * Mathf.Clamp(
+            Vector3.Dot(direction, left),
+            0f,
+            settings.Range
+        );
+
+        Vector3 rightPoint = right * Mathf.Clamp(
+            Vector3.Dot(direction, right),
+            0f,
+            settings.Range
+        );
+
+        // カプセルと扇形の境界線との接触判定
+        float radiusSqr = radius * radius;
+
+        return
+            (direction - leftPoint).sqrMagnitude <= radiusSqr ||
+            (direction - rightPoint).sqrMagnitude <= radiusSqr;
     }
 
     // 攻撃判定を実行する
@@ -218,6 +272,8 @@ public class PlayerStateSmash : PlayerState
 
         foreach (var dummy in dummies)
         {
+            var playerScript = dummy.GetPlayer();
+
             if (dummy == null ||
                 !dummy.isActiveAndEnabled ||
                 !IsInAttackRange(dummy.transform))
@@ -225,7 +281,8 @@ public class PlayerStateSmash : PlayerState
                 continue;
             }
 
-            dummy.HitAttack(owner);
+            dummy.HitAttack(owner);  
+            playerScript.AddKnockback(owner.transform.forward, settings.KnockbackDistance, settings.KnockbackSpeed, settings.StunDuration);
         }
     }
 }

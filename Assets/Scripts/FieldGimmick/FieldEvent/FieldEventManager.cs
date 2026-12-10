@@ -946,6 +946,12 @@ public class FieldEventManager : MonoBehaviour
 
     public bool HasTurnEvent(int turnCount)
     {
+        // デバッグモード中は自動発生しない
+        if (GameSystem.IsDebugEventMode)
+        {
+            return false;
+        }
+
         int eventTurn = GetEventTurn(turnCount);
 
         foreach (FieldEventConfig config in turnEventConfigs)
@@ -971,6 +977,11 @@ public class FieldEventManager : MonoBehaviour
 
     public bool StartTurnEvent(int turnCount)
     {
+        if (GameSystem.IsDebugEventMode)
+        {
+            return false;
+        }
+
         if (IsEventPlaying)
         {
             return false;
@@ -1213,6 +1224,12 @@ public class FieldEventManager : MonoBehaviour
 
     public int GetTurnsUntilNextEvent()
     {
+        // デバッグモード中は残りターン数なし
+        if (GameSystem.IsDebugEventMode)
+        {
+            return -1;
+        }
+
         if (TurnManager.Instance == null)
         {
             return -1;
@@ -1230,6 +1247,12 @@ public class FieldEventManager : MonoBehaviour
 
     public string GetNextEventName()
     {
+        // デバッグモード中はDebugと表示
+        if (GameSystem.IsDebugEventMode)
+        {
+            return "Debug";
+        }
+
         if (TurnManager.Instance == null)
         {
             return "None";

@@ -46,6 +46,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfddcedb6256ff34687c4a391314247f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Stone
+  faceRenderer: {fileID: 3197189061680618159}
+  materialIndex: 1
+  dafaultFace: {fileID: 21300000, guid: 22801dba34bab794ea8da79201ff59df, type: 3}
+  sleapFace: {fileID: 21300000, guid: 84e49db05a05de74abd8475444579400, type: 3}
   revealedRimIntensity: 1
   holdDuration: 1
   fadeDuration: 3
@@ -69,6 +73,9 @@ MonoBehaviour:
   - {fileID: 6651370433939975055}
   holoMaterial: {fileID: 2100000, guid: 5e005dc7c7542c64e995ab82dd85e1b1, type: 2}
   animator: {fileID: 7787610141229221009}
+  stoneJumpDuration: 0.3
+  stoneRotationDuration: 0.5
+  stoneFallDuration: 0.3
 --- !u!136 &8903560827327817918
 CapsuleCollider:
   m_ObjectHideFlags: 0

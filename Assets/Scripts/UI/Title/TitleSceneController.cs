@@ -21,7 +21,6 @@ public sealed class TitleSceneController : MonoBehaviour
     [Header("Presentation")]
     [SerializeField] private TitleEntranceAnimation entranceAnimation;
     [SerializeField, Min(0.0f)] private float entranceDuration = 0.65f;
-    [SerializeField, Min(0.0f)] private float exitDuration = 0.2f;
 
     private bool isTransitioning;
 
@@ -91,10 +90,10 @@ public sealed class TitleSceneController : MonoBehaviour
         isTransitioning = true;
         menuCanvasGroup.interactable = false;
         SEManager.Instance?.PlaySE("Submit");
-        StartCoroutine(LoadRegistrationScene(sessionPrefab));
+        LoadRegistrationScene(sessionPrefab);
     }
 
-    private IEnumerator LoadRegistrationScene(ControllerSessionManager sessionPrefab)
+    private void LoadRegistrationScene(ControllerSessionManager sessionPrefab)
     {
         ControllerSessionManager session = ControllerSessionManager.Instance;
         if (session == null)
@@ -108,8 +107,7 @@ public sealed class TitleSceneController : MonoBehaviour
         if (TeamPlayerAssignmentManager.Instance != null)
             TeamPlayerAssignmentManager.Instance.ResetAssignments();
 
-        yield return FadeMenu(1.0f, 0.0f, exitDuration);
-        yield return SceneManager.LoadSceneAsync(registrationSceneName);
+        TitleSceneWipe.Load(registrationSceneName);
     }
 
     private IEnumerator FadeMenu(float fromAlpha, float toAlpha, float duration)
