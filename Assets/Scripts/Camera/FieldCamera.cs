@@ -27,6 +27,11 @@ public class FieldCamera : MonoBehaviour
     private Player player1 = null;
     private Player player2 = null;
 
+    private bool isWinCameraActive;
+
+    private Coroutine shakeCoroutine;
+    private Vector3 shakeOriginalPosition;
+
     void Start()
     {
         if(Instance != null)
@@ -45,6 +50,9 @@ public class FieldCamera : MonoBehaviour
     // Update is called once per frame
     void LateUpdate()
     {
+        if (isWinCameraActive)
+            return;
+
         if (TurnManager.Instance)
         {
             player1 = TurnManager.Instance.GetPlayer1();
@@ -161,14 +169,20 @@ public class FieldCamera : MonoBehaviour
         cam.fieldOfView = Mathf.Lerp(cameraFOVMin, cameraFOVMax, ratio);
     }
 
+    // 勝利演出中はShakeを開始せず、通常時のみカメラを振動させる
     public void CameraShake(float duration, float magnitude)
     {
-        StartCoroutine(ShakeCoroutine(duration, magnitude));
+        if (isWinCameraActive)
+            return;
+
+        StopCameraShake();
+
+        shakeOriginalPosition = transform.position;
+        shakeCoroutine = StartCoroutine(ShakeCoroutine(duration, magnitude));
     }
 
     private IEnumerator ShakeCoroutine(float duration, float magnitude)
     {
-        Vector3 originalPosition = transform.position;
         float elapsed = 0.0f;
 
         while (elapsed < duration)
@@ -176,13 +190,14 @@ public class FieldCamera : MonoBehaviour
             float x = Random.Range(-1f, 1f) * magnitude;
             float y = Random.Range(-1f, 1f) * magnitude;
 
-            transform.position = new Vector3(originalPosition.x + x, originalPosition.y + y, originalPosition.z);
+            transform.position = new Vector3(shakeOriginalPosition.x + x, shakeOriginalPosition.y + y, shakeOriginalPosition.z);
 
             elapsed += Time.deltaTime;
             yield return null;
         }
 
-        transform.position = originalPosition;
+        transform.position = shakeOriginalPosition;
+        shakeCoroutine = null;
     }
 
     private void OnDestroy()
@@ -191,5 +206,25 @@ public class FieldCamera : MonoBehaviour
         {
             Instance = null;
         }
+    }
+
+    // 勝利演出へ制御を渡す際に実行中のShakeを停止する
+    public void SetWinCameraActive(bool active)
+    {
+        if (active)
+            StopCameraShake();
+
+        isWinCameraActive = active;
+    }
+
+    // Shakeだけを停止し、カメラ位置を振動開始前の座標へ戻す
+    private void StopCameraShake()
+    {
+        if (shakeCoroutine == null)
+            return;
+
+        StopCoroutine(shakeCoroutine);
+        shakeCoroutine = null;
+        transform.position = shakeOriginalPosition;
     }
 }

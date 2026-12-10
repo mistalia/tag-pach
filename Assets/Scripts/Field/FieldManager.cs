@@ -202,6 +202,17 @@ public class FieldManager : MonoBehaviour
         }
     }
 
+    public void HighlightAllStoneColor(float visibleDuration, float returnDuration)
+    {
+        foreach (FieldTile tile in FieldTile)
+        {
+            if (tile.PutedStone != null)
+            {
+                tile.PutedStone.RevealColor(tile.PutedStone.Owner.TeamColor, visibleDuration, returnDuration);
+            }
+        }
+    }
+
     // 石の乗っているフィールドを返す関数
     public List<FieldTile> GetAllStoneField()
     {

@@ -3,9 +3,11 @@ using UnityEngine;
 public class TurnFieldEventState : TurnBaseState
 {
     private bool eventStarted;
+    private bool isWaitingForWinSequence;
 
     public override void Enter(TurnManager manager)
     {
+        isWaitingForWinSequence = false;
         eventStarted = false;
 
         FieldEventManager eventManager = FieldEventManager.Instance;
@@ -23,6 +25,9 @@ public class TurnFieldEventState : TurnBaseState
 
     public override void UpdateState(TurnManager manager)
     {
+        if (isWaitingForWinSequence)
+            return;
+
         FieldEventManager eventManager = FieldEventManager.Instance;
 
         // イベントが開始できなければ通常ターンへ
@@ -56,14 +61,14 @@ public class TurnFieldEventState : TurnBaseState
                     // 6ライン以上
                     Debug.Log($"6ライン以上を検知(所有者:{matchData.Owner}): 起点位置:{matchData.Coordinate} / ライン方向{matchData.Direction}]");
                     manager.SetBattleWinner(matchData.Owner);
-                    manager.ChangeState(TurnStateType.Result);
+                    StartWinSequence(manager, matchData);
                     return;
 
                 case 5:
                     // 5ライン
                     Debug.Log($"5ラインを検知(所有者:{matchData.Owner}): 起点位置:{matchData.Coordinate} / ライン方向{matchData.Direction}]");
                     manager.SetBattleWinner(matchData.Owner);
-                    manager.ChangeState(TurnStateType.Result);
+                    StartWinSequence(manager, matchData);
                     return;
 
                 case 4:
@@ -85,5 +90,22 @@ public class TurnFieldEventState : TurnBaseState
     public override void Exit(TurnManager manager)
     {
         manager.GetAttackPlayer().SetCanPlaceStone(true);
+    }
+
+    private void StartWinSequence(TurnManager manager, MatchData matchData)
+    {
+        WinCameraSequence winCameraSequence = Object.FindAnyObjectByType<WinCameraSequence>();
+
+        if (winCameraSequence == null || !winCameraSequence.StartSequence(matchData, () =>
+        {
+            if (manager.GetCurrentStateType() == TurnStateType.FieldEvent)
+                manager.ChangeState(TurnStateType.Result);
+        }))
+        {
+            manager.ChangeState(TurnStateType.Result);
+            return;
+        }
+
+        isWaitingForWinSequence = true;
     }
 }
