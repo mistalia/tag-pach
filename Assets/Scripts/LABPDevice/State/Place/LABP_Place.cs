@@ -92,39 +92,43 @@ public class LABP_Place : LABPState
                 break;
 
             case PlaceState.StartUp:
-
-                if (inf.IsName("Place_Up"))
+                // 上昇100%ではなく、下降アニメーションへの移行を検知する
+                if (inf.IsName("Place_Down"))
                 {
+                    currentPlaceState = PlaceState.Dropping;
 
-                    float clamp = Mathf.Clamp01(inf.normalizedTime);
-                    if (inf.normalizedTime >= 1.0f)
-                    {
-                        currentPlaceState = PlaceState.Dropping;
-                    }
+                    // 同じFixedUpdate内で下降処理も実行する
+                    goto case PlaceState.Dropping;
                 }
                 break;
 
             case PlaceState.Dropping:
+                if (!inf.IsName("Place_Down"))
+                    break;
 
-                if (inf.IsName("Place_Down"))
+                float progress = Mathf.Clamp01(inf.normalizedTime);
+
+                // 毎回「現在位置」からではなく、固定の開始位置から補間する
+                owner.transform.position =
+                    Vector3.Lerp(startPosition, targetPosition, progress);
+
+                if (progress >= 1f)
                 {
-                    float clamp = Mathf.Clamp01(inf.normalizedTime);
-                    var dropPosition = Vector3.Lerp(owner.transform.position, targetPosition, clamp);
+                    owner.transform.position = targetPosition;
+                    dropTimer = 0f;
 
-                    owner.transform.position = dropPosition;
+                    // 先に状態を進め、着地処理の繰り返しを防ぐ
+                    currentPlaceState = PlaceState.EndDrop;
 
-                    if (clamp >= 1.0f)
+                    EffectManager.Instance?.PlayEffect(
+                        owner.GetPlaceEffectKey(),
+                        targetPosition,
+                        Quaternion.identity);
+
+                    if (SEManager.Instance != null)
                     {
-                        owner.transform.position = targetPosition;
-                        dropTimer = 0f;
-                        EffectManager.Instance.PlayEffect(owner.GetPlaceEffectKey(), targetPosition, Quaternion.identity);
-                        currentPlaceState = PlaceState.EndDrop;
-
-                        if (SEManager.Instance != null)
-                        {
-                            SEManager.Instance.PlaySE("Connect_1", targetPosition);
-                            SEManager.Instance.PlaySE("Connect_2", targetPosition);
-                        }
+                        SEManager.Instance.PlaySE("Connect_1", targetPosition);
+                        SEManager.Instance.PlaySE("Connect_2", targetPosition);
                     }
                 }
                 break;
