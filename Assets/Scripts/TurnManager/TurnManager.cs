@@ -81,6 +81,14 @@ public class TurnManager : MonoBehaviour
         timerStopped = stopped;
     }
 
+    // ========================================
+    // Debug Event
+    // ========================================
+
+    private bool debugRemoveRequested;
+
+    private FieldRotationType? debugFieldEventType;
+
     private void Awake()
     {
         // Singletond•¡–h~
@@ -129,37 +137,49 @@ public class TurnManager : MonoBehaviour
         if (player == null)
         {
             Debug.LogWarning("TurnManager : “o˜^Player‚ªnull‚Å‚·B");
-
             return;
         }
 
-        // Player1‚ª–¢“o˜^‚È‚çPlayer1‚Ö
-        if (player1 == null)
-        {
-            player1 = player;
-
-            CheckBattleReady();
-
-            return;
-        }
-
-        // Player2‚ª–¢“o˜^‚È‚çPlayer2‚Ö
-        if (player2 == null)
-        {
-            player2 = player;
-
-            CheckBattleReady();
-
-            return;
-        }
-
-        // ‚·‚Å‚É“¯‚¶Player‚ª“o˜^Ï‚İ‚Ìê‡
+        // “o˜^Ï‚İ‚Ìê‡‚Íˆ—‚µ‚È‚¢
         if (player1 == player || player2 == player)
         {
             return;
         }
 
-        Debug.LogWarning("TurnManager : Player‚Í‚·‚Å‚É2l“o˜^‚³‚ê‚Ä‚¢‚Ü‚·B");
+        switch (player.PlayerName)
+        {
+            case "Mag":
+
+                if (player1 != null)
+                {
+                    Debug.LogWarning("TurnManager : Player1‚Í“o˜^Ï‚İ‚Å‚·B");
+                    return;
+                }
+
+                player1 = player;
+                break;
+
+            case "Osh":
+
+                if (player2 != null)
+                {
+                    Debug.LogWarning("TurnManager : Player2‚Í“o˜^Ï‚İ‚Å‚·B");
+                    return;
+                }
+
+                player2 = player;
+                break;
+
+            default:
+
+                Debug.LogWarning(
+                    $"TurnManager : –¢‘Î‰‚ÌPlayerName‚Å‚·B({player.PlayerName})"
+                );
+                return;
+        }
+
+        // ƒoƒgƒ‹ŠJnğŒ‚ğŠm”F
+        CheckBattleReady();
     }
 
     // Player‚Ì“o˜^‚ğ‰ğœ‚·‚é
@@ -283,6 +303,9 @@ public class TurnManager : MonoBehaviour
         battleWinner = null;
 
         currentState = null;
+
+        debugRemoveRequested = false;
+        debugFieldEventType = null;
     }
 
     public void StartNextBattle(Player firstPlayer)
@@ -645,6 +668,100 @@ public class TurnManager : MonoBehaviour
         {
             Instance = null;
         }
+    }
+
+    public bool RequestDebugRemoveEvent()
+    {
+        if (!CanRequestDebugEvent())
+            return false;
+
+        if (RandomRemoveEvent.Instance == null ||
+            FieldManager.Instance.GetStoneCount() <= 0)
+        {
+            return false;
+        }
+
+        debugRemoveRequested = true;
+
+        ChangeState(TurnStateType.TurnEnd);
+
+        return true;
+    }
+
+    public bool RequestDebugFieldEvent(FieldRotationType type)
+    {
+        if (!CanRequestDebugEvent() ||
+            FieldEventManager.Instance == null)
+        {
+            return false;
+        }
+
+        debugFieldEventType = type;
+
+        ChangeState(TurnStateType.FieldEvent);
+
+        return true;
+    }
+
+    private bool CanRequestDebugEvent()
+    {
+        if (!GameSystem.IsDebugEventMode ||
+            !IsBattleStarted() ||
+            IsBattlePaused() ||
+            GetCurrentStateType() != TurnStateType.Playing ||
+            Time.timeScale <= 0.0f)
+        {
+            return false;
+        }
+
+        // ƒvƒŒƒCƒ„[‚Ìs“®’†‚ÍƒCƒxƒ“ƒg‚ğ‹Ö~
+        Player player1 = GetPlayer1();
+        Player player2 = GetPlayer2();
+
+        if (player1 == null || player2 == null)
+        {
+            return false;
+        }
+
+        if (!player1.CanInterruptForEvent() ||
+            !player2.CanInterruptForEvent())
+        {
+            return false;
+        }
+
+        if (FieldManager.Instance == null ||
+            FieldManager.Instance.IsRemoveing)
+        {
+            return false;
+        }
+
+        FieldEventManager eventManager = FieldEventManager.Instance;
+
+        if (eventManager != null &&
+            (eventManager.IsEventPlaying || eventManager.IsRotating))
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    public bool ConsumeDebugRemoveRequest()
+    {
+        bool requested = debugRemoveRequested;
+
+        debugRemoveRequested = false;
+
+        return requested;
+    }
+
+    public FieldRotationType? ConsumeDebugFieldEventRequest()
+    {
+        FieldRotationType? type = debugFieldEventType;
+
+        debugFieldEventType = null;
+
+        return type;
     }
 
 #if UNITY_EDITOR

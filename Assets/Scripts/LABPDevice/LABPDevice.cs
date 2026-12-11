@@ -25,7 +25,8 @@ public class LABPDevice : MonoBehaviour
     {
         if(!animator)
         {
-            animator = GetComponent<Animator>();
+            animator = GetComponentInChildren<Animator>(true);
+
             if (!animator)
             {
                 Debug.LogError("LABPDevice: Animator is not found");

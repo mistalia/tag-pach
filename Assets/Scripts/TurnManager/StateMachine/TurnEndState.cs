@@ -5,9 +5,41 @@ public class TurnEndState : TurnBaseState
 {
     private bool isWaitingForWinSequence;
 
+    private bool isDebugRemove;
+    private bool isWaitingForRemoveWarning;
+    private float removeWarningTimer;
+
+    private const float DebugRemoveWarningDuration = 1.0f;
+
     public override void Enter(TurnManager manager)
     {
         isWaitingForWinSequence = false;
+
+        isWaitingForRemoveWarning = false;
+        removeWarningTimer = 0.0f;
+
+        isDebugRemove = manager.ConsumeDebugRemoveRequest();
+
+        // デバッグ用ランダム削除
+        if (isDebugRemove)
+        {
+            Player attackPlayer = manager.GetAttackPlayer();
+
+            if (attackPlayer != null)
+            {
+                attackPlayer.SetCanPlaceStone(false);
+            }
+
+            if (WarningEvent.Instance != null)
+            {
+                WarningEvent.Instance.SetWarningEventActive(true);
+            }
+
+            removeWarningTimer = DebugRemoveWarningDuration;
+            isWaitingForRemoveWarning = true;
+
+            return;
+        }
 
         int matchCount = MatchStorage.Instance.GetMatchCount();
         if (matchCount > 0)
@@ -80,13 +112,43 @@ public class TurnEndState : TurnBaseState
         if (isWaitingForWinSequence)
             return;
 
-        if (FieldManager.Instance.IsRemoveing)
+        // デバッグ用警告演出
+        if (isWaitingForRemoveWarning)
+        {
+            removeWarningTimer -= Time.deltaTime;
+
+            if (removeWarningTimer > 0.0f)
+            {
+                return;
+            }
+
+            isWaitingForRemoveWarning = false;
+
+            // 警告演出終了後に駒削除
+            if (RandomRemoveEvent.Instance != null)
+            {
+                RandomRemoveEvent.Instance.ForceRandomRemoveEvent();
+            }
+
+            return;
+        }
+
+        // 駒削除完了まで待機
+        if (FieldManager.Instance != null &&
+            FieldManager.Instance.IsRemoveing)
         {
             return;
         }
 
+        // デバッグイベントの場合は同じターンへ復帰
+        if (isDebugRemove)
+        {
+            manager.ChangeState(TurnStateType.Playing);
+            return;
+        }
+
+        // 通常のターン終了処理
         manager.ProceedNextTurn();
-        
     }
 
 
@@ -94,6 +156,20 @@ public class TurnEndState : TurnBaseState
     {
         if(WarningEvent.Instance != null)
             WarningEvent.Instance.SetWarningEventActive(false);
+
+        if (isDebugRemove)
+        {
+            Player attackPlayer = manager.GetAttackPlayer();
+
+            if (attackPlayer != null)
+            {
+                attackPlayer.SetCanPlaceStone(true);
+            }
+        }
+
+        isDebugRemove = false;
+        isWaitingForRemoveWarning = false;
+        removeWarningTimer = 0.0f;
     }
 
     // 勝利カメラ演出を開始し、終了後にResultへ移行する

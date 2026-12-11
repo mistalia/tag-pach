@@ -1,4 +1,5 @@
 using UnityEngine;
+using static Joycon;
 
 public class TurnFieldEventState : TurnBaseState
 {
@@ -12,15 +13,27 @@ public class TurnFieldEventState : TurnBaseState
 
         FieldEventManager eventManager = FieldEventManager.Instance;
 
+        FieldRotationType? debugType = manager.ConsumeDebugFieldEventRequest();
+
         if (eventManager == null)
         {
             return;
         }
 
-        // 特殊イベントを開始
-        eventStarted = eventManager.StartTurnEvent(manager.GetTurnCount());
-
         manager.GetAttackPlayer().SetCanPlaceStone(false);
+
+
+        // デバッグイベント
+        if (debugType.HasValue)
+        {
+            eventStarted = eventManager.ForceStartEvent(debugType.Value);
+        }
+        // 通常のターンイベント
+        else
+        {
+            eventStarted = eventManager.StartTurnEvent(manager.GetTurnCount());
+        }
+
     }
 
     public override void UpdateState(TurnManager manager)

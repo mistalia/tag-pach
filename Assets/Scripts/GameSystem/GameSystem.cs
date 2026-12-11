@@ -110,11 +110,10 @@ public class GameSystem : MonoBehaviour
         FieldEventManager fieldEventManager =
             FieldEventManager.Instance;
 
-        // F1：ランダムリムーブ
+        // F1：ランダム削除
         if (keyboard.f1Key.wasPressedThisFrame)
         {
-            Debug.Log("Debug: Force Random Remove Event");
-            RandomRemoveEvent.Instance?.ForceRandomRemoveEvent();
+            turnManager.RequestDebugRemoveEvent();
         }
 
         // F2：Bomb Fever
@@ -127,37 +126,37 @@ public class GameSystem : MonoBehaviour
         // F3：全体回転
         else if (keyboard.f3Key.wasPressedThisFrame)
         {
-            fieldEventManager?.ForceWholeEvent();
+            turnManager.RequestDebugFieldEvent(FieldRotationType.Whole);
         }
 
         // F4：左右分割回転
         else if (keyboard.f4Key.wasPressedThisFrame)
         {
-            fieldEventManager?.ForceLeftRightEvent();
+            turnManager.RequestDebugFieldEvent(FieldRotationType.LeftRight);
         }
 
         // F5：上下分割回転
         else if (keyboard.f5Key.wasPressedThisFrame)
         {
-            fieldEventManager?.ForceTopBottomEvent();
+            turnManager.RequestDebugFieldEvent(FieldRotationType.TopBottom);
         }
 
         // F6：4分割回転
         else if (keyboard.f6Key.wasPressedThisFrame)
         {
-            fieldEventManager?.ForceFourSectionsEvent();
+            turnManager.RequestDebugFieldEvent(FieldRotationType.FourSections);
         }
 
         // F7：4領域循環移動
         else if (keyboard.f7Key.wasPressedThisFrame)
         {
-            fieldEventManager?.ForceFourCycleEvent();
+            turnManager.RequestDebugFieldEvent(FieldRotationType.FourCycle);
         }
 
         // F8：ランダム回転
         else if (keyboard.f8Key.wasPressedThisFrame)
         {
-            fieldEventManager?.ForceRandomEvent();
+            turnManager.RequestDebugFieldEvent(FieldRotationType.Random);
         }
     }
 

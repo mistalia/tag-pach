@@ -98,7 +98,14 @@ public class PlayerStateForcePlace : PlayerState
             rangeCircle.Init(settings.HitRadius, settings.HitForwardOffset);
         }
 
-        animator?.SetTrigger("tForcePlace");
+        // Settingsに合わせてアニメーション速度を調整
+        SetupAnimationSpeed();
+
+        if (animator != null)
+        {
+            animator.ResetTrigger("tForcePlace");
+            animator.SetTrigger("tCharge");
+        }
 
     }
 
@@ -155,6 +162,12 @@ public class PlayerStateForcePlace : PlayerState
             return;
         }
 
+        // 攻撃アニメーション開始
+        if (animator != null)
+        {
+            animator.SetTrigger("tForcePlace");
+        }
+
         Debug.Log("ForcePlace_" + owner.PlayerName);
         var effectOffset = owner.transform.position + owner.transform.forward * settings.HitForwardOffset;
         EffectManager.Instance?.PlayEffect("ForcePlace_" + owner.PlayerName, effectOffset, owner.transform.rotation);
@@ -195,6 +208,12 @@ public class PlayerStateForcePlace : PlayerState
         skillActive = false;
         resolvingHit = false;
         phaseTimer = 0f;
+
+        if (animator != null)
+        {
+            animator.ResetTrigger("tCharge");
+            animator.ResetTrigger("tForcePlace");
+        }
 
         if (skillVisual != null)
         {
@@ -321,5 +340,78 @@ public class PlayerStateForcePlace : PlayerState
             }
         }
 
+    }
+
+    
+    //アニメション管理
+    private float GetAnimationLength(string clipName)
+    {
+        if (animator == null ||
+            animator.runtimeAnimatorController == null)
+        {
+            return 0f;
+        }
+
+        foreach (AnimationClip clip in
+            animator.runtimeAnimatorController.animationClips)
+        {
+            if (clip.name == clipName)
+            {
+                return clip.length;
+            }
+        }
+
+        return 0f;
+    }
+
+    private void SetAnimationSpeed(
+    string parameterName,
+    string clipName,
+    float duration)
+    {
+        if (animator == null || duration <= 0f)
+        {
+            return;
+        }
+
+        float clipLength = GetAnimationLength(clipName);
+
+        if (clipLength <= 0f)
+        {
+            return;
+        }
+
+        float speed = clipLength / duration;
+
+        animator.SetFloat(parameterName, speed);
+    }
+
+    private void SetupAnimationSpeed()
+    {
+        SetAnimationSpeed(
+            "fChargeSpeed",
+            "ForcePlaceCharge",
+            settings.ChargeDuration
+        );
+
+        float attackLength =
+            GetAnimationLength("ForcePlace");
+
+        float backLength =
+            GetAnimationLength("ForcePlaceBack");
+
+        float totalLength = attackLength + backLength;
+
+        if (animator == null ||
+            totalLength <= 0f ||
+            settings.EndDuration <= 0f)
+        {
+            return;
+        }
+
+        float speed = totalLength / settings.EndDuration;
+
+        animator.SetFloat("fForcePlaceSpeed", speed);
+        animator.SetFloat("fBackSpeed", speed);
     }
 }
