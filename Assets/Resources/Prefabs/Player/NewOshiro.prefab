@@ -341,7 +341,7 @@ MonoBehaviour:
   fallHeight: -10
   respawnDelay: 2
   input: {fileID: 4017418924714245317}
-  animator: {fileID: 0}
+  animator: {fileID: 5992464088100131620}
   stateList:
     stateList:
     - key: idle
@@ -454,7 +454,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7af03f23dda531f4f99f884c0d17f70b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterShakeTarget
-  visualRoot: {fileID: 0}
+  visualRoot: {fileID: 417056314699778398}
 --- !u!114 &-8310632362631304675
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -467,7 +467,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60b1cb5b4c2b14642b6af128f4932f36, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterFlashTarget
-  rendererRoot: {fileID: 0}
+  rendererRoot: {fileID: 1045536802417660900}
 --- !u!1 &1749746710728694876
 GameObject:
   m_ObjectHideFlags: 0
@@ -953,5 +953,15 @@ PrefabInstance:
 --- !u!4 &417056314699778398 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 3e753996d70643f4c908337ea77174fe, type: 3}
+  m_PrefabInstance: {fileID: 163000396837482165}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1045536802417660900 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 3e753996d70643f4c908337ea77174fe, type: 3}
+  m_PrefabInstance: {fileID: 163000396837482165}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &5992464088100131620 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 3e753996d70643f4c908337ea77174fe, type: 3}
   m_PrefabInstance: {fileID: 163000396837482165}
   m_PrefabAsset: {fileID: 0}
