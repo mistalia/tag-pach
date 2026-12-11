@@ -27,6 +27,10 @@ public class PlayerStateForcePlace : PlayerState
     private bool skillActive;
     private GameObject skillVisual;
 
+    private float originalAnimatorSpeed = 1.0f;
+    private float chargeAnimationSpeed = 1.0f;
+    private float endAnimationSpeed = 1.0f;
+
     public float CooldownTime => settings != null ? settings.CooldownTime : 0f;
 
     public float RemainingCooldown => 
@@ -103,6 +107,9 @@ public class PlayerStateForcePlace : PlayerState
 
         if (animator != null)
         {
+            // チャージ用の再生速度
+            animator.speed = chargeAnimationSpeed;
+
             animator.ResetTrigger("tForcePlace");
             animator.SetTrigger("tCharge");
         }
@@ -165,6 +172,7 @@ public class PlayerStateForcePlace : PlayerState
         // 攻撃アニメーション開始
         if (animator != null)
         {
+            animator.speed = endAnimationSpeed;
             animator.SetTrigger("tForcePlace");
         }
 
@@ -211,6 +219,9 @@ public class PlayerStateForcePlace : PlayerState
 
         if (animator != null)
         {
+            // 元のアニメーション速度に戻す
+            animator.speed = originalAnimatorSpeed;
+
             animator.ResetTrigger("tCharge");
             animator.ResetTrigger("tForcePlace");
         }
@@ -364,54 +375,43 @@ public class PlayerStateForcePlace : PlayerState
         return 0f;
     }
 
-    private void SetAnimationSpeed(
-    string parameterName,
-    string clipName,
-    float duration)
-    {
-        if (animator == null || duration <= 0f)
-        {
-            return;
-        }
-
-        float clipLength = GetAnimationLength(clipName);
-
-        if (clipLength <= 0f)
-        {
-            return;
-        }
-
-        float speed = clipLength / duration;
-
-        animator.SetFloat(parameterName, speed);
-    }
-
     private void SetupAnimationSpeed()
     {
-        SetAnimationSpeed(
-            "fChargeSpeed",
-            "ForcePlaceCharge",
-            settings.ChargeDuration
-        );
+        if (animator == null)
+        {
+            return;
+        }
 
+        originalAnimatorSpeed = animator.speed;
+
+        chargeAnimationSpeed = originalAnimatorSpeed;
+        endAnimationSpeed = originalAnimatorSpeed;
+
+        // チャージアニメーション
+        float chargeLength =
+            GetAnimationLength("ForcePlaceCharge");
+
+        if (chargeLength > 0f &&
+            settings.ChargeDuration > 0f)
+        {
+            chargeAnimationSpeed =
+                chargeLength / settings.ChargeDuration;
+        }
+
+        // 攻撃・復帰アニメーション
         float attackLength =
             GetAnimationLength("ForcePlace");
 
         float backLength =
             GetAnimationLength("ForcePlaceBack");
 
-        float totalLength = attackLength + backLength;
-
-        if (animator == null ||
-            totalLength <= 0f ||
-            settings.EndDuration <= 0f)
+        if (attackLength > 0f &&
+            backLength > 0f &&
+            settings.EndDuration > 0f)
         {
-            return;
+            endAnimationSpeed =
+                (attackLength + backLength) /
+                settings.EndDuration;
         }
-
-        float speed = totalLength / settings.EndDuration;
-
-        animator.SetFloat("fForcePlaceSpeed", speed);
-        animator.SetFloat("fBackSpeed", speed);
     }
 }
