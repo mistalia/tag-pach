@@ -111,7 +111,7 @@ MonoBehaviour:
     - key: command
       sourceState: {fileID: 11400000, guid: f698d004c4c2552439745f3c27fcd2cd, type: 2}
   initializeStateKey: chase
-  animator: {fileID: 0}
+  animator: {fileID: 5531142343024649945}
   player: {fileID: 0}
   MoveEffect: {fileID: 0}
   spawnEffectKey: Spawn_Gasha
@@ -403,6 +403,11 @@ PrefabInstance:
 --- !u!4 &1883274797835025571 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7e8b411b64469ab4a826947c6520b4a0, type: 3}
+  m_PrefabInstance: {fileID: 2136963581510130504}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &5531142343024649945 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 7e8b411b64469ab4a826947c6520b4a0, type: 3}
   m_PrefabInstance: {fileID: 2136963581510130504}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &5399646337712989418
