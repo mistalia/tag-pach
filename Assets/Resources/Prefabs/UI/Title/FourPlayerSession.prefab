@@ -45,4 +45,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ControllerSessionManager
   bindingMode: 0
-  registrationSettings: {fileID: 11400000, guid: 932b15e89fed25e4c8b79fa3f526a8fc, type: 2}
+  registrationSettings: {fileID: 11400000, guid: d55c9428d8de48d18b28b89f1e032e4f, type: 2}

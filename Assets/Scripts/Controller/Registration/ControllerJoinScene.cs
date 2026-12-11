@@ -19,6 +19,8 @@ public sealed class ControllerJoinScene : MonoBehaviour
     [SerializeField]
     private InputActionReference backAction;
 
+    private bool isTutorialLoading;
+
     private void Start()
     {
         ControllerSessionManager session = ControllerSessionManager.Instance;
@@ -60,6 +62,9 @@ public sealed class ControllerJoinScene : MonoBehaviour
     // 条件を満たしていれば次のシーンへ遷移する
     public void LoadNextScene()
     {
+        if (isTutorialLoading)
+            return;
+
         ControllerSessionManager session = ControllerSessionManager.Instance;
 
         if (session == null)
@@ -90,6 +95,19 @@ public sealed class ControllerJoinScene : MonoBehaviour
         }
 
         // シーン遷移
+        if (targetSceneName == "TutorialScene")
+        {
+            if (!Application.CanStreamedLevelBeLoaded(targetSceneName))
+            {
+                Debug.LogError("[ControllerJoinScene] TutorialScene is not available in the build.", this);
+                return;
+            }
+
+            isTutorialLoading = true;
+            TitleSceneWipe.Load(targetSceneName);
+            return;
+        }
+
         SceneTransitionManager.Instance.LoadScene(targetSceneName, transitionSettings);
     }
 
@@ -100,6 +118,9 @@ public sealed class ControllerJoinScene : MonoBehaviour
 
     private void OnBackPerformed(InputAction.CallbackContext context)
     {
+        if (isTutorialLoading)
+            return;
+
         SceneTransitionManager.Instance.LoadScene("TitleScene", transitionSettings);
     }
 }

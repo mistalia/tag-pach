@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -22,10 +23,21 @@ public sealed class TitleSceneController : MonoBehaviour
     [SerializeField] private TitleEntranceAnimation entranceAnimation;
     [SerializeField, Min(0.0f)] private float entranceDuration = 0.65f;
 
+    private enum QuitKey { Up, Down, Left, Right, B, A }
+
+    private static readonly QuitKey[] QuitSequence =
+    {
+        QuitKey.Up, QuitKey.Up, QuitKey.Down, QuitKey.Down,
+        QuitKey.Left, QuitKey.Right, QuitKey.Left, QuitKey.Right, QuitKey.B, QuitKey.A
+    };
+
     private bool isTransitioning;
+    private int quitSequenceIndex;
+    private float lastQuitKeyTime;
 
     private void OnEnable()
     {
+        InputSystem.onAfterUpdate += CheckQuitSequence;
         if (twoPlayerButton != null)
             twoPlayerButton.onClick.AddListener(StartTwoPlayerGame);
         if (fourPlayerButton != null)
@@ -53,10 +65,58 @@ public sealed class TitleSceneController : MonoBehaviour
 
     private void OnDisable()
     {
+        InputSystem.onAfterUpdate -= CheckQuitSequence;
+        quitSequenceIndex = 0;
         if (twoPlayerButton != null)
             twoPlayerButton.onClick.RemoveListener(StartTwoPlayerGame);
         if (fourPlayerButton != null)
             fourPlayerButton.onClick.RemoveListener(StartFourPlayerGame);
+    }
+
+    private void CheckQuitSequence()
+    {
+        if (isTransitioning || menuCanvasGroup == null || !menuCanvasGroup.interactable)
+            return;
+
+        var keyboard = Keyboard.current;
+        var pad = Gamepad.current;
+        QuitKey key;
+        if (keyboard?.upArrowKey.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true)
+            key = QuitKey.Up;
+        else if (keyboard?.downArrowKey.wasPressedThisFrame == true || pad?.dpad.down.wasPressedThisFrame == true)
+            key = QuitKey.Down;
+        else if (keyboard?.leftArrowKey.wasPressedThisFrame == true || pad?.dpad.left.wasPressedThisFrame == true)
+            key = QuitKey.Left;
+        else if (keyboard?.rightArrowKey.wasPressedThisFrame == true || pad?.dpad.right.wasPressedThisFrame == true)
+            key = QuitKey.Right;
+        else if (keyboard?.bKey.wasPressedThisFrame == true || pad?.buttonSouth.wasPressedThisFrame == true)
+            key = QuitKey.B;
+        else if (keyboard?.aKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true)
+            key = QuitKey.A;
+        else
+            return;
+
+        float now = Time.unscaledTime;
+        if (now - lastQuitKeyTime > 2f)
+            quitSequenceIndex = 0;
+        lastQuitKeyTime = now;
+
+        if (key == QuitSequence[quitSequenceIndex])
+            quitSequenceIndex++;
+        else
+            quitSequenceIndex = key == QuitKey.Up ? 1 : 0;
+
+        if (quitSequenceIndex != QuitSequence.Length)
+            return;
+
+        quitSequenceIndex = 0;
+        isTransitioning = true;
+        menuCanvasGroup.interactable = false;
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     public void StartTwoPlayerGame()
