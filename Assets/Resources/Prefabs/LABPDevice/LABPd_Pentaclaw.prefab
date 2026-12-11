@@ -111,7 +111,7 @@ MonoBehaviour:
     - key: command
       sourceState: {fileID: 11400000, guid: f698d004c4c2552439745f3c27fcd2cd, type: 2}
   initializeStateKey: chase
-  animator: {fileID: 0}
+  animator: {fileID: 7982584734274498049}
   player: {fileID: 0}
   MoveEffect: {fileID: 0}
   spawnEffectKey: Spawn_Penta
@@ -540,6 +540,11 @@ PrefabInstance:
 --- !u!4 &4046478016931361915 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 697f1aa63f64d2c40ac8152bcd816c07, type: 3}
+  m_PrefabInstance: {fileID: 4588397452828316560}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &7982584734274498049 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 697f1aa63f64d2c40ac8152bcd816c07, type: 3}
   m_PrefabInstance: {fileID: 4588397452828316560}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &9148245104013232259
