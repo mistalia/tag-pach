@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public sealed class TitleSceneWipe : MonoBehaviour
 {
     private const float SweepDuration = 0.75f;
+    private const float RevealDuration = 0.9f;
     private static readonly float[] EdgeSteps =
     {
         0.10f, -0.04f, 0.05f, -0.16f, 0.02f, 0.12f, -0.03f, -0.14f,
@@ -53,13 +54,13 @@ public sealed class TitleSceneWipe : MonoBehaviour
         for (int index = 0; index < fragments.Length; index++)
             fragments[index] = CreateImage("Fragment", surface, index % 2 == 0 ? LogoGreen : Dark).rectTransform;
 
-        yield return Sweep(canvas, edges, fills, fragments, opening: false);
+        yield return Sweep(canvas, edges, fills, fragments, SweepDuration, opening: false);
         yield return SceneManager.LoadSceneAsync(sceneName);
-        yield return Sweep(canvas, edges, fills, fragments, opening: true);
+        yield return Sweep(canvas, edges, fills, fragments, RevealDuration, opening: true);
         Destroy(gameObject);
     }
 
-    private static IEnumerator Sweep(RectTransform canvas, RectTransform[] edges, RectTransform[] fills, RectTransform[] fragments, bool opening)
+    private static IEnumerator Sweep(RectTransform canvas, RectTransform[] edges, RectTransform[] fills, RectTransform[] fragments, float duration, bool opening)
     {
         int totalWidth = 0;
         foreach (int width in StripWidths)
@@ -68,7 +69,7 @@ public sealed class TitleSceneWipe : MonoBehaviour
         float elapsed = 0f;
         while (true)
         {
-            float time = Mathf.Clamp01(elapsed / SweepDuration);
+            float time = Mathf.Clamp01(elapsed / duration);
             float span = Mathf.Max(1f, canvas.rect.size.magnitude);
             float stripBottom = -span * 0.5f;
             float unit = span / totalWidth;
@@ -110,7 +111,7 @@ public sealed class TitleSceneWipe : MonoBehaviour
                 }
             }
 
-            if (elapsed >= SweepDuration)
+            if (elapsed >= duration)
                 yield break;
             yield return null;
             elapsed += Time.unscaledDeltaTime;

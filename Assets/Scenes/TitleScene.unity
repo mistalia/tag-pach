@@ -1886,6 +1886,7 @@ GameObject:
   - component: {fileID: 1310018998}
   - component: {fileID: 1310018997}
   - component: {fileID: 1310018999}
+  - component: {fileID: 1310019000}
   m_Layer: 0
   m_Name: TitleSceneController
   m_TagString: Untagged
@@ -1909,11 +1910,23 @@ MonoBehaviour:
   fourPlayerButton: {fileID: 1204785378}
   menuCanvasGroup: {fileID: 334891209}
   statusText: {fileID: 2096194961}
-  registrationSceneName: BindScene
+  registrationSceneName: BindSceneCharacterSelect
   twoPlayerSessionPrefab: {fileID: 799272374029641196, guid: 46f66be1c88f0e2409f894627ed05975, type: 3}
   fourPlayerSessionPrefab: {fileID: 8261935425963038341, guid: ace4c1f6bc5112c46920336b372d01f8, type: 3}
   entranceAnimation: {fileID: 1310018999}
   entranceDuration: 0.65
+--- !u!114 &1310019000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1310018996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c68db9d66324483a03ca105210b0602, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ReleaseControllerSessionOnTitle
 --- !u!4 &1310018998
 Transform:
   m_ObjectHideFlags: 0
