@@ -1264,7 +1264,7 @@ public class FieldEventManager : MonoBehaviour
     }
 
     //Debug用に指定したイベントを強制実行する
-    private bool ForceStartEvent(FieldRotationType type)
+    public bool ForceStartEvent(FieldRotationType type)
     {
         if (IsEventPlaying || IsRotating)
         {

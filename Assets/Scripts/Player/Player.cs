@@ -534,6 +534,32 @@ public class Player : MonoBehaviour
         }
     }
 
+    //debug用に、イベントで割り込めるかどうかを確認する
+    public bool CanInterruptForEvent()
+    {
+        // Playerが割り込み可能なステートか確認
+        if (!(currentState is PlayerStateIdle ||
+              currentState is PlayerStateMove))
+        {
+            return false;
+        }
+
+        // Deviceの状態を確認
+        LABPDevice device = GetLABPDevice();
+
+        if (device == null || !device.isActiveAndEnabled)
+        {
+            return false;
+        }
+
+        // Deviceが駒配置中の場合は割り込み禁止
+        if (device.IsPlacing)
+        {
+            return false;
+        }
+
+        return true;
+    }
     //---------------------------------------------------------------
 
     public void StartRunEffect()
