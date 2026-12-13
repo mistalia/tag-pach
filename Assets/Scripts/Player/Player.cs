@@ -263,14 +263,23 @@ public class Player : MonoBehaviour
     private void AnyStateTransition()
     {
         // 再配置中・被弾中・強制配置スキル中は入力で割り込まない。
-        if (IsResult() || IsBattleStart() ||
-            currentState is PlayerStateSmashed ||
-            currentState is PlayerStateForcePlace)
+        if (IsResult() || IsBattleStart())
         {
             return;
         }
 
         if (input == null)
+        {
+            return;
+        }
+
+        if (ControllerSessionManager.Instance.BindingMode == ControllerBindingMode.FourControllers)
+        {
+            UpdatePointCommandInput();
+        }
+
+        if(currentState is PlayerStateSmashed ||
+            currentState is PlayerStateForcePlace)
         {
             return;
         }
@@ -298,12 +307,6 @@ public class Player : MonoBehaviour
             && canPlaceStone)
         {
             ChangeState("place");
-        }
-
-
-        if (ControllerSessionManager.Instance.BindingMode == ControllerBindingMode.FourControllers)
-        {
-            UpdatePointCommandInput();
         }
     }
 
