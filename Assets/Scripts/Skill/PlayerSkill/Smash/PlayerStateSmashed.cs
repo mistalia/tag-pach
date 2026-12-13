@@ -106,13 +106,15 @@ public class PlayerStateSmashed : PlayerState
     {
         direction.y = 0f;
 
+        bool isStationaryStun = direction.sqrMagnitude == 0f && distance == 0f && speed == 0f && stunDuration > 0f;
+
         if (!IsFinite(direction.x) ||
             !IsFinite(direction.z) ||
             !IsFinite(distance) ||
             !IsFinite(speed) ||
             !IsFinite(stunDuration) ||
             distance < 0f ||
-            speed <= 0f ||
+            (speed <= 0f && !isStationaryStun) ||
             stunDuration < 0f ||
             (distance > 0f &&
              direction.sqrMagnitude < MinDirectionSqrMagnitude))
@@ -177,9 +179,7 @@ public class PlayerStateSmashed : PlayerState
         if (remainingDistance <= 0f)
         {
             if (!IsStunned)
-            {
-                owner.ChangeState("idle");
-            }
+                FinishKnockback();
 
             return;
         }
@@ -367,5 +367,35 @@ public class PlayerStateSmashed : PlayerState
 
         // Rigidbodyの原点に戻す
         return targetCenter - centerOffset;
+    }
+
+    // Knockback終了時にスタンゲージを確認し、必要なら追加ペナルティを実行する
+    private void FinishKnockback()
+    {
+        bool hasReachedThreshold = owner.TryConsumeStun();
+
+        owner.ChangeState("idle");
+
+        if (!hasReachedThreshold)
+            return;
+
+        TurnManager turnManager = TurnManager.Instance;
+
+        if (turnManager == null || !turnManager.IsBattleStarted())
+            return;
+
+        if (turnManager.IsAttackPlayer(owner))
+        {
+            if (owner.TryForcePlaceStone())
+                return;
+        }
+
+        StartAdditionalStun();
+    }
+
+    // 吹き飛ばしを発生させず、1秒間だけ操作不能にする
+    private void StartAdditionalStun()
+    {
+        owner.AddKnockback(Vector3.zero, 0f, 0f, owner.stunDuration);
     }
 }

@@ -255,6 +255,8 @@ public class PlayerStateSmash : PlayerState
             }
         }
 
+        opponent.AddStun();
+
         opponent.AddKnockback(
             direction,
             settings.KnockbackDistance,
