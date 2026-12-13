@@ -9,7 +9,7 @@ public class Ope_Smash : TutorialState
     [SerializeField] private DialogueData DialogueData_2;
     [SerializeField] private GameObject dummyPrefub;
 
-    private const float left = 6.0f, right = 16.0f, y = 0.5f, z = 10.0f;
+    private const float left = 6.0f, right = 12.0f, y = 0.5f, z = 10.0f;
 
     private Dummy_Player dummyRight;
     private Dummy_Player dummyLeft;
