@@ -62,6 +62,10 @@ public class Stone : MonoBehaviour
         public int ColorId;
         public int IntensityId;
         public MaterialPropertyBlock Block = new();
+
+        // 本体の色
+        public int BaseColorId;
+        public Color OriginalBaseColor;
     }
 
     private readonly List<RimTarget> rimTargets = new();
@@ -165,11 +169,23 @@ public class Stone : MonoBehaviour
                 continue;
             }
 
+            string baseColorName;
+
+            if (material.HasProperty("_Base_Color"))
+                baseColorName = "_Base_Color";
+            else if (material.HasProperty("_BaseColor"))
+                baseColorName = "_BaseColor";
+            else
+                continue;
+
             rimTargets.Add(new RimTarget
             {
                 Renderer = target,
                 ColorId = Shader.PropertyToID(colorName),
-                IntensityId = Shader.PropertyToID(intensityName)
+                IntensityId = Shader.PropertyToID(intensityName),
+
+                BaseColorId = Shader.PropertyToID(baseColorName),
+                OriginalBaseColor = material.GetColor(baseColorName)
             });
         }
     }
@@ -282,24 +298,36 @@ public class Stone : MonoBehaviour
     {
         currentIntensity = intensity;
 
+        // 0 = 元の色、1 = チーム色
+        float weight = revealedRimIntensity > 0f
+            ? Mathf.Clamp01(intensity / revealedRimIntensity)
+            : 0f;
+
         foreach (RimTarget target in rimTargets)
         {
             if (target.Renderer == null)
                 continue;
 
-            // ホログラム中は通常材質への設定を保留
             if (holo &&
                 originalMaterials.ContainsKey(target.Renderer))
                 continue;
 
-            // 他のプロパティ設定を維持する
             target.Renderer.GetPropertyBlock(target.Block);
 
-            target.Block.SetColor(
-                target.ColorId, revealedColor);
+            Color teamColor = revealedColor;
 
-            target.Block.SetFloat(
-                target.IntensityId, intensity);
+            // 元の透明度は変更しない
+            teamColor.a = target.OriginalBaseColor.a;
+
+            Color displayColor = Color.Lerp(
+                target.OriginalBaseColor,
+                teamColor,
+                weight);
+
+            target.Block.SetColor(target.BaseColorId, displayColor);
+
+            // 従来のリム発光は止める
+            target.Block.SetFloat(target.IntensityId, 0f);
 
             target.Renderer.SetPropertyBlock(target.Block);
         }
@@ -362,7 +390,7 @@ public class Stone : MonoBehaviour
 
     private void OnDestroy()
     {
-        if(faceMaterial != null)
+        if (faceMaterial != null)
         {
             Destroy(faceMaterial);
             faceMaterial = null;

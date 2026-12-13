@@ -197,8 +197,8 @@ MonoBehaviour:
     volume: 0.2
     pitch: 1
     spatialBlend: 0
-    defaultCapacity: 1
-    maxCapacity: 1
+    defaultCapacity: 4
+    maxCapacity: 6
   - seKey: Submit
     audioClip: {fileID: 8300000, guid: 54a199fdf03a4f440a4bbea0fd1aee18, type: 3}
     volume: 0.2
@@ -216,6 +216,13 @@ MonoBehaviour:
   - seKey: Connect_2
     audioClip: {fileID: 8300000, guid: 4e3dbbd45f029b1499fc31f7a9948ebf, type: 3}
     volume: 0.5
+    pitch: 1.3
+    spatialBlend: 0.5
+    defaultCapacity: 2
+    maxCapacity: 4
+  - seKey: BGM
+    audioClip: {fileID: 8300000, guid: 9b0011970b367104ca586aae8d5d28bf, type: 3}
+    volume: 0.2
     pitch: 1.3
     spatialBlend: 0.5
     defaultCapacity: 2

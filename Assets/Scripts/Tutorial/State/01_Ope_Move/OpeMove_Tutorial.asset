@@ -15,5 +15,6 @@ MonoBehaviour:
   startDialogueData: {fileID: 11400000, guid: 52289f7c6efb966448e25decfb9932cb, type: 2}
   DialogueData_2: {fileID: 11400000, guid: 77f6e3a4a1c9aba4eac2529ae202d25b, type: 2}
   lightingTileCordinate:
-  - {x: 4, y: 5}
-  - {x: 7, y: 5}
+  - {x: 3, y: 5}
+  - {x: 6, y: 5}
+  lightColorChangeInterval: 0.5

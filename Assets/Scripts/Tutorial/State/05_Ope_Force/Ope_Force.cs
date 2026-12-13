@@ -9,17 +9,22 @@ public class Ope_Force : TutorialState
     [SerializeField] private GameObject dummyPrefub;
 
 
-    private const float left = 6.0f, right = 16.0f, y = 0.5f, z = 10.0f;
+    private const float left = 6.0f, right = 12.0f, y = 0.5f, z = 10.0f;
 
     private Dummy_Player dummyRight;
     private Dummy_Player dummyLeft;
 
+    private bool oshSmash = false;
+    private bool magSmash = false;
 
     public override void EnterState(TutorialManager tutorialManager)
     {
         base.EnterState(tutorialManager);
         Dialogue.Instance.DisplayDialogue(startDialogue);
         ChangeStep(TutorialStep.Step1);
+
+        oshSmash = false;
+        magSmash = false;
 
         if (dummyPrefub == null)
         {
@@ -47,6 +52,9 @@ public class Ope_Force : TutorialState
                     tutorialManager.GetPlayerMag().SetForcePlaceEnable(true);
                     tutorialManager.GetPlayerOsh().SetForcePlaceEnable(true);
 
+                    oshSmash = false;
+                    magSmash = false;
+
                     HelpIcon.Instance.ForcePlace.SetActive(true);
 
                     Mission.Instance.DisplayMission("É_É~Å[Ç…çUåÇÇ∑ÇÈ");
@@ -55,8 +63,18 @@ public class Ope_Force : TutorialState
 
             case TutorialStep.Step2:
 
-                if ((dummyLeft.GetAttackOwner() == tutorialManager.GetPlayerMag() && dummyRight.GetAttackOwner() == tutorialManager.GetPlayerOsh()) ||
-                    (dummyLeft.GetAttackOwner() == tutorialManager.GetPlayerOsh() && dummyRight.GetAttackOwner() == tutorialManager.GetPlayerMag()))
+
+                if (dummyLeft.GetAttackOwner() == tutorialManager.GetPlayerMag() || dummyRight.GetAttackOwner() == tutorialManager.GetPlayerMag())
+                {
+                    magSmash = true;
+                }
+
+                if (dummyRight.GetAttackOwner() == tutorialManager.GetPlayerOsh() || dummyLeft.GetAttackOwner() == tutorialManager.GetPlayerOsh())
+                {
+                    oshSmash = true;
+                }
+
+                if (magSmash && oshSmash)
                 {
                     Mission.Instance.ClearMission();
 

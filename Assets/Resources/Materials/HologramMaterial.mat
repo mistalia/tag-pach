@@ -123,9 +123,9 @@ Material:
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _EdgeColor: {r: 0, g: 3.231373, b: 3.278432, a: 1}
+    - _EdgeColor: {r: 3.278432, g: 3.0554957, b: 0, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _PanelColor: {r: 0.050980367, g: 0.8, b: 0.7490196, a: 0.3490196}
+    - _PanelColor: {r: 0.933843, g: 0.9547169, b: 0, a: 0.3490196}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

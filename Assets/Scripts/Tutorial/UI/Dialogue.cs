@@ -1,5 +1,6 @@
 using System.Collections;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -29,7 +30,7 @@ public class Dialogue : MonoBehaviour
     private Coroutine TypeCoroutine;
 
     public bool isDisplayNow { get; private set; }
-
+    private InputAction submit;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
     private void Awake()
@@ -44,6 +45,19 @@ public class Dialogue : MonoBehaviour
         dialogueRoot.SetActive(active);
     }
 
+    private void OnEnable()
+    {
+        submit = submitAction.action.Clone();
+        submit.Enable();
+    }
+
+    private void OnDisable()
+    {
+        submit?.Disable();
+        submit?.Dispose();
+        submit = null;
+    }
+
     void Start()
     {
 
@@ -56,10 +70,9 @@ public class Dialogue : MonoBehaviour
 
         if (!dialogueData) return;
 
-
-        if (submitAction.action.triggered)
+        if (submit.triggered)
         {
-
+            Debug.Log("Submit action triggered");
 
             if (isTyping)
             {

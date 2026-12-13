@@ -285,6 +285,16 @@ public class PlayerStateSmashed : PlayerState
 
     public override void ExitState()
     {
+        // 途中で別ステートに移る場合も、停止前の速度へ戻す
+        if (animationPaused)
+        {
+            if (animator != null)
+                animator.speed = previousAnimatorSpeed;
+
+            animationPaused = false;
+        }
+
+        // 以下は既存処理
         if (playerRigidbody != null)
         {
             playerRigidbody.linearVelocity = Vector3.zero;

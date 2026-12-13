@@ -37,6 +37,8 @@ public class BattleManager : MonoBehaviour
     // 3本勝負全体の勝者
     private Player battleWinner;
 
+    private GameObject battleBGM;
+
     // ========================================
     // Unity
     // ========================================
@@ -50,6 +52,14 @@ public class BattleManager : MonoBehaviour
         }
 
         Instance = this;
+    }
+
+    private void Start()
+    {
+        if (SEManager.Instance != null)
+        {
+            battleBGM = SEManager.Instance.PlaySE("BGM", transform.position, true);
+        }
     }
 
     // ========================================
@@ -169,6 +179,13 @@ public class BattleManager : MonoBehaviour
     // ========================================
     private void FinishBattle()
     {
+        // BGMを停止してプールへ返却
+        if (battleBGM != null)
+        {
+            SEManager.Instance?.StopSE(battleBGM);
+            battleBGM = null;
+        }
+
         TurnManager turnManager = TurnManager.Instance;
 
         if (turnManager != null)

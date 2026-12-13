@@ -144,6 +144,10 @@ public class Tutorial_rule : TutorialState
                 if (osh_matched && mag_matched)
                 {
                     Mission.Instance.ClearMission();
+
+                    tutorialManager.GetPlayerMag().SetCanPlaceStone(false);
+                    tutorialManager.GetPlayerOsh().SetCanPlaceStone(false);
+
                     ChangeStep(TutorialStep.Step4);
                 }
                 else if (
@@ -162,8 +166,6 @@ public class Tutorial_rule : TutorialState
                 // óºï˚Ç™ñ⁄ïWíBê¨
                 if (Mission.Instance.IsFinishedMission())
                 {
-                    tutorialManager.GetPlayerMag().SetCanPlaceStone(false);
-                    tutorialManager.GetPlayerOsh().SetCanPlaceStone(false);
                     Dialogue.Instance.DisplayDialogue(DialogueData_2);
                     ChangeStep(TutorialStep.Step7);
                 }
