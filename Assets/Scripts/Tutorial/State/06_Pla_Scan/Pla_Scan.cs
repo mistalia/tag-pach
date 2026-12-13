@@ -21,7 +21,7 @@ public class Pla_Scan : TutorialState
         new int[5] {1, 2, 2, 2, 2}
     };
 
-    private static readonly Vector2Int offset = new Vector2Int(3, 1);
+    private static readonly Vector2Int offset = new Vector2Int(2, 1);
 
     private Stone tempStone;
 
