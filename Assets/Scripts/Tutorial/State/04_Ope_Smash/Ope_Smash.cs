@@ -14,12 +14,18 @@ public class Ope_Smash : TutorialState
     private Dummy_Player dummyRight;
     private Dummy_Player dummyLeft;
 
+    private bool oshSmash = false;
+    private bool magSmash = false;
+
     public override void EnterState(TutorialManager tutorialManager)
     {
         base.EnterState(tutorialManager);
         Dialogue.Instance.DisplayDialogue(startDialogueData);
 
         currentStep = TutorialStep.Step1;
+
+        oshSmash = false;
+        magSmash = false;
 
         if (dummyPrefub == null)
         {
@@ -47,6 +53,9 @@ public class Ope_Smash : TutorialState
                     tutorialManager.GetPlayerMag().SetSmashEnable(true);
                     tutorialManager.GetPlayerOsh().SetSmashEnable(true);
 
+                    oshSmash = false;
+                    magSmash = false;
+
                     HelpIcon.Instance.Attack.SetActive(true);
 
                     ChangeStep(TutorialStep.Step2);
@@ -55,8 +64,17 @@ public class Ope_Smash : TutorialState
 
             case TutorialStep.Step2: // ミッションのクリア判定をチェック
 
-                if ((dummyLeft.GetAttackOwner() == tutorialManager.GetPlayerMag() && dummyRight.GetAttackOwner() == tutorialManager.GetPlayerOsh()) ||
-                    (dummyLeft.GetAttackOwner() == tutorialManager.GetPlayerOsh() && dummyRight.GetAttackOwner() == tutorialManager.GetPlayerMag()))
+                if(dummyLeft.GetAttackOwner() == tutorialManager.GetPlayerMag() || dummyRight.GetAttackOwner() == tutorialManager.GetPlayerMag())
+                {
+                    magSmash = true;
+                }
+
+                if(dummyRight.GetAttackOwner() == tutorialManager.GetPlayerOsh() || dummyLeft.GetAttackOwner() == tutorialManager.GetPlayerOsh())
+                {
+                    oshSmash = true;
+                }
+
+                if (magSmash && oshSmash)
                 {
                     Mission.Instance.ClearMission();
 
