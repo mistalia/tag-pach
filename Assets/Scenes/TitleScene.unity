@@ -307,6 +307,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 427651957408260066, guid: d103cddc5eca21d449baf6d6059b933a, type: 3}
+      propertyPath: _seConfigs.Array.data[25].volume
+      value: 0.001
+      objectReference: {fileID: 0}
+    - target: {fileID: 427651957408260066, guid: d103cddc5eca21d449baf6d6059b933a, type: 3}
       propertyPath: _seConfigs.Array.data[4].spatialBlend
       value: 0.5
       objectReference: {fileID: 0}
@@ -1915,18 +1919,6 @@ MonoBehaviour:
   fourPlayerSessionPrefab: {fileID: 8261935425963038341, guid: ace4c1f6bc5112c46920336b372d01f8, type: 3}
   entranceAnimation: {fileID: 1310018999}
   entranceDuration: 0.65
---- !u!114 &1310019000
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1310018996}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2c68db9d66324483a03ca105210b0602, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::ReleaseControllerSessionOnTitle
 --- !u!4 &1310018998
 Transform:
   m_ObjectHideFlags: 0
@@ -1990,6 +1982,18 @@ MonoBehaviour:
   logoOvershoot: 1.35
   optionsDuration: 0.7
   artworkTurnDegrees: 16
+--- !u!114 &1310019000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1310018996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c68db9d66324483a03ca105210b0602, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReleaseControllerSessionOnTitle
 --- !u!1 &1337317118
 GameObject:
   m_ObjectHideFlags: 0

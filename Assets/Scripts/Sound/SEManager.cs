@@ -237,4 +237,35 @@ public class SEManager : MonoBehaviour
             pooledSE.StopAndReturn();
         }
     }
+
+    public GameObject PlaySE(string key, Vector3 position, bool loop = false)
+    {
+        if (!_seDictionary.TryGetValue(key, out var pool))
+        {
+            Debug.LogError($"SEキー '{key}' に対応するSEが登録されていません。");
+            return null;
+        }
+
+        SEConfig config = _configDictionary[key];
+
+        int limit = Mathf.Max(1, config.maxCapacity);
+
+        if (pool.CountActive >= limit)
+        {
+            return null;
+        }
+
+        GameObject obj = pool.Get();
+        obj.transform.position = position;
+
+        AudioSource audioSource = obj.GetComponent<AudioSource>();
+        audioSource.loop = loop;
+
+        PooledSE pooledSE = obj.GetComponent<PooledSE>();
+
+        // Inspectorで設定した音量とピッチを使用
+        pooledSE.Play(config.volume, config.pitch);
+
+        return obj;
+    }
 }
