@@ -57,3 +57,13 @@ MonoBehaviour:
     managerPrefab: {fileID: 2610677158045485901, guid: 3ba380e0e07de504c919f00e42563b09, type: 3}
   - managerName: FieldEventManager
     managerPrefab: {fileID: 1027909358295688633, guid: 77bc65ecd8a3fa043baa364c15bb04fd, type: 3}
+  debugEventMode: 0
+  debugTurnEvents:
+  - turn: 5
+    eventType: 1
+  - turn: 11
+    eventType: 2
+  - turn: 16
+    eventType: 1
+  - turn: 21
+    eventType: 6
