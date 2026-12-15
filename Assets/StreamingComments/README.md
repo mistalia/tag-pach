@@ -44,6 +44,26 @@ Project の `Assets/StreamingComments/Prefabs/MatchCommentPanel` を試合シー
 - **見た目**：パネルの Rect Transform と Image で位置・枠、Streaming Comment List → Max Visible Comments で表示件数（初期値8件）を調整します。通常アイコンは CommentRow → UserIcon → Streaming Viewer Icon → Icons からランダムに選ばれます。
 - **レイアウトの確認**：試合を使わずに確認する場合は、Canvas に汎用の CommentPanel を置き、Streaming Comment Preview を有効にします。
 
+## リザルトシーンに置く
+
+1. ResultScene の Hierarchy で Canvas → Result Layout → Comments を開く。
+2. Project の Assets/StreamingComments/Prefabs にある ResultCommentPanel を、Comments の子に1つドラッグする。既定のアンカーは右上、位置は X -1 / Y -3、サイズは 377 × 330。
+3. 同じ Comments 配下にある Comment Board、Comment Title、Match Score のチェックを Inspector で外す。ResultSceneController が参照する Match Score はオブジェクトを残したまま無効にする。
+4. ResultScene を保存する。パネルが有効になると投稿が始まる。
+
+| Inspector | 調整内容 |
+| --- | --- |
+| Result Comment Feed → Messages | 初期値33件。空欄と重複を除き、直前と異なる候補から等確率で選ぶ |
+| Result Comment Feed → Interval | 投稿間隔（初期値1.2秒） |
+| Streaming Comment List → Max Visible Comments | 最大表示件数（初期値6件）。件数に合わせてパネルと表示領域の高さも調整する |
+| Streaming Comment List → Use Unscaled Time | オンにすると、試合終了で時間が止まってもスクロールとフェードが進む |
+| Rect Transform / Image | パネルの位置・大きさ・枠 |
+
+### 動作確認
+
+- ResultScene を直接開いて Play し、サンプルイラスト上にコメントが流れることを確認する。右上にパネルが1つ表示され、7件目以降は古い投稿が上に流れて消える。
+- 試合終了からリザルトへ進み、3D表示に切り替わった後もコメントが更新されること、キャラクターと重ならないこと、Next でタイトルに戻れることを確認する。
+
 ## 素材クレジット
 
 通常コメントに追加した7種の絵文字は Twitter, Inc. and other contributors の [Twemoji v14.0.2](https://github.com/twitter/twemoji/tree/v14.0.2)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）を使用し、円形の背景を加えています。
