@@ -1224,12 +1224,24 @@ public class FieldEventManager : MonoBehaviour
 
     public int GetTurnsUntilNextEvent()
     {
-        // デバッグモード中は残りターン数なし
-        if (GameSystem.IsDebugEventMode)
+        GameSystem gameSystem = GameSystem.Instance;
+
+        if (gameSystem != null)
         {
-            return -1;
+            // スケジュールモード
+            if (gameSystem.IsScheduleEnabled)
+            {
+                return gameSystem.GetTurnsUntilNextDebugEvent();
+            }
+
+            // コマンドモード
+            if (GameSystem.IsDebugEventMode)
+            {
+                return -1;
+            }
         }
 
+        // 通常モード
         if (TurnManager.Instance == null)
         {
             return -1;
@@ -1247,12 +1259,24 @@ public class FieldEventManager : MonoBehaviour
 
     public string GetNextEventName()
     {
-        // デバッグモード中はDebugと表示
-        if (GameSystem.IsDebugEventMode)
+        GameSystem gameSystem = GameSystem.Instance;
+
+        if (gameSystem != null)
         {
-            return "Debug";
+            // スケジュールモード
+            if (gameSystem.IsScheduleEnabled)
+            {
+                return gameSystem.GetNextDebugEventName();
+            }
+
+            // コマンドモード
+            if (GameSystem.IsDebugEventMode)
+            {
+                return "Debug";
+            }
         }
 
+        // 通常モード
         if (TurnManager.Instance == null)
         {
             return "None";

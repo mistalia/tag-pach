@@ -3,6 +3,34 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+public enum DebugEventMode
+{
+    Normal,
+    Command,
+    Schedule
+}
+
+public enum DebugEventType
+{
+    RandomRemove,
+    BombFever,
+    Whole,
+    LeftRight,
+    TopBottom,
+    FourSections,
+    FourCycle,
+    Random
+}
+
+[Serializable]
+public class DebugTurnEventConfig
+{
+    [Min(1)]
+    public int turn = 1;
+
+    public DebugEventType eventType;
+}
+
 public class GameSystem : MonoBehaviour
 {
     public static GameSystem Instance { get; private set; }
@@ -70,24 +98,64 @@ public class GameSystem : MonoBehaviour
 
     [Header("Debug Event Settings")]
     [SerializeField]
-    private bool enableDebugEvents = false;
+    private DebugEventMode debugEventMode = DebugEventMode.Normal;
 
-    public bool EnableDebugEvents => enableDebugEvents;
+    [Header("Debug Turn Event Settings")]
+    [SerializeField]
+    private List<DebugTurnEventConfig> debugTurnEvents = new();
 
-    public static bool IsDebugEventMode => Instance != null && Instance.enableDebugEvents;
+    // 実行済みイベントの管理
+    private readonly HashSet<int> executedDebugEventIndices = new();
+
+    // 現在のデバッグモード
+    public DebugEventMode EventMode => debugEventMode;
+
+    // デバッグモード判定
+    public static bool IsDebugEventMode =>
+        Instance != null &&
+        Instance.debugEventMode != DebugEventMode.Normal;
+
+    // コマンド実行判定
+    public bool IsCommandEnabled =>
+        debugEventMode == DebugEventMode.Command ||
+        debugEventMode == DebugEventMode.Schedule;
+
+    // スケジュール実行判定
+    public bool IsScheduleEnabled =>
+        debugEventMode == DebugEventMode.Schedule;
+
+    // 既存コードとの互換性を維持
+    public bool EnableDebugEvents =>
+        debugEventMode != DebugEventMode.Normal;
+
+
+    // ========================================
+    // Debug Update
+    // ========================================
+
+    private void Update()
+    {
+        // コマンドモード・スケジュールモード
+        if (IsCommandEnabled)
+        {
+            UpdateDebugEventInput();
+        }
+
+        // スケジュールモードのみ
+        if (IsScheduleEnabled)
+        {
+            UpdateDebugTurnEvents();
+        }
+    }
+
 
     // ========================================
     // Debug Input
     // ========================================
 
-    private void Update()
-    {
-        UpdateDebugEventInput();
-    }
-
     private void UpdateDebugEventInput()
     {
-        if (!enableDebugEvents)
+        if (!IsCommandEnabled)
             return;
 
         Keyboard keyboard = Keyboard.current;
@@ -107,58 +175,225 @@ public class GameSystem : MonoBehaviour
             return;
         }
 
-        FieldEventManager fieldEventManager =
-            FieldEventManager.Instance;
-
-        // F1：ランダム削除
         if (keyboard.f1Key.wasPressedThisFrame)
         {
-            turnManager.RequestDebugRemoveEvent();
+            ExecuteDebugEvent(DebugEventType.RandomRemove);
         }
-
-        // F2：Bomb Fever
         else if (keyboard.f2Key.wasPressedThisFrame)
         {
-            GetComponentInChildren<BombFeverManager>()
-                ?.ForceStartFever();
+            ExecuteDebugEvent(DebugEventType.BombFever);
         }
-
-        // F3：全体回転
         else if (keyboard.f3Key.wasPressedThisFrame)
         {
-            turnManager.RequestDebugFieldEvent(FieldRotationType.Whole);
+            ExecuteDebugEvent(DebugEventType.Whole);
         }
-
-        // F4：左右分割回転
         else if (keyboard.f4Key.wasPressedThisFrame)
         {
-            turnManager.RequestDebugFieldEvent(FieldRotationType.LeftRight);
+            ExecuteDebugEvent(DebugEventType.LeftRight);
         }
-
-        // F5：上下分割回転
         else if (keyboard.f5Key.wasPressedThisFrame)
         {
-            turnManager.RequestDebugFieldEvent(FieldRotationType.TopBottom);
+            ExecuteDebugEvent(DebugEventType.TopBottom);
         }
-
-        // F6：4分割回転
         else if (keyboard.f6Key.wasPressedThisFrame)
         {
-            turnManager.RequestDebugFieldEvent(FieldRotationType.FourSections);
+            ExecuteDebugEvent(DebugEventType.FourSections);
         }
-
-        // F7：4領域循環移動
         else if (keyboard.f7Key.wasPressedThisFrame)
         {
-            turnManager.RequestDebugFieldEvent(FieldRotationType.FourCycle);
+            ExecuteDebugEvent(DebugEventType.FourCycle);
         }
-
-        // F8：ランダム回転
         else if (keyboard.f8Key.wasPressedThisFrame)
         {
-            turnManager.RequestDebugFieldEvent(FieldRotationType.Random);
+            ExecuteDebugEvent(DebugEventType.Random);
         }
     }
 
 
+    // ========================================
+    // Debug Turn Events
+    // ========================================
+
+    private void UpdateDebugTurnEvents()
+    {
+        if (!IsScheduleEnabled)
+            return;
+
+        TurnManager turnManager = TurnManager.Instance;
+
+        if (turnManager == null ||
+            !turnManager.IsBattleStarted() ||
+            turnManager.IsBattlePaused() ||
+            turnManager.GetCurrentStateType() != TurnStateType.Playing ||
+            Time.timeScale <= 0.0f)
+        {
+            return;
+        }
+
+        int currentTurn = turnManager.GetTurnCount();
+
+        for (int i = 0; i < debugTurnEvents.Count; i++)
+        {
+            DebugTurnEventConfig config = debugTurnEvents[i];
+
+            if (config == null)
+                continue;
+
+            // 実行済みの場合はスキップ
+            if (executedDebugEventIndices.Contains(i))
+                continue;
+
+            // 指定ターンまで待機
+            if (currentTurn < config.turn)
+                continue;
+
+            // イベント開始
+            if (ExecuteDebugEvent(config.eventType))
+            {
+                executedDebugEventIndices.Add(i);
+
+                Debug.Log(
+                    $"[DebugTurnEvent] Turn:{currentTurn} " +
+                    $"Event:{config.eventType}"
+                );
+            }
+
+            // 1フレームに1つのスケジュールイベントのみ処理
+            return;
+        }
+    }
+
+
+    // ========================================
+    // Debug Event Execution
+    // ========================================
+
+    private bool ExecuteDebugEvent(DebugEventType type)
+    {
+        TurnManager turnManager = TurnManager.Instance;
+
+        if (turnManager == null)
+            return false;
+
+        switch (type)
+        {
+            case DebugEventType.RandomRemove:
+                return turnManager.RequestDebugRemoveEvent();
+
+            case DebugEventType.BombFever:
+
+                BombFeverManager bombManager =
+                    GetComponentInChildren<BombFeverManager>();
+
+                return bombManager != null &&
+                       bombManager.ForceStartFever();
+
+            case DebugEventType.Whole:
+                return turnManager.RequestDebugFieldEvent(
+                    FieldRotationType.Whole);
+
+            case DebugEventType.LeftRight:
+                return turnManager.RequestDebugFieldEvent(
+                    FieldRotationType.LeftRight);
+
+            case DebugEventType.TopBottom:
+                return turnManager.RequestDebugFieldEvent(
+                    FieldRotationType.TopBottom);
+
+            case DebugEventType.FourSections:
+                return turnManager.RequestDebugFieldEvent(
+                    FieldRotationType.FourSections);
+
+            case DebugEventType.FourCycle:
+                return turnManager.RequestDebugFieldEvent(
+                    FieldRotationType.FourCycle);
+
+            case DebugEventType.Random:
+                return turnManager.RequestDebugFieldEvent(
+                    FieldRotationType.Random);
+        }
+
+        return false;
+    }
+
+
+    // ========================================
+    // Debug Reset
+    // ========================================
+
+    public void ResetDebugTurnEvents()
+    {
+        executedDebugEventIndices.Clear();
+    }
+
+    // ========================================
+    // Debug Event Information
+    // ========================================
+
+    public bool TryGetNextDebugEvent(
+        out DebugTurnEventConfig nextEvent,
+        out int remainingTurns)
+    {
+        nextEvent = null;
+        remainingTurns = -1;
+
+        TurnManager turnManager = TurnManager.Instance;
+
+        if (!IsScheduleEnabled || turnManager == null)
+        {
+            return false;
+        }
+
+        int currentTurn = turnManager.GetTurnCount();
+
+        for (int i = 0; i < debugTurnEvents.Count; i++)
+        {
+            DebugTurnEventConfig config = debugTurnEvents[i];
+
+            if (config == null)
+                continue;
+
+            // 実行済みイベントは除外
+            if (executedDebugEventIndices.Contains(i))
+                continue;
+
+            // 最も発生ターンが近いイベントを取得
+            if (nextEvent == null ||
+                config.turn < nextEvent.turn)
+            {
+                nextEvent = config;
+            }
+        }
+
+        if (nextEvent == null)
+        {
+            return false;
+        }
+
+        remainingTurns = Mathf.Max(
+            0, nextEvent.turn - currentTurn
+        );
+
+        return true;
+    }
+
+    public int GetTurnsUntilNextDebugEvent()
+    {
+        if (TryGetNextDebugEvent(out _, out int remainingTurns))
+        {
+            return remainingTurns;
+        }
+
+        return -1;
+    }
+
+    public string GetNextDebugEventName()
+    {
+        if (TryGetNextDebugEvent(out var nextEvent, out _))
+        {
+            return nextEvent.eventType.ToString();
+        }
+
+        return "None";
+    }
 }

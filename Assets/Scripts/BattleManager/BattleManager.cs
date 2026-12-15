@@ -170,6 +170,11 @@ public class BattleManager : MonoBehaviour
         turnManager.GetPlayer1().ResetBattle();
         turnManager.GetPlayer2().ResetBattle();
 
+        if (GameSystem.Instance != null)
+        {
+            GameSystem.Instance.ResetDebugTurnEvents();
+        }
+
         // ŽŸBattleŠJŽn
         turnManager.StartNextBattle(previousLoser);
     }
