@@ -29,6 +29,21 @@ public class Player : MonoBehaviour
 
     public readonly float moveDeadzone = 0.3f; // 移動入力のデッドゾーン
 
+    [Header("Stun")]
+    [SerializeField]
+    private StunParam stunParam = new StunParam();
+
+    public float stunDuration = 1.0f;
+
+    // 現在のスタン値を取得する
+    public float CurrentStunValue => stunParam != null ? stunParam.CurrentStunValue : 0.0f;
+
+    // スタンゲージの閾値を取得する
+    public float StunThreshold => stunParam != null ? stunParam.StunThreshold : 0.0f;
+
+    // 次の自然回復までの残り秒数を取得する
+    public float StunRecoveryRemainingTime => stunParam != null ? stunParam.RecoveryRemainingTime : 0.0f;
+
     public void SetLABPDevice(LABPDevice device)
     {
         labpDevice = device;
@@ -133,6 +148,8 @@ public class Player : MonoBehaviour
         }
 
         AnyStateTransition();
+
+        UpdateStunRecovery();
     }
 
     void FixedUpdate()
@@ -213,11 +230,13 @@ public class Player : MonoBehaviour
         direction.y = 0f;
         float directionSqrMagnitude = direction.sqrMagnitude;
 
+        bool isStationaryStun = directionSqrMagnitude == 0f && distance == 0f && speed == 0f && stunDuration > 0f;
+
         if (!IsValidKnockbackValue(directionSqrMagnitude) ||
             !IsValidKnockbackValue(distance) ||
             !IsValidKnockbackValue(speed) ||
             !IsValidKnockbackValue(stunDuration) ||
-            speed <= 0f ||
+            (speed <= 0f && !isStationaryStun) || 
             (distance > 0f && directionSqrMagnitude < 0.0001f))
         {
             Debug.LogWarning(
@@ -579,5 +598,38 @@ public class Player : MonoBehaviour
         {
             runEffect.Stop();
         }
+    }
+
+    // Smash命中時にスタンゲージを加算する
+    public void AddStun()
+    {
+        stunParam?.AddStun();
+    }
+
+    // スタンゲージが閾値以上なら消費する
+    public bool TryConsumeStun()
+    {
+        return stunParam != null && stunParam.TryConsumeStun();
+    }
+
+    // スタンゲージを初期化する
+    public void ResetStun()
+    {
+        stunParam?.Reset();
+    }
+
+    // Battle中にスタンゲージの自然回復を進める
+    private void UpdateStunRecovery()
+    {
+        TurnManager turnManager = TurnManager.Instance;
+
+        if (turnManager == null || !turnManager.IsBattleStarted())
+            return;
+        if (turnManager.IsBattlePaused() || Time.timeScale <= 0.0f)
+            return;
+        if (turnManager.GetCurrentStateType() != TurnStateType.Playing)
+            return;
+
+        stunParam?.UpdateRecovery(Time.deltaTime);
     }
 }

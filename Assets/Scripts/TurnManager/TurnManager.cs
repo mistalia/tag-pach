@@ -252,6 +252,9 @@ public class TurnManager : MonoBehaviour
         isBattlePaused = false;
         hasFirstPlayer = false;
 
+        player1?.ResetStun();
+        player2?.ResetStun();
+
         // BattleStart‰‰oState‚Ö
         ChangeState(TurnStateType.BattleStart);
     }
