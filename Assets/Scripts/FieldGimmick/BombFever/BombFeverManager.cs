@@ -19,6 +19,7 @@ public sealed class BombFeverManager : MonoBehaviour
     private float nextDropTimer;
     private bool wasBattleStarted;
     private bool isFeverActive;
+    public bool IsFeverActive => isFeverActive;
     private bool isBattlePrepared;
     private TurnManager observedTurnManager;
 
@@ -183,6 +184,11 @@ public sealed class BombFeverManager : MonoBehaviour
     private void StartFever()
     {
         if (isFeverActive)
+            return;
+
+        FieldRevealEventManager revealManager = FieldRevealEventManager.Instance;
+
+        if (revealManager != null && revealManager.IsEventPlaying && !revealManager.AllowDuringBombFever)
             return;
 
         isFeverActive = true;

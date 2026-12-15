@@ -24845,6 +24845,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4494056337638187979, guid: 6e5aa836a74b70b4abda35404255ed35, type: 3}
+      propertyPath: managerConfigs.Array.size
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 4494056337638187979, guid: 6e5aa836a74b70b4abda35404255ed35, type: 3}
+      propertyPath: managerConfigs.Array.data[6].managerName
+      value: FieldRevealEventManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 4494056337638187979, guid: 6e5aa836a74b70b4abda35404255ed35, type: 3}
+      propertyPath: managerConfigs.Array.data[6].managerPrefab
+      value: 
+      objectReference: {fileID: 4646827302655948515, guid: 4ccbaaca9b4f3924dbd6c9223688abf0, type: 3}
     - target: {fileID: 7035708958295403840, guid: 6e5aa836a74b70b4abda35404255ed35, type: 3}
       propertyPath: m_Name
       value: GameSystem
