@@ -39,9 +39,10 @@ public class PlayerStateSmashed : PlayerState
     public override void EnterState(
         Player owner,
         PlayerInputReader input,
-        Animator animator)
+        Animator animator,
+        Animator outlineAnimator)
     {
-        base.EnterState(owner, input, animator);
+        base.EnterState(owner, input, animator, outlineAnimator);
 
         playerRigidbody = owner.GetComponent<Rigidbody>();
 
@@ -84,6 +85,7 @@ public class PlayerStateSmashed : PlayerState
         animationPaused = false;
 
         animator?.SetTrigger("tDamage");
+        outlineAnimator?.SetTrigger("tDamage");
         EffectManager.Instance?.PlayEffect("Damage", owner.transform.position, Quaternion.identity);
 
         if(owner.ImpactFeedbackProfile != null)
@@ -139,11 +141,12 @@ public class PlayerStateSmashed : PlayerState
         var timeTarget = owner.GetComponent<CharacterTimeTarget>();
         if (timeTarget != null && timeTarget.IsStopped)
         {
-            if (!animationPaused && animator != null)
+            if (!animationPaused && animator != null && outlineAnimator != null)
             {
                 Debug.Log("Pausing animation due to time stop.");
                 previousAnimatorSpeed = animator.speed;
                 animator.speed = 0f;
+                outlineAnimator.speed = 0f;
                 animationPaused = true;
             }
 
@@ -155,6 +158,9 @@ public class PlayerStateSmashed : PlayerState
 
             if (animator != null)
                 animator.speed = previousAnimatorSpeed;
+
+            if(outlineAnimator != null)
+                outlineAnimator.speed = previousAnimatorSpeed;
 
             animationPaused = false;
         }
@@ -290,6 +296,9 @@ public class PlayerStateSmashed : PlayerState
         {
             if (animator != null)
                 animator.speed = previousAnimatorSpeed;
+
+            if (outlineAnimator != null)
+                outlineAnimator.speed = previousAnimatorSpeed;
 
             animationPaused = false;
         }

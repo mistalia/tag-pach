@@ -10,7 +10,7 @@ AnimatorStateMachine:
   m_Name: Base Layer
   m_ChildStates:
   - serializedVersion: 1
-    m_State: {fileID: -6633402264007797149}
+    m_State: {fileID: -6824392756170397192}
     m_Position: {x: 260, y: 120, z: 0}
   m_ChildStateMachines: []
   m_AnyStateTransitions: []
@@ -21,15 +21,15 @@ AnimatorStateMachine:
   m_EntryPosition: {x: 50, y: 120, z: 0}
   m_ExitPosition: {x: 800, y: 120, z: 0}
   m_ParentStateMachinePosition: {x: 800, y: 20, z: 0}
-  m_DefaultState: {fileID: -6633402264007797149}
---- !u!1102 &-6633402264007797149
+  m_DefaultState: {fileID: -6824392756170397192}
+--- !u!1102 &-6824392756170397192
 AnimatorState:
   serializedVersion: 6
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Idle
+  m_Name: SelectWait
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -42,7 +42,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: 03c406744ffd655419a36571ca7ad711, type: 2}
+  m_Motion: {fileID: 7400000, guid: 36b3fd31a9ec868418614cccc9a947bd, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -57,7 +57,7 @@ AnimatorController:
   m_Name: AC_BindOshiro
   serializedVersion: 6
   m_AnimatorParameters:
-  - m_Name: bPlace
+  - m_Name: bReady
     m_Type: 4
     m_DefaultFloat: 0
     m_DefaultInt: 0

@@ -6,6 +6,7 @@ public class LABPDevice : MonoBehaviour
     [SerializeField] private LABPStateList stateList;
     [SerializeField] private string initializeStateKey = "chase";
     [SerializeField] private Animator animator;
+    [SerializeField] private Animator overrideAnimator;
     [SerializeField] private Player player;
     [SerializeField] private ParticleSystem MoveEffect;
     [SerializeField] private string spawnEffectKey = "Spawn_";
@@ -33,7 +34,15 @@ public class LABPDevice : MonoBehaviour
                 return;
             }
         }
-        if(!player)
+
+        if(!overrideAnimator)
+        {
+ 
+            Debug.LogError("LABPDevice: Override Animator is not found");
+            return;
+        }
+
+        if (!player)
         {
             Debug.LogError("LABPDevice: Player is not found");
             return;
@@ -97,7 +106,7 @@ public class LABPDevice : MonoBehaviour
         }
         currentState?.ExitState();
         currentState = nextState;
-        currentState.EnterState(this, animator, player);
+        currentState.EnterState(this, player, animator, overrideAnimator);
     }
 
     //-------------------------------------------------------------------
@@ -207,6 +216,7 @@ public class LABPDevice : MonoBehaviour
     public void PlaySearch()
     {
         animator?.SetTrigger("tSearch");
+        overrideAnimator?.SetTrigger("tSearch");
         SEManager.Instance?.PlaySE("Search", player.transform.position);
         EffectManager.Instance?.PlayEffect("Search_" + deviceKey, player.transform.position);
     }

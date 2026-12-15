@@ -16,6 +16,10 @@ public sealed class BindScenePresentation : MonoBehaviour
         public Texture2D checkmark;
         public Texture2D characterIcon;
         public Texture2D deviceIcon;
+
+        [Header("Animators")]
+        public Animator playerAnimator;
+        public Animator deviceAnimator;
     }
 
     private sealed class Icon
@@ -434,6 +438,9 @@ public sealed class BindScenePresentation : MonoBehaviour
 
     private void OnStatusChanged(int teamIndex, bool allReady, bool rolesValid, bool canDeploy)
     {
+        art[teamIndex].playerAnimator?.SetBool("bReady", canDeploy);
+        art[teamIndex].deviceAnimator?.SetBool("bReady", canDeploy);
+
         TeamView view = teams[teamIndex];
         if (twoControllers && (canDeploy || !float.IsPositiveInfinity(view.readyAt)))
             view.activityUntil = Time.unscaledTime + IdleSeconds;
