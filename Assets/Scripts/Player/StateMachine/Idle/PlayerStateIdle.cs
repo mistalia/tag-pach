@@ -4,10 +4,11 @@ using UnityEngine;
 public class PlayerStateIdle : PlayerState
 {
 
-    public override void EnterState(Player owner, PlayerInputReader input, Animator animator)
+    public override void EnterState(Player owner, PlayerInputReader input, Animator animator, Animator outlineAnimator)
     {
-        base.EnterState(owner, input, animator);
+        base.EnterState(owner, input, animator, outlineAnimator);
         animator?.SetBool("bRun", false);
+        outlineAnimator?.SetBool("bRun", false);
     }
 
     public override void UpdateState()

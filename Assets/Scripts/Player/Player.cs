@@ -16,6 +16,7 @@ public class Player : MonoBehaviour
     [Header("Reference")]
     [SerializeField] private PlayerInputReader input;
     [SerializeField] private Animator animator;
+    [SerializeField] private Animator outlineAnimator;
     [SerializeField] private PlayerStateList stateList;
     [SerializeField] private string initializeStatekey = "idle";
     [SerializeField] private LayerMask fieldLayer; // フィールドのレイヤーマスク
@@ -101,7 +102,13 @@ public class Player : MonoBehaviour
             }
         }
 
-        if(impactFeedbackProfile)
+        if(outlineAnimator == null)
+        {
+            Debug.LogError("Otline Animator is not found");
+            return;
+        }
+
+        if (impactFeedbackProfile)
         {
             ImpactFeedbackProfile = impactFeedbackProfile;
         }
@@ -206,7 +213,7 @@ public class Player : MonoBehaviour
         }
 
         currentState = newState;
-        currentState.EnterState(this, input, animator);
+        currentState.EnterState(this, input, animator, outlineAnimator);
     }
 
     public void AddKnockback(
@@ -307,7 +314,6 @@ public class Player : MonoBehaviour
             input.ForcePlace.Pressed && 
             forcePlaceEnable)
         {
-            //animator?.SetTrigger("tForcePlace");
             ChangeState("forcePlace");
             return;
         }
@@ -384,6 +390,7 @@ public class Player : MonoBehaviour
             return false;
         }
         animator?.SetTrigger("tDamage");
+        outlineAnimator?.SetTrigger("tDamage");
         EffectManager.Instance?.PlayEffect("Damage", transform.position, Quaternion.identity);
         // 通常の配置と同じステートを使う。
         ChangeState("place");
