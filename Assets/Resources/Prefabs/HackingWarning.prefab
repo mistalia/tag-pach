@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: fe9b0cd72b9ac8f438d5ef469841b9d7, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 0d590d973a96c234a8109bafbd38b2ac, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -868,7 +868,7 @@ MonoBehaviour:
   warningEventObjTop: {fileID: 2027085742740613374}
   warningEventObjBottom: {fileID: 6529898601498505235}
   warunokoIcon: {fileID: 3933575094440628953}
-  blinkCount: 2
+  blinkCount: 4
   blinkInterval: 0.25
 --- !u!114 &1981669991494894117
 MonoBehaviour:
