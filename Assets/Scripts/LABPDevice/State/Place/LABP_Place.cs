@@ -26,9 +26,9 @@ public class LABP_Place : LABPState
     private FieldTile targetField = null;
 
     private float dropTimer = 0f;
-    public override void EnterState(LABPDevice owner, Animator animator, Player player)
+    public override void EnterState(LABPDevice owner, Player player, Animator animator, Animator outlineAnimator)
     {
-        base.EnterState(owner, animator, player);
+        base.EnterState(owner, player, animator, outlineAnimator);
 
         owner.ClosePointCommand();
 
@@ -88,6 +88,7 @@ public class LABP_Place : LABPState
                     owner.transform.position = startPosition;
                     currentPlaceState = PlaceState.StartUp;
                     animator.SetBool("bPlace", true);
+                    outlineAnimator.SetBool("bPlace", true);
                 }
                 break;
 
@@ -162,6 +163,7 @@ public class LABP_Place : LABPState
     {
         base.ExitState();
         animator.SetBool("bPlace", false);
+        outlineAnimator.SetBool("bPlace", false);
     }
 
 }

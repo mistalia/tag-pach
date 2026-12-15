@@ -48,15 +48,17 @@ public class PlayerStateSmash : PlayerState
         return TryGetOpponent(player, out _);
     }
 
-    public override void EnterState(Player owner, PlayerInputReader input, Animator animator)
+    public override void EnterState(Player owner, PlayerInputReader input, Animator animator, Animator outlineAnimator)
     {
-        base.EnterState(owner, input, animator);
+        base.EnterState(owner, input, animator, outlineAnimator);
 
         // クールタイム設定
         nextUseTime = Time.time + settings.CooldownTime;
         lastUseFrame = Time.frameCount;
         
         animator?.SetTrigger("tSmash");
+        outlineAnimator?.SetTrigger("tSmash");
+
         EffectManager.Instance?.PlayEffect("Smash_" + owner.PlayerName, owner.transform.position, owner.transform.rotation);
 
         SEManager.Instance?.PlaySE("Smash_" + owner.PlayerName, owner.transform.position);

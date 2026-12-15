@@ -8,9 +8,9 @@ public class PlayerStatePlace : PlayerState
     [SerializeField] private float rayDistance = 1.0f; // レイの距離
     [SerializeField] private LayerMask fieldLayer; // フィールドのレイヤーマスク
 
-    public override void EnterState(Player owner, PlayerInputReader input, Animator animator)
+    public override void EnterState(Player owner, PlayerInputReader input, Animator animator, Animator outlineAnimator)
     {
-        base.EnterState(owner, input, animator);
+        base.EnterState(owner, input, animator, outlineAnimator);
 
         owner.TryGetFieldTileBelow(rayPositionOffset, rayDistance, fieldLayer);
 

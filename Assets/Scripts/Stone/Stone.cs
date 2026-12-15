@@ -41,6 +41,7 @@ public class Stone : MonoBehaviour
 
     [Header("Animation")]
     [SerializeField] private Animator animator;
+    [SerializeField] private Animator outlineAnimator;
 
     [Header("Stone Rotation Animation")]
     [SerializeField, Min(0f)]
@@ -96,6 +97,9 @@ public class Stone : MonoBehaviour
 
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
+
+        if(outlineAnimator == null)
+            outlineAnimator = GetComponentInChildren<Animator>();
 
         // Inspectorの設定を優先する
         if (holoMaterial == null)
@@ -239,6 +243,7 @@ public class Stone : MonoBehaviour
 
         ApplyRim(revealedRimIntensity);
         animator?.SetBool("bLightUp", true);
+        outlineAnimator?.SetBool("bLightUp", true);
         SetFace(dafaultFace);
 
         if (activeHoldDuration == 0f && activeFadeDuration == 0f)
@@ -278,6 +283,7 @@ public class Stone : MonoBehaviour
 
         ApplyRim(0f);
         animator?.SetBool("bLightUp", false);
+        outlineAnimator?.SetBool("bLightUp", false);
         SetFace(sleapFace);
     }
 
@@ -291,6 +297,7 @@ public class Stone : MonoBehaviour
 
         ApplyRim(0f);
         animator?.SetBool("bLightUp", false);
+        outlineAnimator?.SetBool("bLightUp", false);
         SetFace(sleapFace);
     }
 
@@ -421,6 +428,7 @@ public class Stone : MonoBehaviour
         // =====================================
 
         animator?.SetBool("bRotate", true);
+        outlineAnimator?.SetBool("bRotate", true);
 
         yield return new WaitForSeconds(stoneJumpDuration);
 
@@ -465,6 +473,7 @@ public class Stone : MonoBehaviour
         // =====================================
 
         animator?.SetBool("bRotate", false);
+        outlineAnimator?.SetBool("bRotate", false);
 
         yield return new WaitForSeconds(stoneFallDuration);
 

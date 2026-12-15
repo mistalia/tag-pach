@@ -8,9 +8,9 @@ public class LABP_Chase : LABPState
     [SerializeField] private float rotationSpeed = 5f;
     [SerializeField] private Vector3 chaseOffset = new Vector3(1.0f, 1.1f, -1.0f);
 
-    public override void EnterState(LABPDevice device, Animator animator, Player player)
+    public override void EnterState(LABPDevice device, Player player, Animator animator, Animator outlineAnimator)
     {
-        base.EnterState(device, animator, player);
+        base.EnterState(device, player, animator, outlineAnimator);
 
         var target = player.transform; //’Ç]‚·‚é‘ÎÛ‚ğƒvƒŒƒCƒ„[‚Éİ’è
 

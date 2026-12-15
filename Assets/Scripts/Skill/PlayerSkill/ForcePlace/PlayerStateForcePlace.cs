@@ -67,9 +67,9 @@ public class PlayerStateForcePlace : PlayerState
                turn.GetAttackPlayer() != null;
     }
 
-    public override void EnterState(Player owner,PlayerInputReader input, Animator animator)
+    public override void EnterState(Player owner,PlayerInputReader input, Animator animator, Animator outlineAnimator)
     {
-        base.EnterState(owner, input, animator);
+        base.EnterState(owner, input, animator, outlineAnimator);
         Debug.Log("強制配置ステートに入った", owner);
 
         // ステート終了後も再使用時刻を保持する。
@@ -112,6 +112,14 @@ public class PlayerStateForcePlace : PlayerState
 
             animator.ResetTrigger("tForcePlace");
             animator.SetTrigger("tCharge");
+        }
+
+        if(outlineAnimator != null)
+        {
+            outlineAnimator.speed = chargeAnimationSpeed;
+
+            outlineAnimator.ResetTrigger("tForcePlace");
+            outlineAnimator.SetTrigger("tCharge");
         }
 
     }
@@ -176,6 +184,12 @@ public class PlayerStateForcePlace : PlayerState
             animator.SetTrigger("tForcePlace");
         }
 
+        if (outlineAnimator != null)
+        {
+            outlineAnimator.speed = endAnimationSpeed;
+            outlineAnimator.SetTrigger("tForcePlace");
+        }
+
         Debug.Log("ForcePlace_" + owner.PlayerName);
         var effectOffset = owner.transform.position + owner.transform.forward * settings.HitForwardOffset;
         EffectManager.Instance?.PlayEffect("ForcePlace_" + owner.PlayerName, effectOffset, owner.transform.rotation);
@@ -224,6 +238,14 @@ public class PlayerStateForcePlace : PlayerState
 
             animator.ResetTrigger("tCharge");
             animator.ResetTrigger("tForcePlace");
+        }
+
+        if (outlineAnimator != null)
+        {
+            // 元のアニメーション速度に戻す
+            outlineAnimator.speed = originalAnimatorSpeed;
+            outlineAnimator.ResetTrigger("tCharge");
+            outlineAnimator.ResetTrigger("tForcePlace");
         }
 
         if (skillVisual != null)
@@ -386,6 +408,7 @@ public class PlayerStateForcePlace : PlayerState
 
         chargeAnimationSpeed = originalAnimatorSpeed;
         endAnimationSpeed = originalAnimatorSpeed;
+
 
         // チャージアニメーション
         float chargeLength =

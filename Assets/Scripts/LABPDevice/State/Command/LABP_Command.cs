@@ -24,10 +24,11 @@ public class LABP_Command : LABPState
 
     public override void EnterState(
         LABPDevice owner,
+        Player player,
         Animator animator,
-        Player player)
+        Animator outlineAnimator)
     {
-        base.EnterState(owner, animator, player);
+        base.EnterState(owner, player, animator, outlineAnimator);
 
         commandTimer = 0f;
         currentPhase = CommandPhase.Rotate;
@@ -90,6 +91,7 @@ public class LABP_Command : LABPState
 
             // アニメーション再生
             animator?.SetTrigger("tPing");
+            outlineAnimator?.SetTrigger("tPing");
 
             // ピン表示
             owner.ShowCommandPin();
