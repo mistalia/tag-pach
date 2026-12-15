@@ -10,22 +10,19 @@ public class GameStartUI : MonoBehaviour
     [SerializeField] private GameObject messageRoot;
 
     [Header("Message")]
-    [SerializeField, TextArea]
-    private string ruleMessage =
-        "自分のチームの駒を5つ並べたら勝ち！";
-
     [SerializeField] private string startMessage = "スタート！";
 
     [Header("Duration")]
     [SerializeField, Min(0f)] private float initialDelay = 0.5f;
-    [SerializeField, Min(0.1f)] private float ruleDuration = 3f;
     [SerializeField, Min(0.1f)] private float startDuration = 0.8f;
 
+    private BattleCuePresentation battleCues;
     private Coroutine displayCoroutine;
     private Action onComplete;
 
     private void Awake()
     {
+        battleCues = GetComponent<BattleCuePresentation>();
         if (messageRoot != null)
         {
             messageRoot.SetActive(false);
@@ -55,16 +52,20 @@ public class GameStartUI : MonoBehaviour
 
     private IEnumerator ShowSequence()
     {
+        bool hasStartCue = battleCues != null && battleCues.PrepareStartCue();
         yield return new WaitForSecondsRealtime(initialDelay);
 
-        messageText.text = ruleMessage;
-        messageRoot.SetActive(true);
-
-        yield return new WaitForSecondsRealtime(ruleDuration);
-
-        messageText.text = startMessage;
-
-        yield return new WaitForSecondsRealtime(startDuration);
+        if (hasStartCue)
+        {
+            messageRoot.SetActive(false);
+            yield return battleCues.PlayStartCue();
+        }
+        if (!hasStartCue || !battleCues.StartCueCompleted)
+        {
+            messageText.text = startMessage;
+            messageRoot.SetActive(true);
+            yield return new WaitForSecondsRealtime(startDuration);
+        }
 
         messageRoot.SetActive(false);
         displayCoroutine = null;
@@ -85,6 +86,7 @@ public class GameStartUI : MonoBehaviour
         }
 
         onComplete = null;
+        battleCues?.StopStartCue();
 
         if (messageRoot != null)
         {

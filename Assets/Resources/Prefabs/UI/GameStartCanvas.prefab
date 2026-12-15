@@ -89,6 +89,7 @@ GameObject:
   - component: {fileID: 2645053077503394447}
   - component: {fileID: 513414450856303185}
   - component: {fileID: 72283149330994993}
+  - component: {fileID: 7102808310112345600}
   m_Layer: 0
   m_Name: GameStartCanvas
   m_TagString: Untagged
@@ -194,10 +195,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameStartUI
   messageText: {fileID: 8244882103974405880}
   messageRoot: {fileID: 2892477132868433639}
-  ruleMessage: "\u81EA\u5206\u306E\u30C1\u30FC\u30E0\u306E\u99D2\u30925\u3064\u4E26\u3079\u305F\u3089\u52DD\u3061\uFF01"
   startMessage: "\u30B9\u30BF\u30FC\u30C8\uFF01"
   initialDelay: 0.5
-  ruleDuration: 3
   startDuration: 0.8
 --- !u!1 &8431192261871912255
 GameObject:
@@ -336,3 +335,21 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &7102808310112345600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5674864585416955087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f089761116749f99ffec3a9a7cc2b62, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BattleCuePresentation
+  orangeTurn: {fileID: 2800000, guid: 1a3d31b053784acd92a5c54dbdb76fb5, type: 3}
+  blueTurn: {fileID: 2800000, guid: 66b44c077b814f3cb8843329ea2adce1, type: 3}
+  orangeTurnLabel: {fileID: 2800000, guid: 3caf93bfbe2943809bd4b38a9ae2fce8, type: 3}
+  blueTurnLabel: {fileID: 2800000, guid: c44c70949bc745d5854b16413a5a189c, type: 3}
+  readyGo: {fileID: 32900000, guid: 47b4887d2d6b41feb5dda88bc10106bf, type: 3}
+  compositeShader: {fileID: 4800000, guid: c38968c0efe747ff88f407da7961ea35, type: 3}

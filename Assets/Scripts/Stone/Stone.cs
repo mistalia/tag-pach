@@ -376,6 +376,9 @@ public class Stone : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        if (isRotationAnimating)
+            return;
+
         SetHolo(true);
     }
 
