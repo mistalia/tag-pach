@@ -22,6 +22,9 @@ public class StreamingCommentList : MonoBehaviour
     [Tooltip("上限を超えた行が上に流れて消えるまでの秒数。")]
     [SerializeField, Min(0f)] private float fadeDuration = 0.25f;
 
+    [Tooltip("時間停止中もスクロール・フェードを進める。")]
+    [SerializeField] private bool useUnscaledTime;
+
     private GameObject leavingRow;
     private CanvasGroup fadingGroup;
     private Vector2 restingPosition;
@@ -119,7 +122,7 @@ public class StreamingCommentList : MonoBehaviour
     {
         if (leavingRow == null) return;
 
-        elapsed += Time.deltaTime;
+        elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
         float progress = fadeDuration > 0f ? Mathf.Clamp01(elapsed / fadeDuration) : 1f;
         float remaining = 1f - Mathf.SmoothStep(0f, 1f, progress);
         commentContent.anchoredPosition = restingPosition + Vector2.down * (slideDistance * remaining);
