@@ -13,6 +13,10 @@ public class FieldRevealEventManager : MonoBehaviour
     [SerializeField]
     private FieldRevealWaveView waveView;
 
+    [Header("Warning")]
+    [SerializeField, Min(0.0f)]
+    private float warningDuration = 1.0f;
+
     private FieldManager fieldManager;
     private Transform fieldRoot;
 
@@ -112,6 +116,8 @@ public class FieldRevealEventManager : MonoBehaviour
     // Battle開始・再開始時にイベント予定を初期化する
     private void ResetBattleSchedule()
     {
+        WarningEvent.Instance?.SetWarningEventActive(false);
+
         waveView?.Hide();
 
         if (isEventPlaying)
@@ -143,6 +149,8 @@ public class FieldRevealEventManager : MonoBehaviour
 
     private void OnDisable()
     {
+        WarningEvent.Instance?.SetWarningEventActive(false);
+
         waveView?.Hide();
 
         if (isEventPlaying)
@@ -216,7 +224,7 @@ public class FieldRevealEventManager : MonoBehaviour
 
         Debug.Log($"[FieldRevealEvent] Start : {currentDirection}");
 
-        StartCoroutine(RevealFieldCoroutine());
+        StartCoroutine(RevealEventSequence());
 
         return true;
     }
@@ -494,5 +502,24 @@ public class FieldRevealEventManager : MonoBehaviour
             return false;
 
         return true;
+    }
+
+    // 全体公開イベント開始前の警告演出
+    private IEnumerator PlayWarningAnimation()
+    {
+        WarningEvent.Instance?.SetWarningEventActive(true);
+
+        if (warningDuration > 0.0f)
+            yield return new WaitForSeconds(warningDuration);
+
+        WarningEvent.Instance?.SetWarningEventActive(false);
+    }
+
+    // 警告演出終了後に全体公開を開始する
+    private IEnumerator RevealEventSequence()
+    {
+        yield return StartCoroutine(PlayWarningAnimation());
+
+        yield return StartCoroutine(RevealFieldCoroutine());
     }
 }
