@@ -67,3 +67,5 @@ MonoBehaviour:
     eventType: 1
   - turn: 21
     eventType: 6
+  - turn: 25
+    eventType: 7
