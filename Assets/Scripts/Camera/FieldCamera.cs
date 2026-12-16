@@ -169,10 +169,10 @@ public class FieldCamera : MonoBehaviour
         cam.fieldOfView = Mathf.Lerp(cameraFOVMin, cameraFOVMax, ratio);
     }
 
-    // 勝利演出中はShakeを開始せず、通常時のみカメラを振動させる
-    public void CameraShake(float duration, float magnitude)
+    // 通常時と勝利演出中のCameraShakeを制御する
+    public void CameraShake(float duration, float magnitude, bool allowDuringWin = false)
     {
-        if (isWinCameraActive)
+        if (isWinCameraActive && !allowDuringWin)
             return;
 
         StopCameraShake();
@@ -221,6 +221,17 @@ public class FieldCamera : MonoBehaviour
     private void StopCameraShake()
     {
         if (shakeCoroutine == null)
+            return;
+
+        StopCoroutine(shakeCoroutine);
+        shakeCoroutine = null;
+        transform.position = shakeOriginalPosition;
+    }
+
+    // 勝利演出中のShakeを停止する
+    public void StopWinCameraShake()
+    {
+        if (!isWinCameraActive || shakeCoroutine == null)
             return;
 
         StopCoroutine(shakeCoroutine);

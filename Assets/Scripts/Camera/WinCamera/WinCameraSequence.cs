@@ -16,9 +16,22 @@ public sealed class WinCameraSequence : MonoBehaviour
 
     private Coroutine sequenceCoroutine;
 
-    [Header("Camera Sequence")]
-    [SerializeField, Tooltip("CameraPointをまとめている親Transform")]
-    private Transform cameraRoot;
+    private Transform activeCameraRoot;
+    private WinCameraPoint[] activeCameraPoints;
+
+    [Header("Straight Camera")]
+    [SerializeField, Tooltip("縦横方向の勝利演出で使用するCameraRoot")]
+    private Transform straightCameraRoot;
+
+    [SerializeField, Tooltip("縦横方向の勝利演出で使用するCameraPoint")]
+    private WinCameraPoint[] straightCameraPoints;
+
+    [Header("Diagonal Camera")]
+    [SerializeField, Tooltip("斜め方向の勝利演出で使用するCameraRoot")]
+    private Transform diagonalCameraRoot;
+
+    [SerializeField, Tooltip("斜め方向の勝利演出で使用するCameraPoint")]
+    private WinCameraPoint[] diagonalCameraPoints;
 
     [SerializeField, Tooltip("Cutは瞬時に画角を切り替え、Smoothは指定時間をかけて移動")]
     private WinCameraSwitchMode switchMode = WinCameraSwitchMode.Cut;
@@ -31,9 +44,6 @@ public sealed class WinCameraSequence : MonoBehaviour
 
     [SerializeField, Min(0.0f), Tooltip("Smooth方式でCameraPoint間を移動する時間(秒)、通常カメラへの復帰にも使用、Cut方式では使用しない")]
     private float transitionDuration = 0.5f;
-
-    [SerializeField, Tooltip("勝利演出で使用するCameraPointを順番に登録、配列の上から順番に再生")]
-    private WinCameraPoint[] cameraPoints;
 
     [Header("Final Zoom")]
     [SerializeField, Tooltip("すべてのCameraPointを表示後、勝利ラインへ最後のズームを行うか設定")]
@@ -60,6 +70,10 @@ public sealed class WinCameraSequence : MonoBehaviour
     [Header("Highlight")]
     [SerializeField, Min(0.0f), Tooltip("床の色を変更してから、CameraPointの切り替えを開始するまでの待機時間(秒)")]
     private float highlightDelay = 0.5f;
+
+    [Header("CameraShake")]
+    [SerializeField, Tooltip("CameraShakeの演出")]
+    private ImpactFeedbackProfile ImpactFeedbackProfile;
 
     // 演出が途中で停止した場合に、通常カメラ制御へ戻す
     private void OnDisable()
@@ -152,11 +166,32 @@ public sealed class WinCameraSequence : MonoBehaviour
     // 勝利ラインの中心へCameraRootを移動し、CameraPointの相対配置を維持
     private void UpdateCameraRoot(List<Vector3> positions)
     {
-        if (cameraRoot == null)
+        if (activeCameraRoot == null)
             return;
 
         Vector3 centerPosition = GetWinningLineCenter(positions);
-        cameraRoot.position = centerPosition;
+        activeCameraRoot.position = centerPosition;
+    }
+
+    // 勝利ラインが斜め方向か判定する
+    private bool IsDiagonalWin(Vector2Int direction)
+    {
+        return direction.x != 0 && direction.y != 0;
+    }
+
+    // 勝利方向に応じて使用するCameraRootとCameraPointsを選択する
+    private void SelectCameraSequence(Vector2Int direction)
+    {
+        if (IsDiagonalWin(direction))
+        {
+            activeCameraRoot = diagonalCameraRoot;
+            activeCameraPoints = diagonalCameraPoints;
+        }
+        else
+        {
+            activeCameraRoot = straightCameraRoot;
+            activeCameraPoints = straightCameraPoints;
+        }
     }
 
     // 勝利ラインを取得し、通常カメラ制御から勝利演出へ切り替え
@@ -176,6 +211,8 @@ public sealed class WinCameraSequence : MonoBehaviour
             Debug.LogWarning("[WinCameraSequence] 勝利ラインの駒を取得できませんでした。", this);
             return false;
         }
+
+        SelectCameraSequence(matchData.Direction);
 
         float totalDuration = GetTotalWinCameraDuration();
         FieldManager.Instance.HighlightAllStoneColor(totalDuration, 0.0f);
@@ -208,15 +245,16 @@ public sealed class WinCameraSequence : MonoBehaviour
         Quaternion startRotation = targetCamera.transform.rotation;
         float startFieldOfView = targetCamera.fieldOfView;
 
-        if (cameraPoints != null)
+        if(activeCameraPoints != null)
         {
-            foreach (WinCameraPoint cameraPoint in cameraPoints)
+            foreach (WinCameraPoint cameraPoint in activeCameraPoints)
             {
                 if (cameraPoint == null || cameraPoint.Point == null)
                     continue;
 
+                fieldCamera.StopWinCameraShake();
                 targetCamera.transform.SetPositionAndRotation(cameraPoint.Point.position, cameraPoint.Point.rotation);
-
+                ImpactFeedbackPlayer.Instance?.Play(ImpactFeedbackProfile);
                 float duration = GetCameraPointDuration(cameraPoint);
 
                 if (duration > 0.0f)
@@ -225,6 +263,8 @@ public sealed class WinCameraSequence : MonoBehaviour
                     yield return null;
             }
         }
+
+        fieldCamera.StopWinCameraShake();
 
         if (enableFinalZoom)
             yield return FinalZoomSequence();
@@ -245,13 +285,14 @@ public sealed class WinCameraSequence : MonoBehaviour
         Quaternion originalRotation = targetCamera.transform.rotation;
         float originalFieldOfView = targetCamera.fieldOfView;
 
-        if (cameraPoints != null)
+        if (activeCameraPoints != null)
         {
-            foreach (WinCameraPoint cameraPoint in cameraPoints)
+            foreach (WinCameraPoint cameraPoint in activeCameraPoints)
             {
                 if (cameraPoint == null || cameraPoint.Point == null)
                     continue;
 
+                fieldCamera.StopWinCameraShake();
                 Vector3 startPosition = targetCamera.transform.position;
                 Quaternion startRotation = targetCamera.transform.rotation;
                 Vector3 targetPosition = cameraPoint.Point.position;
@@ -275,7 +316,7 @@ public sealed class WinCameraSequence : MonoBehaviour
                 }
 
                 targetCamera.transform.SetPositionAndRotation(targetPosition, targetRotation);
-
+                ImpactFeedbackPlayer.Instance?.Play(ImpactFeedbackProfile);
                 float duration = GetCameraPointDuration(cameraPoint);
 
                 if (duration > 0.0f)
@@ -284,6 +325,8 @@ public sealed class WinCameraSequence : MonoBehaviour
                     yield return null;
             }
         }
+
+        fieldCamera.StopWinCameraShake();
 
         if (enableFinalZoom)
             yield return FinalZoomSequence();
@@ -407,9 +450,9 @@ public sealed class WinCameraSequence : MonoBehaviour
     {
         float totalDuration = highlightDelay;
 
-        if (cameraPoints != null)
+        if (activeCameraPoints != null)
         {
-            foreach (WinCameraPoint cameraPoint in cameraPoints)
+            foreach (WinCameraPoint cameraPoint in activeCameraPoints)
             {
                 if (cameraPoint == null || cameraPoint.Point == null)
                     continue;
