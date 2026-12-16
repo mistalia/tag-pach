@@ -19,6 +19,7 @@ public enum DebugEventType
     TopBottom,
     FourSections,
     FourCycle,
+    FieldReveal,
     Random
 }
 
@@ -207,6 +208,11 @@ public class GameSystem : MonoBehaviour
         {
             ExecuteDebugEvent(DebugEventType.Random);
         }
+        // F9：フィールド全体の駒色公開
+        else if (keyboard.f9Key.wasPressedThisFrame)
+        {
+            GetComponentInChildren<FieldRevealEventManager>()?.ForceStartReveal();
+        }
     }
 
 
@@ -307,6 +313,12 @@ public class GameSystem : MonoBehaviour
             case DebugEventType.FourCycle:
                 return turnManager.RequestDebugFieldEvent(
                     FieldRotationType.FourCycle);
+
+            case DebugEventType.FieldReveal:
+                FieldRevealEventManager revealManager = 
+                    GetComponentInChildren<FieldRevealEventManager>();
+
+                return revealManager != null && revealManager.ForceStartReveal();
 
             case DebugEventType.Random:
                 return turnManager.RequestDebugFieldEvent(

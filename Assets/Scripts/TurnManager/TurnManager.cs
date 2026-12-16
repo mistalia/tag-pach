@@ -708,6 +708,9 @@ public class TurnManager : MonoBehaviour
 
     private bool CanRequestDebugEvent()
     {
+        if (FieldRevealEventManager.Instance != null && FieldRevealEventManager.Instance.IsEventPlaying)
+            return false;
+
         if (!GameSystem.IsDebugEventMode ||
             !IsBattleStarted() ||
             IsBattlePaused() ||
