@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class Player : MonoBehaviour
 {
@@ -33,6 +34,8 @@ public class Player : MonoBehaviour
     [Header("Stun")]
     [SerializeField]
     private StunParam stunParam = new StunParam();
+    [SerializeField] private Slider stunUISlider;
+    [SerializeField] private Image stunUIFillImage;
 
     public float stunDuration = 1.0f;
 
@@ -112,6 +115,14 @@ public class Player : MonoBehaviour
         {
             ImpactFeedbackProfile = impactFeedbackProfile;
         }
+
+        if(stunUISlider != null)
+        {
+            stunUISlider.minValue = 0.0f;
+            stunUISlider.wholeNumbers = false;
+            stunUISlider.interactable = false;
+        }
+        RefreshStunSlider();
 
         // ステータスのコピーインスタンスを生成
         stateList.CreateRunTimeCopies();
@@ -611,18 +622,24 @@ public class Player : MonoBehaviour
     public void AddStun()
     {
         stunParam?.AddStun();
+        RefreshStunSlider();
     }
 
     // スタンゲージが閾値以上なら消費する
     public bool TryConsumeStun()
     {
-        return stunParam != null && stunParam.TryConsumeStun();
+        if (stunParam == null || !stunParam.TryConsumeStun())
+            return false;
+
+        RefreshStunSlider();
+        return true;
     }
 
     // スタンゲージを初期化する
     public void ResetStun()
     {
         stunParam?.Reset();
+        RefreshStunSlider();
     }
 
     // Battle中にスタンゲージの自然回復を進める
@@ -637,6 +654,32 @@ public class Player : MonoBehaviour
         if (turnManager.GetCurrentStateType() != TurnStateType.Playing)
             return;
 
+        float previous = CurrentStunValue;
         stunParam?.UpdateRecovery(Time.deltaTime);
+        if (previous != CurrentStunValue)
+            RefreshStunSlider();
+    }
+
+    private void RefreshStunSlider()
+    {
+        float max = Mathf.Max(0.01f, StunThreshold);
+        if (stunUISlider != null)
+            stunUISlider.maxValue = max;
+
+        float ratio = Mathf.Clamp01(CurrentStunValue / max);
+        SetStunSlider(CurrentStunValue, Color.Lerp(Color.yellow, Color.red, ratio));
+    }
+
+    private void SetStunSlider(float value, Color fillColor)
+    {
+        if (stunUISlider != null)
+        {
+            stunUISlider.SetValueWithoutNotify(value);
+        }
+
+        if (stunUIFillImage != null)
+        {
+            stunUIFillImage.color = fillColor;
+        }
     }
 }

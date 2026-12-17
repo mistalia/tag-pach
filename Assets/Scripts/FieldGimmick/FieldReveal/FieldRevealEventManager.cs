@@ -116,7 +116,8 @@ public class FieldRevealEventManager : MonoBehaviour
     // Battle開始・再開始時にイベント予定を初期化する
     private void ResetBattleSchedule()
     {
-        WarningEvent.Instance?.SetWarningEventActive(false);
+        if (WarningEvent.Instance != null)
+            WarningEvent.Instance.SetWarningEventActive(false);
 
         waveView?.Hide();
 
@@ -149,7 +150,8 @@ public class FieldRevealEventManager : MonoBehaviour
 
     private void OnDisable()
     {
-        WarningEvent.Instance?.SetWarningEventActive(false);
+        if (WarningEvent.Instance != null)
+            WarningEvent.Instance.SetWarningEventActive(false);
 
         waveView?.Hide();
 
@@ -507,12 +509,14 @@ public class FieldRevealEventManager : MonoBehaviour
     // 全体公開イベント開始前の警告演出
     private IEnumerator PlayWarningAnimation()
     {
-        WarningEvent.Instance?.SetWarningEventActive(true);
+        if (WarningEvent.Instance != null)
+            WarningEvent.Instance.SetWarningEventActive(true);
 
         if (warningDuration > 0.0f)
             yield return new WaitForSeconds(warningDuration);
 
-        WarningEvent.Instance?.SetWarningEventActive(false);
+        if (WarningEvent.Instance != null)
+            WarningEvent.Instance.SetWarningEventActive(false);
     }
 
     // 警告演出終了後に全体公開を開始する

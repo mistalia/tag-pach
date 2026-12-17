@@ -27,10 +27,19 @@ public class WarningEvent : MonoBehaviour
         SetWarningEventActive(false);
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
     public void SetWarningEventActive(bool isActive)
     {
-        warningEventObjTop.SetActive(isActive);
-        warningEventObjBottom.SetActive(isActive);
+        if (warningEventObjTop != null)
+            warningEventObjTop.SetActive(isActive);
+
+        if (warningEventObjBottom != null)
+            warningEventObjBottom.SetActive(isActive);
 
         if (blinkCoroutine != null)
         {
