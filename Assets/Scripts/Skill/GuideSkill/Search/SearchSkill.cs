@@ -96,7 +96,7 @@ public class SearchSkill : MonoBehaviour
         }
     }
 
-    public bool TryUse()
+    public bool CanUse()
     {
         if (!isActiveAndEnabled || settings == null || fieldRoot == null ||
             isSearching || remainingCooldown > 0f ||
@@ -116,6 +116,14 @@ public class SearchSkill : MonoBehaviour
                 return false;
             }
         }
+
+        return true;
+    }
+
+    public bool TryUse()
+    {
+        if (!CanUse())
+            return false;
 
         tiles = fieldRoot.GetComponentsInChildren<FieldTile>();
 

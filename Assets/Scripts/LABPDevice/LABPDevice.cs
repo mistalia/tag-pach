@@ -9,6 +9,9 @@ public class LABPDevice : MonoBehaviour
     [SerializeField] private Animator overrideAnimator;
     [SerializeField] private Player player;
     [SerializeField] private ParticleSystem MoveEffect;
+    [SerializeField] private ParticleSystem AuraEffect;
+    private SearchSkill searchSkill;
+
     [SerializeField] private string spawnEffectKey = "Spawn_";
     public string GetSpawnEffectKey() => spawnEffectKey;
     [SerializeField] private string placeEffectKey = "Place_";
@@ -57,7 +60,9 @@ public class LABPDevice : MonoBehaviour
         }
         //-------------------------------------------------------------------
 
+        searchSkill = player.GetComponent<SearchSkill>();
         StopMoveEffect();
+        StopAuraEffect();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -76,6 +81,23 @@ public class LABPDevice : MonoBehaviour
     void Update()
     {
         currentState?.UpdateState();
+    }
+
+    private void LateUpdate()
+    {
+        if (AuraEffect == null)
+            return;
+
+        if (player != null && player.isActiveAndEnabled &&
+            searchSkill != null && searchSkill.CanUse())
+            PlayAuraEffect();
+        else
+            StopAuraEffect();
+    }
+
+    private void OnDisable()
+    {
+        StopAuraEffect();
     }
 
     private void FixedUpdate()
@@ -210,6 +232,23 @@ public class LABPDevice : MonoBehaviour
         if (MoveEffect && MoveEffect.isPlaying)
         {
             MoveEffect.Stop();
+        }
+    }
+    
+    public void PlayAuraEffect()
+    {
+        if(AuraEffect && !AuraEffect.isPlaying)
+        {
+            EffectManager.Instance.PlayEffect("Recast",transform.position,Quaternion.identity);
+            AuraEffect.Play();
+        }
+    }
+
+    public void StopAuraEffect()
+    {
+        if(AuraEffect && AuraEffect.isPlaying)
+        {
+            AuraEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
     }
 

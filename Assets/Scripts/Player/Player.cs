@@ -24,6 +24,9 @@ public class Player : MonoBehaviour
     [SerializeField] private LABPDevice labpDevice;
     [SerializeField] private GameObject rootDisableObj;
     [SerializeField] private ParticleSystem runEffect;
+    [SerializeField] private ParticleSystem auraEffect;
+    private PlayerStateForcePlace forcePlaceState;
+
     [SerializeField] private string playerName = "Mag";
     public string PlayerName { get; private set; }
     [SerializeField] public ImpactFeedbackProfile impactFeedbackProfile;
@@ -128,11 +131,16 @@ public class Player : MonoBehaviour
 
         // ステータスのコピーインスタンスを生成
         stateList.CreateRunTimeCopies();
+        if (TryGetRuntimeState("forcePlace", out var auraState))
+            forcePlaceState = auraState as PlayerStateForcePlace;
 
         SetCanPlaceStone(true);
 
         // 初期位置・初期回転を保存
         InitializeSpawnPoint();
+
+
+        StopAuraEffect();
 
         PlayerName = playerName;
     }
@@ -179,6 +187,8 @@ public class Player : MonoBehaviour
 
     private void LateUpdate()
     {
+        UpdateForcePlaceAura();
+
         if(TryGetFieldTileBelow(-0.5f, 1.0f, fieldLayer))
         {
             OnStandingPiece.LightUpTile();
@@ -617,6 +627,46 @@ public class Player : MonoBehaviour
         if (runEffect != null && runEffect.isPlaying)
         {
             runEffect.Stop();
+        }
+    }
+
+    private void UpdateForcePlaceAura()
+    {
+        if (auraEffect == null)
+            return;
+
+        bool ready = forcePlaceState != null && forcePlaceEnable &&
+                     input != null && input.isActiveAndEnabled && input.ForcePlace != null &&
+                     !isFalling && !IsResult() && !IsBattleStart() &&
+                     currentState is not PlayerStateSmashed &&
+                     currentState is not PlayerStateForcePlace &&
+                     forcePlaceState.CanUse(this);
+
+        if (ready)
+            StartAuraEffect();
+        else
+            StopAuraEffect();
+    }
+
+    private void OnDisable()
+    {
+        StopAuraEffect();
+    }
+
+    public void StartAuraEffect()
+    {
+        if(auraEffect != null && !auraEffect.isPlaying)
+        {
+            EffectManager.Instance.PlayEffect("Recast", transform.position, Quaternion.identity);
+            auraEffect.Play();
+        }
+    }
+
+    public void StopAuraEffect()
+    {
+        if (auraEffect != null && auraEffect.isPlaying)
+        {
+            auraEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
     }
 
