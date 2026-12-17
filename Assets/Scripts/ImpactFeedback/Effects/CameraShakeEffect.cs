@@ -10,8 +10,11 @@ public sealed class CameraShakeEffect : ImpactEffect
     [SerializeField, Min(0.0f)]
     private float strength = 0.1f;
 
+    [SerializeField]
+    private bool allowDuringWin = false;
+
     public override void Play(GameObject target)
     {
-        FieldCamera.Instance?.CameraShake(duration, strength);
+        FieldCamera.Instance?.CameraShake(duration, strength, allowDuringWin);
     }
 }
