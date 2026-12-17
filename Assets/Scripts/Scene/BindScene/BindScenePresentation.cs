@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using System.Collections.Generic;
 
 public sealed class BindScenePresentation : MonoBehaviour
 {
@@ -95,34 +96,68 @@ public sealed class BindScenePresentation : MonoBehaviour
     private Texture2D glow;
     private Material blueFrame;
 
+    // この画面が実行時に生成したMaterialとTexture2Dだけを所有する
+    private readonly List<UnityEngine.Object> ownedResources
+        = new List<UnityEngine.Object>();
+
+    private GameObject canvasObject;
+    private GameObject backdrop;
+    private bool hasSavedView;
+
+    private T Own<T>(T item) where T : UnityEngine.Object
+    {
+        ownedResources.Add(item);
+        return item;
+    }
+
+
     private void Start()
     {
         session = ControllerSessionManager.Instance;
+
         if (session == null)
             return;
 
-        twoControllers = session.BindingMode == ControllerBindingMode.TwoControllers;
+        twoControllers =
+            session.BindingMode == ControllerBindingMode.TwoControllers;
+
         previousTargetFrameRate = Application.targetFrameRate;
+
         cappedFrameRate = QualitySettings.vSyncCount == 0 &&
-            (previousTargetFrameRate <= 0 || previousTargetFrameRate > 60);
+            (previousTargetFrameRate <= 0 ||
+             previousTargetFrameRate > 60);
+
         if (cappedFrameRate)
             Application.targetFrameRate = 60;
 
-        Build(false);
-        session.ControllerRegistered += OnRegistered;
-        session.RegistrationCleared += ResetViews;
-        session.ControllerRoleChanged += OnRoleChanged;
-        session.TeamStatusChanged += OnStatusChanged;
-        InputSystem.onActionChange += ObserveInput;
-        ResetViews();
+        try
+        {
+            Build(false);
+
+            session.ControllerRegistered += OnRegistered;
+            session.RegistrationCleared += ResetViews;
+            session.ControllerRoleChanged += OnRoleChanged;
+            session.TeamStatusChanged += OnStatusChanged;
+
+            InputSystem.onActionChange += ObserveInput;
+
+            ResetViews();
+        }
+        catch
+        {
+            ReleasePresentation(false);
+            throw;
+        }
     }
 
     private void OnDestroy() => ReleasePresentation(false);
 
     private void ReleasePresentation(bool immediate)
     {
+        // イベント登録解除
         Canvas.preWillRenderCanvases -= FitToView;
         InputSystem.onActionChange -= ObserveInput;
+
         if (session != null)
         {
             session.ControllerRegistered -= OnRegistered;
@@ -130,40 +165,59 @@ public sealed class BindScenePresentation : MonoBehaviour
             session.ControllerRoleChanged -= OnRoleChanged;
             session.TeamStatusChanged -= OnStatusChanged;
         }
+
         session = null;
 
+        // フレームレートを復元
         if (cappedFrameRate && Application.targetFrameRate == 60)
             Application.targetFrameRate = previousTargetFrameRate;
 
-        if (canvas == null)
-            return;
+        cappedFrameRate = false;
 
-        if (originalCanvas != null)
-            originalCanvas.enabled = originalCanvasEnabled;
+        // レイアウト更新を停止
+        stage = null;
+        backgroundLayout = null;
 
-        foreach (TeamView team in teams)
+        // 元のCanvas・Cameraの状態を復元
+        if (hasSavedView)
         {
-            ReleaseObject(team.tagMaterial, immediate);
-            foreach (Icon icon in team.icons)
-            {
-                ReleaseObject(icon.outgoing, immediate);
-                ReleaseObject(icon.reveal, immediate);
-            }
+            hasSavedView = false;
+
+            if (originalCanvas != null)
+                originalCanvas.enabled = originalCanvasEnabled;
+
+            if (characterCamera != null)
+                characterCamera.rect = originalViewport;
         }
 
-        if (characterCamera != null)
-            characterCamera.rect = originalViewport;
-        ReleaseObject(canvas.gameObject, immediate);
-        if (backgroundCanvas != null)
-            ReleaseObject(backgroundCanvas.gameObject, immediate);
-        ReleaseObject(blueFrame, immediate);
-        ReleaseObject(disc, immediate);
-        ReleaseObject(glow, immediate);
-        stage = null;
+        // 生成したUIを破棄
+        ReleaseObject(canvasObject, immediate);
+        ReleaseObject(backdrop, immediate);
+
+        canvasObject = null;
+        backdrop = null;
+        canvas = null;
+        backgroundCanvas = null;
+
+        // 所有しているMaterialとTextureを解放
+        foreach (var item in ownedResources)
+            ReleaseObject(item, immediate);
+
+        ownedResources.Clear();
+
+        // 残っている参照をクリア
+        Array.Clear(teams, 0, teams.Length);
+
+        blueFrame = null;
+        disc = null;
+        glow = null;
     }
 
     private static void ReleaseObject(UnityEngine.Object item, bool immediate)
     {
+        if (item == null)
+            return;
+
 #if UNITY_EDITOR
         if (immediate)
         {
@@ -171,6 +225,7 @@ public sealed class BindScenePresentation : MonoBehaviour
             return;
         }
 #endif
+
         Destroy(item);
     }
 
@@ -183,16 +238,33 @@ public sealed class BindScenePresentation : MonoBehaviour
         if (canvas != null)
             return;
 
-        twoControllers = false;
-        Build(true);
-        for (int index = 0; index < teams.Length; index++)
-        {
-            ApplyPortrait(index, 0, null, ControllerRole.Operation);
-            ApplyPortrait(index, 1, null, ControllerRole.Placement);
-            teams[index].conflict.enabled = false;
-        }
+        if (hasSavedView)
+            ReleasePresentation(true);
 
-        LayoutPreview(iconAreaLift);
+        twoControllers = false;
+
+        try
+        {
+            Build(true);
+
+            for (int index = 0; index < teams.Length; index++)
+            {
+                ApplyPortrait(
+                    index, 0, null, ControllerRole.Operation);
+
+                ApplyPortrait(
+                    index, 1, null, ControllerRole.Placement);
+
+                teams[index].conflict.enabled = false;
+            }
+
+            LayoutPreview(iconAreaLift);
+        }
+        catch
+        {
+            ReleasePresentation(true);
+            throw;
+        }
     }
 
     internal void LayoutPreview(float lift)
@@ -214,14 +286,19 @@ public sealed class BindScenePresentation : MonoBehaviour
     private void Build(bool sceneViewPreview)
     {
         originalCanvasEnabled = originalCanvas.enabled;
-        originalCanvas.enabled = false;
         originalViewport = characterCamera.rect;
+
+        hasSavedView = true;
+
+        originalCanvas.enabled = false;
+
         disc = CreateDisc(false);
         glow = CreateDisc(true);
-        blueFrame = new Material(iconShader);
+
+        blueFrame = Own(new Material(iconShader));
         blueFrame.SetFloat("_BlueFrame", 1);
 
-        var canvasObject = new GameObject("Character select UI", typeof(RectTransform), typeof(Canvas));
+        canvasObject = new GameObject("Character select UI", typeof(RectTransform), typeof(Canvas));
         canvasObject.hideFlags = HideFlags.DontSave;
         canvasObject.layer = 5;
         canvasObject.transform.SetParent(transform, false);
@@ -251,7 +328,7 @@ public sealed class BindScenePresentation : MonoBehaviour
     private void BuildBackground()
     {
         // The scene camera draws the background behind the models in the same pass.
-        var backdrop = new GameObject("Background canvas", typeof(RectTransform), typeof(Canvas));
+        backdrop = new GameObject("Background canvas", typeof(RectTransform), typeof(Canvas));
         backdrop.hideFlags = HideFlags.DontSave;
         backdrop.layer = 5;
         backdrop.transform.SetParent(transform, false);
@@ -321,7 +398,7 @@ public sealed class BindScenePresentation : MonoBehaviour
         RectTransform icons = (RectTransform)view.iconsGroup.transform;
         const int tagPadding = 12;
         var tagSize = new Vector2(assets.playerTag.width, assets.playerTag.height);
-        view.tagMaterial = new Material(iconShader);
+        view.tagMaterial = Own(new Material(iconShader));
         view.tagMaterial.SetFloat("_Tag", 1);
         view.tagMaterial.SetColor("_GlowColor", accent);
         view.tagMaterial.SetColor("_OutlineColor", OutlineColor);
@@ -341,8 +418,8 @@ public sealed class BindScenePresentation : MonoBehaviour
             {
                 root = root,
                 frameRoot = frameRoot,
-                outgoing = new Material(iconShader),
-                reveal = new Material(iconShader)
+                outgoing = Own(new Material(iconShader)),
+                reveal = Own(new Material(iconShader))
             };
             icon.outgoing.SetFloat("_Portrait", 1);
             icon.reveal.SetFloat("_Portrait", 1);
@@ -509,8 +586,11 @@ public sealed class BindScenePresentation : MonoBehaviour
 
     private void FitToView()
     {
-        if (stage == null || canvas == null)
+        if (stage == null || canvas == null ||
+           backgroundCanvas == null || characterCamera == null) 
+        {
             return;
+        }
 
         Rect pixels = canvas.pixelRect;
         if (characterCamera.targetTexture != null)
@@ -685,10 +765,10 @@ public sealed class BindScenePresentation : MonoBehaviour
         shadow.effectDistance = new Vector2(3, -4);
     }
 
-    private static Texture2D CreateDisc(bool soft)
+    private Texture2D CreateDisc(bool soft)
     {
         const int size = 128;
-        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        var texture = Own(new Texture2D(size, size, TextureFormat.RGBA32, false));
         texture.wrapMode = TextureWrapMode.Clamp;
         var pixels = new Color32[size * size];
         for (int y = 0; y < size; y++)
