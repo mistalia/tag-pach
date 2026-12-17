@@ -113,3 +113,7 @@ MonoBehaviour:
     effectPrefab: {fileID: 8253077783752401808, guid: ca962bcc2abc09d478bd311d0f6ff46d, type: 3}
     defaultCapacity: 15
     maxCapacity: 30
+  - effectKey: Recast
+    effectPrefab: {fileID: 280382053205520928, guid: 3da67acc9612eae4d87e8584dda71299, type: 3}
+    defaultCapacity: 4
+    maxCapacity: 8
