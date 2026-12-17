@@ -28,6 +28,9 @@ public sealed class BindScenePresentation : MonoBehaviour
         public RectTransform root;
         public RectTransform frameRoot;
         public RectTransform tag;
+        public readonly RectTransform[] arrows = new RectTransform[2];
+        public int arrowIndex;
+        public GameObject readyBadge;
         public RawImage from;
         public RawImage to;
         public Material outgoing;
@@ -39,7 +42,7 @@ public sealed class BindScenePresentation : MonoBehaviour
     {
         public readonly RectTransform[] tags = new RectTransform[2];
         public readonly Icon[] icons = new Icon[2];
-        public readonly RectTransform[] arrows = new RectTransform[2];
+        public TMP_Text activityLabel;
         public readonly RawImage[] dots = new RawImage[3];
         public RectTransform root;
         public CanvasGroup iconsGroup;
@@ -52,16 +55,14 @@ public sealed class BindScenePresentation : MonoBehaviour
         public float dotHeight;
         public float activityUntil = float.NegativeInfinity;
         public float readyAt = float.PositiveInfinity;
-        public float arrowAt = float.NegativeInfinity;
-        public int arrowIndex;
     }
 
     private const float IdleSeconds = 2.5f;
     private const float SwitchSeconds = 0.26f;
     private const float PortraitTravel = 0.24f;
-    private const float IconOffset = 190f;
-    private const float IconSize = 145f;
-    private const float ArrowOffset = 68f;
+    private const float IconOffset = 178f;
+    private const float IconSize = 152f;
+    private const float ArrowOffset = 105f;
     private const float ArrowTravel = 8f;
     private static readonly Vector2 TagPosition = new Vector2(-44, 57);
     private static readonly Color OutlineColor = new Color32(35, 35, 35, 255);
@@ -77,7 +78,6 @@ public sealed class BindScenePresentation : MonoBehaviour
     [SerializeField] private Texture2D frame;
     [SerializeField] private Texture2D arrowLeft;
     [SerializeField] private Texture2D arrowRight;
-    [SerializeField] private Texture2D centerDots;
     [SerializeField] private TeamArt[] art;
     [SerializeField, Min(0)] private float iconAreaLift;
 
@@ -364,9 +364,11 @@ public sealed class BindScenePresentation : MonoBehaviour
 
         view.activity = Picture(controls, "Operation bar", assets.activityBar,
             new Vector2(0, 116), new Vector2(299, 44)).gameObject.AddComponent<CanvasGroup>();
+        view.activity.gameObject.SetActive(false); // Hide the activity banner and its dots during selection.
         RectTransform activity = (RectTransform)view.activity.transform;
         int firstPlayer = twoControllers ? index + 1 : index * 2 + 1;
         TMP_Text label = Label(activity, "Player activity", $"{firstPlayer}Pが操作中", 19);
+        view.activityLabel = label;
         label.ForceMeshUpdate();
         Bounds glyphs = label.textBounds;
         float dotSize = glyphs.size.y * 0.5f;
@@ -380,19 +382,6 @@ public sealed class BindScenePresentation : MonoBehaviour
         for (int i = 0; i < view.dots.Length; i++)
             view.dots[i] = Picture(activity, "Wave dot", disc,
                 new Vector2(dotStart + i * dotStep, 0), Vector2.one * dotSize);
-
-        if (!twoControllers)
-        {
-            Shadow(Picture(controls, "Fixed center dots", centerDots, Vector2.zero, new Vector2(95, 49)));
-            for (int i = 0; i < 2; i++)
-            {
-                float side = i == 0 ? -1 : 1;
-                RawImage arrow = Picture(controls, i == 0 ? "Left arrow" : "Right arrow",
-                    i == 0 ? arrowLeft : arrowRight, new Vector2(side * ArrowOffset, 0), new Vector2(30, 52));
-                Shadow(arrow);
-                view.arrows[i] = arrow.rectTransform;
-            }
-        }
 
         view.iconsGroup = Rect(team, "Player icons", Vector2.zero, Vector2.zero).gameObject.AddComponent<CanvasGroup>();
         RectTransform icons = (RectTransform)view.iconsGroup.transform;
@@ -423,7 +412,6 @@ public sealed class BindScenePresentation : MonoBehaviour
             };
             icon.outgoing.SetFloat("_Portrait", 1);
             icon.reveal.SetFloat("_Portrait", 1);
-            icon.reveal.SetFloat("_RevealFromRight", i == 0 ? 1 : 0);
             icon.from = Picture(root, "Previous portrait", null, Vector2.zero, new Vector2(122, 123));
             icon.to = Picture(root, "Current portrait", null, Vector2.zero, new Vector2(122, 123));
             icon.from.material = icon.outgoing;
@@ -438,6 +426,26 @@ public sealed class BindScenePresentation : MonoBehaviour
             player.ForceMeshUpdate();
             player.rectTransform.anchoredPosition = -(Vector2)player.textBounds.center;
             icon.tag = tag.rectTransform;
+            if (!twoControllers)
+            {
+                for (int direction = 0; direction < 2; direction++)
+                {
+                    bool left = direction == 0;
+                    RawImage arrow = Picture(root, left ? "Left arrow" : "Right arrow",
+                        left ? arrowLeft : arrowRight, new Vector2(left ? -ArrowOffset : ArrowOffset, 0),
+                        new Vector2(30, 52));
+                    Shadow(arrow);
+                    icon.arrows[direction] = arrow.rectTransform;
+                }
+
+                RawImage badge = Picture(root, "Ready badge", disc, new Vector2(51, -51),
+                    Vector2.one * 62, new Color(0.055f, 0.065f, 0.095f, 0.95f));
+                Shadow(badge);
+                Picture(badge.rectTransform, "Player ready checkmark", assets.checkmark,
+                    new Vector2(3, 2), new Vector2(67, 48));
+                icon.readyBadge = badge.gameObject;
+                icon.readyBadge.SetActive(false);
+            }
             view.icons[i] = icon;
         }
 
@@ -448,6 +456,7 @@ public sealed class BindScenePresentation : MonoBehaviour
             new Vector2(-129, 19), new Vector2(100, 71));
         view.conflict = Label(team, "Role conflict", "役割が重複しています", 23);
         view.conflict.rectTransform.anchoredPosition = new Vector2(0, -103);
+        view.conflict.gameObject.SetActive(false);
     }
 
     private void ObserveInput(object source, InputActionChange change)
@@ -474,8 +483,10 @@ public sealed class BindScenePresentation : MonoBehaviour
 
             TeamView view = teams[i];
             view.activityUntil = Time.unscaledTime + IdleSeconds;
+            int slot = device == team.FirstController.Device ? 0 : 1;
+            view.activityLabel.text = $"{i * 2 + slot + 1}Pが操作中";
             if (navigate)
-                view.arrowIndex = horizontal < 0 ? 0 : 1;
+                view.icons[slot].arrowIndex = horizontal < 0 ? 0 : 1;
             break;
         }
     }
@@ -485,17 +496,6 @@ public sealed class BindScenePresentation : MonoBehaviour
         TeamView view = teams[teamIndex];
         ControllerTeam team = session.GetTeam(teamIndex);
         int slot = team.FirstController?.ControllerNumber == controllerNumber ? 0 : 1;
-        if (team.HasBothControllers && !team.AreRolesValid)
-        {
-            // The existing input changes one role. Complete the pair before either icon redraws.
-            ControllerRoleSelection other = slot == 0 ? team.SecondControllerSelection : team.FirstControllerSelection;
-            ControllerRole opposite = role == ControllerRole.Operation ? ControllerRole.Placement : ControllerRole.Operation;
-            ControllerRole selected = other.IsReady ? opposite : role;
-            ControllerRole paired = other.IsReady ? role : opposite;
-            session.ApplyRematchRoles(teamIndex, slot == 0 ? selected : paired, slot == 0 ? paired : selected);
-            return;
-        }
-
         Icon icon = view.icons[slot];
         Texture2D next = Portrait(teamIndex, role);
         if (icon.to.texture == next)
@@ -505,10 +505,8 @@ public sealed class BindScenePresentation : MonoBehaviour
         icon.from.enabled = icon.from.texture != null;
         icon.to.texture = next;
         icon.reveal.SetFloat("_Reveal", 0);
-        icon.reveal.SetFloat("_PortraitOffset", slot == 0 ? PortraitTravel : -PortraitTravel);
         icon.outgoing.SetFloat("_PortraitOffset", 0);
         icon.changedAt = Time.unscaledTime;
-        view.arrowAt = icon.changedAt;
     }
 
     private void OnRegistered(int teamIndex, RegisteredController controller) => RefreshIcons(teamIndex);
@@ -521,7 +519,15 @@ public sealed class BindScenePresentation : MonoBehaviour
         TeamView view = teams[teamIndex];
         if (twoControllers && (canDeploy || !float.IsPositiveInfinity(view.readyAt)))
             view.activityUntil = Time.unscaledTime + IdleSeconds;
-        view.conflict.enabled = allReady && !rolesValid;
+        if (!twoControllers)
+        {
+            ControllerTeam team = session.GetTeam(teamIndex);
+            SetPlayerReady(view.icons[0], team.FirstControllerSelection?.IsReady == true);
+            SetPlayerReady(view.icons[1], team.SecondControllerSelection?.IsReady == true);
+            view.conflict.enabled = team.HasBothControllers && !rolesValid;
+        }
+        else
+            view.conflict.enabled = false;
         if (canDeploy && float.IsPositiveInfinity(view.readyAt))
             view.readyAt = Time.unscaledTime;
         else if (!canDeploy)
@@ -533,7 +539,7 @@ public sealed class BindScenePresentation : MonoBehaviour
         for (int i = 0; i < teams.Length; i++)
         {
             TeamView view = teams[i];
-            view.activityUntil = view.arrowAt = float.NegativeInfinity;
+            view.activityUntil = float.NegativeInfinity;
             view.readyAt = float.PositiveInfinity;
             RefreshIcons(i);
             ControllerTeam team = session.GetTeam(i);
@@ -547,6 +553,13 @@ public sealed class BindScenePresentation : MonoBehaviour
                 OnStatusChanged(i, team.AreAllReady, team.AreRolesValid, team.CanDeploy);
             }
         }
+    }
+
+    private static void SetPlayerReady(Icon icon, bool ready)
+    {
+        icon.readyBadge.SetActive(ready);
+        foreach (RectTransform arrow in icon.arrows)
+            arrow.gameObject.SetActive(!ready);
     }
 
     private void RefreshIcons(int index)
@@ -631,13 +644,13 @@ public sealed class BindScenePresentation : MonoBehaviour
         // Adjacent copies keep the diagonal strip continuous across a loop.
         // Both outer band edges are 609 pixels from center and lean by about 8.25 degrees.
         const float bandAngle = 8.25f;
-        const float tagCenter = 679f;
+        const float tagCenter = 775f;
         Quaternion tilt = Quaternion.Euler(0, 0, index == 0 ? -bandAngle : bandAngle);
-        Vector2 direction = tilt * Vector3.up;
+        Vector2 stripDirection = tilt * Vector3.up;
         float offset = Mathf.Repeat(now * (index == 0 ? 48 : -48), 1524);
         for (int i = 0; i < view.tags.Length; i++)
             view.tags[i].SetLocalPositionAndRotation(
-                new Vector2(index == 0 ? -tagCenter : tagCenter, 0) + direction * (offset - i * 1524), tilt);
+                new Vector2(index == 0 ? -tagCenter : tagCenter, 0) + stripDirection * (offset - i * 1524), tilt);
 
         float readyTime = now - view.readyAt;
         bool entering = readyTime >= 0;
@@ -660,7 +673,6 @@ public sealed class BindScenePresentation : MonoBehaviour
         float readyScale = 1 + 0.18f * outward;
         float spacing = (IconOffset + 35 * outward) * (1 - converge);
         view.iconsGroup.alpha = 1 - disappearance;
-        float arrowPulse = Pulse((now - view.arrowAt) / SwitchSeconds);
         for (int i = 0; i < 2; i++)
         {
             float side = i == 0 ? -1 : 1;
@@ -668,16 +680,17 @@ public sealed class BindScenePresentation : MonoBehaviour
             float switching = Mathf.Clamp01((now - icon.changedAt) / SwitchSeconds);
             if (!float.IsNegativeInfinity(icon.changedAt))
             {
-                // Clear both old portraits before revealing their new slots.
+                // Only the controller that navigated changes its portrait.
                 float exit = Ease(switching / 0.42f);
                 float reveal = Ease((switching - 0.42f) / 0.58f);
-                float travelTowardOtherSlot = -side * PortraitTravel;
+                float travel = icon.arrowIndex == 0 ? PortraitTravel : -PortraitTravel;
+                icon.reveal.SetFloat("_RevealFromRight", icon.arrowIndex);
                 icon.reveal.SetFloat("_Reveal", reveal);
-                icon.reveal.SetFloat("_PortraitOffset", travelTowardOtherSlot * (1 - reveal));
+                icon.reveal.SetFloat("_PortraitOffset", -travel * (1 - reveal));
                 icon.from.enabled = exit < 1 && icon.from.texture != null;
                 if (icon.from.enabled)
                 {
-                    icon.outgoing.SetFloat("_PortraitOffset", travelTowardOtherSlot * exit);
+                    icon.outgoing.SetFloat("_PortraitOffset", travel * exit);
                     icon.from.color = new Color(1, 1, 1, 1 - exit);
                 }
                 if (switching >= 1)
@@ -690,11 +703,15 @@ public sealed class BindScenePresentation : MonoBehaviour
             icon.tag.localScale = Vector3.one * frameScale;
             icon.tag.anchoredPosition = TagPosition * frameScale;
 
-            if (view.arrows[i] != null)
+            for (int direction = 0; direction < icon.arrows.Length; direction++)
             {
-                float pulse = i == view.arrowIndex ? arrowPulse : 0;
-                view.arrows[i].anchoredPosition = new Vector2(side * (ArrowOffset + ArrowTravel * pulse), 0);
-                view.arrows[i].localScale = Vector3.one * (1 + 0.16f * pulse);
+                RectTransform arrow = icon.arrows[direction];
+                if (arrow == null)
+                    continue;
+                float pulse = direction == icon.arrowIndex ? Pulse(switching) : 0;
+                float x = ArrowOffset + ArrowTravel * pulse;
+                arrow.anchoredPosition = new Vector2(direction == 0 ? -x : x, 0);
+                arrow.localScale = Vector3.one * (1 + 0.16f * pulse);
             }
         }
 
