@@ -73,6 +73,7 @@ MonoBehaviour:
   - {fileID: 7614987591401151558}
   - {fileID: 6651370433939975055}
   holoMaterial: {fileID: 2100000, guid: 5e005dc7c7542c64e995ab82dd85e1b1, type: 2}
+  outlineMaterial: {fileID: 2100000, guid: 111a9a8ee4a91874581f736ffe1dae0a, type: 2}
   animator: {fileID: 7787610141229221009}
   outlineAnimator: {fileID: 8358180321974365584}
   stoneJumpDuration: 0.3

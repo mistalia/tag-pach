@@ -4939,21 +4939,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2027085742740613374, guid: b452b3ddc8f61a64bb7694a86b44b8d4, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6529898601498505235, guid: b452b3ddc8f61a64bb7694a86b44b8d4, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
+    - target: {fileID: 7426199694625640707, guid: b452b3ddc8f61a64bb7694a86b44b8d4, type: 3}
+      propertyPath: warningEventObjTop
+      value: 
+      objectReference: {fileID: 415198190}
+    - target: {fileID: 7426199694625640707, guid: b452b3ddc8f61a64bb7694a86b44b8d4, type: 3}
+      propertyPath: warningEventObjBottom
+      value: 
+      objectReference: {fileID: 415198189}
     - target: {fileID: 7525920911549587299, guid: b452b3ddc8f61a64bb7694a86b44b8d4, type: 3}
       propertyPath: m_Name
       value: HackingWarning
-      objectReference: {fileID: 0}
-    - target: {fileID: 7525920911549587299, guid: b452b3ddc8f61a64bb7694a86b44b8d4, type: 3}
-      propertyPath: m_IsActive
-      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4963,6 +4959,16 @@ PrefabInstance:
 --- !u!224 &415198188 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 466959893301311516, guid: b452b3ddc8f61a64bb7694a86b44b8d4, type: 3}
+  m_PrefabInstance: {fileID: 415198187}
+  m_PrefabAsset: {fileID: 0}
+--- !u!225 &415198189 stripped
+CanvasGroup:
+  m_CorrespondingSourceObject: {fileID: 4346521655707096206, guid: b452b3ddc8f61a64bb7694a86b44b8d4, type: 3}
+  m_PrefabInstance: {fileID: 415198187}
+  m_PrefabAsset: {fileID: 0}
+--- !u!225 &415198190 stripped
+CanvasGroup:
+  m_CorrespondingSourceObject: {fileID: 8135660371200987076, guid: b452b3ddc8f61a64bb7694a86b44b8d4, type: 3}
   m_PrefabInstance: {fileID: 415198187}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &418182156

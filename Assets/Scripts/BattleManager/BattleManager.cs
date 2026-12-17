@@ -58,7 +58,7 @@ public class BattleManager : MonoBehaviour
     {
         if (SEManager.Instance != null)
         {
-            battleBGM = SEManager.Instance.PlaySE("BGM", transform.position, true);
+            battleBGM = SEManager.Instance.PlaySE("BGM", transform.position);
         }
     }
 
