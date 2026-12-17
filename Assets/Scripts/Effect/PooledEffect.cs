@@ -197,4 +197,19 @@ public class PooledEffect : MonoBehaviour
 
         returnToPoolAction?.Invoke(gameObject);
     }
+
+    /// <summary>
+    /// 描画ウォームアップ専用の事前シミュレーション。
+    /// Rootから子ParticleSystemもまとめて進める。
+    /// </summary>
+    internal void SimulateForWarmup(float seconds)
+    {
+        foreach (var ps in rootParticleSystems)
+        {
+            if (ps != null)
+            {
+                ps.Simulate(seconds, true, true, false);
+            }
+        }
+    }
 }
