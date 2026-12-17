@@ -30,6 +30,12 @@ public class SEManager : MonoBehaviour
 
         [Min(1)]
         public int maxCapacity;
+
+        public bool loop;
+        [Tooltip("ループ再開地点")]
+        [Min(0f)] public float loopStartTime;
+        [Tooltip("ループ終了地点 0の場合は最後まで再生")]
+        [Min(0f)] public float loopEndTime;
     }
 
     [SerializeField]
@@ -180,11 +186,13 @@ public class SEManager : MonoBehaviour
             return null;
         }
 
+        SEConfig config = _configDictionary[key];
+
         GameObject obj = pool.Get();
         obj.transform.position = position;
 
         PooledSE pooledSE = obj.GetComponent<PooledSE>();
-        pooledSE.Play();
+        pooledSE.Play(config.volume, config.pitch,config.loop,config.loopStartTime,config.loopEndTime);
 
         return obj;
     }
@@ -195,31 +203,6 @@ public class SEManager : MonoBehaviour
     public GameObject PlaySE(string key)
     {
         return PlaySE(key, Vector3.zero);
-    }
-
-    /// <summary>
-    /// 音量とピッチを一時的に指定して再生します。
-    /// </summary>
-    public GameObject PlaySE(
-        string key,
-        Vector3 position,
-        float volume,
-        float pitch = 1f)
-    {
-        if (!_seDictionary.TryGetValue(key, out var pool))
-        {
-            Debug.LogError(
-                $"SEキー '{key}' に対応するSEが登録されていません。");
-            return null;
-        }
-
-        GameObject obj = pool.Get();
-        obj.transform.position = position;
-
-        PooledSE pooledSE = obj.GetComponent<PooledSE>();
-        pooledSE.Play(volume, pitch);
-
-        return obj;
     }
 
     /// <summary>
@@ -236,36 +219,5 @@ public class SEManager : MonoBehaviour
         {
             pooledSE.StopAndReturn();
         }
-    }
-
-    public GameObject PlaySE(string key, Vector3 position, bool loop = false)
-    {
-        if (!_seDictionary.TryGetValue(key, out var pool))
-        {
-            Debug.LogError($"SEキー '{key}' に対応するSEが登録されていません。");
-            return null;
-        }
-
-        SEConfig config = _configDictionary[key];
-
-        int limit = Mathf.Max(1, config.maxCapacity);
-
-        if (pool.CountActive >= limit)
-        {
-            return null;
-        }
-
-        GameObject obj = pool.Get();
-        obj.transform.position = position;
-
-        AudioSource audioSource = obj.GetComponent<AudioSource>();
-        audioSource.loop = loop;
-
-        PooledSE pooledSE = obj.GetComponent<PooledSE>();
-
-        // Inspectorで設定した音量とピッチを使用
-        pooledSE.Play(config.volume, config.pitch);
-
-        return obj;
     }
 }

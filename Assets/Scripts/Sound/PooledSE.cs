@@ -13,6 +13,10 @@ public class PooledSE : MonoBehaviour
     private float _defaultVolume;
     private float _defaultPitch;
 
+    private bool _isLooping;
+    private float _loopStartTime;
+    private float _loopEndTime;
+
     private void Awake()
     {
         _audioSource = GetComponent<AudioSource>();
@@ -31,7 +35,7 @@ public class PooledSE : MonoBehaviour
         Play(_defaultVolume, _defaultPitch);
     }
 
-    public void Play(float volume, float pitch = 1f)
+    public void Play(float volume, float pitch = 1f, bool loop = false, float loopStartTime = 0f, float loopEndTime = 0f)
     {
         _isReturned = false;
         _isPlaying = true;
@@ -39,6 +43,27 @@ public class PooledSE : MonoBehaviour
         _audioSource.volume = Mathf.Clamp01(volume);
         _audioSource.pitch = Mathf.Clamp(pitch, -3f, 3f);
 
+        /* ループ再開地点の設定 */
+        _loopStartTime = Mathf.Max(0f, loopStartTime);
+
+        if (_loopStartTime >= _audioSource.clip.length)
+        {
+            _loopStartTime = 0f;
+        }
+
+        /* ループ終了地点の設定 */
+        _loopEndTime = loopEndTime;
+        if (_loopEndTime <= _loopStartTime || _loopEndTime > _audioSource.clip.length)
+        {
+            _loopEndTime = _audioSource.clip.length;
+        }
+
+
+        _isLooping = loop && (_loopStartTime > 0f || loopEndTime < _audioSource.clip.length);   /* 再生地点が選ばれているときは手動でループ */
+
+        _audioSource.loop = loop && !_isLooping; /* ループ再生する場合、再生地点が選ばれていなければAudioSourceのloopを有効にする */
+
+        _audioSource.time = 0f;
         _audioSource.Play();
     }
 
@@ -46,6 +71,28 @@ public class PooledSE : MonoBehaviour
     {
         if (!_isPlaying || _isReturned)
         {
+            return;
+        }
+
+        // 手動ループ再生の処理
+        if (_isLooping)
+        {
+            if (!_audioSource.isPlaying)
+            {
+                _audioSource.time = _loopStartTime;
+                _audioSource.Play();
+                return;
+            }
+
+            // ループ終了地点に到達したらループ開始地点に戻す
+            if (_audioSource.time >= _loopEndTime)
+            {
+                float overTime = _audioSource.time - _loopEndTime;
+                float loopLength = _loopEndTime - _loopStartTime;
+
+                _audioSource.time = _loopStartTime + overTime % loopLength;
+            }
+
             return;
         }
 
@@ -58,7 +105,7 @@ public class PooledSE : MonoBehaviour
 
     public void StopAndReturn()
     {
-        if (_isReturned)
+        if (!_isPlaying && _isReturned)
         {
             return;
         }
@@ -76,6 +123,10 @@ public class PooledSE : MonoBehaviour
 
         _isReturned = true;
         _isPlaying = false;
+        _isLooping = false;
+        _audioSource.loop = false;
+        _loopStartTime = 0f;
+        _audioSource.time = 0f;
 
         // 一時的に変更した値を戻す
         _audioSource.volume = _defaultVolume;
