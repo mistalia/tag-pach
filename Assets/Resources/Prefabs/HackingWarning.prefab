@@ -87,13 +87,14 @@ GameObject:
   - component: {fileID: 5742477441899603486}
   - component: {fileID: 861740441713876595}
   - component: {fileID: 8107094177234180459}
+  - component: {fileID: 8135660371200987076}
   m_Layer: 5
   m_Name: Tie_Image_Top
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2849498231669006576
 RectTransform:
   m_ObjectHideFlags: 0
@@ -170,6 +171,18 @@ MonoBehaviour:
   warningMessage: 'WARNING: Hacking!!!'
   ScrollSpeed: -120
   Gap: 64
+--- !u!225 &8135660371200987076
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2027085742740613374}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &2901087544311824247
 GameObject:
   m_ObjectHideFlags: 0
@@ -593,13 +606,14 @@ GameObject:
   - component: {fileID: 4174594215826091924}
   - component: {fileID: 7124064706578397805}
   - component: {fileID: 5779805645520466241}
+  - component: {fileID: 4346521655707096206}
   m_Layer: 5
   m_Name: Tie_Image_Under
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &6340741271916438135
 RectTransform:
   m_ObjectHideFlags: 0
@@ -676,6 +690,18 @@ MonoBehaviour:
   warningMessage: 'WARNING: Hacking!!!'
   ScrollSpeed: -120
   Gap: 64
+--- !u!225 &4346521655707096206
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6529898601498505235}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &6818664542353451125
 GameObject:
   m_ObjectHideFlags: 0
@@ -865,8 +891,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0f551fbb9d8c404789d5536a85b8178, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarningEvent
-  warningEventObjTop: {fileID: 2027085742740613374}
-  warningEventObjBottom: {fileID: 6529898601498505235}
+  warningEventObjTop: {fileID: 8135660371200987076}
+  warningEventObjBottom: {fileID: 4346521655707096206}
   warunokoIcon: {fileID: 3933575094440628953}
   blinkCount: 4
   blinkInterval: 0.25

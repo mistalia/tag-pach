@@ -39,6 +39,16 @@ public class Stone : MonoBehaviour
     [Header("ホログラム")]
     [SerializeField] private Material holoMaterial;
 
+    [Header("アウトライン")]
+    [SerializeField] private Material outlineMaterial;
+
+    private Renderer[] outlineRenderers;
+    private Color originalOutlineColor;
+
+    private MaterialPropertyBlock outlineBlock;
+
+    private static readonly int OutlineColorId = Shader.PropertyToID("_Outline_Color");
+
     [Header("Animation")]
     [SerializeField] private Animator animator;
     [SerializeField] private Animator outlineAnimator;
@@ -95,6 +105,8 @@ public class Stone : MonoBehaviour
 
         initialized = true;
 
+        outlineBlock = new MaterialPropertyBlock();
+
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
 
@@ -127,8 +139,31 @@ public class Stone : MonoBehaviour
 
         RegisterRimTargets();
         CacheOriginalMaterials();
+        InitializeOutline();
 
         ResetColor();
+    }
+
+    private void InitializeOutline()
+    {
+        if(outlineMaterial == null || !outlineMaterial.HasProperty(OutlineColorId))
+        {
+            return;
+        }
+
+        originalOutlineColor = outlineMaterial.GetColor(OutlineColorId);
+
+        List<Renderer> renderers = new List<Renderer>();
+
+        foreach (Renderer target in this.GetComponentsInChildren<Renderer>(true))
+        {
+            if(target.sharedMaterial == outlineMaterial)
+            {
+                renderers.Add(target);
+            }
+        }
+
+        outlineRenderers = renderers.ToArray();
     }
 
     private void RegisterRimTargets()
@@ -310,6 +345,8 @@ public class Stone : MonoBehaviour
             ? Mathf.Clamp01(intensity / revealedRimIntensity)
             : 0f;
 
+        ApplyOutlineColor(weight);
+
         foreach (RimTarget target in rimTargets)
         {
             if (target.Renderer == null)
@@ -485,6 +522,29 @@ public class Stone : MonoBehaviour
         if (faceMaterial != null)
         {
             faceMaterial.SetTexture("_LeftEyeMask", face.texture);
+        }
+    }
+
+    private void ApplyOutlineColor(float weight)
+    {
+        if (outlineRenderers == null || outlineRenderers.Length == 0)
+            return;
+
+        Color teamColor = revealedColor;
+        teamColor.a = originalOutlineColor.a;
+
+        Color displayColor = Color.Lerp(originalOutlineColor, teamColor, weight);
+
+        foreach (Renderer renderer in outlineRenderers)
+        {
+            if(renderer == null)
+                continue;
+
+            renderer.GetPropertyBlock(outlineBlock);
+
+            outlineBlock.SetColor(OutlineColorId, displayColor);
+
+            renderer.SetPropertyBlock(outlineBlock);
         }
     }
 }

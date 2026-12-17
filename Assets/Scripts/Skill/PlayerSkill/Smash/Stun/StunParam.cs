@@ -15,12 +15,14 @@ public sealed class StunParam
     private float stunThreshold = 100.0f;
 
     [Header("Stun Recovery")]
-    [SerializeField, Min(0.01f)]
-    [Tooltip("スタン値を回復する間隔(秒)")]
-    private float recoveryInterval = 3.0f;
-
     [SerializeField, Min(0.0f)]
-    [Tooltip("回復間隔ごとに減少させるスタン値")]
+    [Tooltip("被弾後、自然回復が開始されるまでの時間")]
+    private float recoveryDelay = 1.0f;
+    [SerializeField, Min(0.01f)]
+    [Tooltip("回復量の基準時間")]
+    private float recoveryInterval = 3.0f;
+    [SerializeField, Min(0.0f)]
+    [Tooltip("基準時間あたりの回復量")]
     private float recoveryAmount = 10.0f;
 
     private float recoveryTimer;
@@ -31,8 +33,7 @@ public sealed class StunParam
     public float StunThreshold => stunThreshold;
     public bool HasReachedThreshold => currentStunValue >= stunThreshold;
 
-    public float RecoveryRemainingTime => currentStunValue > 0.0f && recoveryAmount > 0.0f && recoveryInterval > 0.0f ? Mathf.Max(0.0f, recoveryInterval - recoveryTimer) : 0.0f;
-
+    public float RecoveryRemainingTime => currentStunValue > 0.0f ? Mathf.Max(0.0f, recoveryDelay - recoveryTimer) : 0.0f;
     // Smash命中時にスタン値を加算する
     public void AddStun()
     {
@@ -66,18 +67,25 @@ public sealed class StunParam
         if (recoveryInterval <= 0.0f)
             return;
 
-        recoveryTimer += deltaTime;
+        // スタン発動判定待ち
+        if (HasReachedThreshold)
+            return;
 
-        while (recoveryTimer >= recoveryInterval)
+        // 被弾後の回復待機時間
+        if (recoveryTimer < recoveryDelay)
         {
-            recoveryTimer -= recoveryInterval;
-            currentStunValue = Mathf.Max(0.0f, currentStunValue - recoveryAmount);
-
-            if (currentStunValue <= 0.0f)
-            {
-                recoveryTimer = 0.0f;
-                break;
-            }
+            recoveryTimer += deltaTime;
+            return;
         }
+
+        // 1秒あたりの回復量
+        float recoveryPerSecond = recoveryAmount / recoveryInterval;
+
+        // 徐々に回復
+        currentStunValue = Mathf.MoveTowards(
+            currentStunValue,
+            0.0f,
+            recoveryPerSecond * deltaTime
+        );
     }
 }

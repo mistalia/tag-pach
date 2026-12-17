@@ -52,6 +52,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Move_Mag
     audioClip: {fileID: 8300000, guid: 5355458ae9dfdbc40a50263c8144743e, type: 3}
     volume: 0.5
@@ -59,6 +62,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Smash_Osh
     audioClip: {fileID: 8300000, guid: 431ecb7dc7ea6974db2cdfa2ad0f774a, type: 3}
     volume: 0.5
@@ -66,6 +72,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Smash_Mag
     audioClip: {fileID: 8300000, guid: 6bb8a4729e1eac74386bf1192948d011, type: 3}
     volume: 0.5
@@ -73,6 +82,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: ForcePlace_Osh
     audioClip: {fileID: 8300000, guid: 85832113ee49fcd4e9e718f45c375895, type: 3}
     volume: 0.5
@@ -80,6 +92,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: ForcePlace_Mag
     audioClip: {fileID: 8300000, guid: 0f5cb17029537d648b22321b55818ef1, type: 3}
     volume: 0.5
@@ -87,6 +102,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Hit
     audioClip: {fileID: 8300000, guid: 3f39d38cb8eb8544da89b8e4da3d1c5b, type: 3}
     volume: 0.5
@@ -94,6 +112,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 10
     maxCapacity: 30
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Search
     audioClip: {fileID: 8300000, guid: cfc883254d6722b4cacf267e662b563d, type: 3}
     volume: 0.5
@@ -101,6 +122,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 3
     maxCapacity: 5
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Bomb_Throw
     audioClip: {fileID: 8300000, guid: 2ad754d507683f147857435f20a7ddb5, type: 3}
     volume: 0.1
@@ -108,6 +132,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 3
     maxCapacity: 5
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Bomb_Wait
     audioClip: {fileID: 8300000, guid: bfa0e66fac3e8a04eb7df155374efae2, type: 3}
     volume: 0.1
@@ -115,6 +142,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 3
     maxCapacity: 5
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Bomb_Explosion
     audioClip: {fileID: 8300000, guid: 19fe2f8923456864699d2d94e8e1e756, type: 3}
     volume: 0.1
@@ -122,6 +152,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 3
     maxCapacity: 5
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Koma_1
     audioClip: {fileID: 8300000, guid: 51f5b7157c0066944ae11061ac111802, type: 3}
     volume: 0.5
@@ -129,6 +162,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Koma_2
     audioClip: {fileID: 8300000, guid: c5e3a9e6ffb2f7a4e81de0d2872b136f, type: 3}
     volume: 0.5
@@ -136,6 +172,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Koma_3
     audioClip: {fileID: 8300000, guid: 36c853020d1ff5643a048ab74c4c23dd, type: 3}
     volume: 0.5
@@ -143,6 +182,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Remove_1
     audioClip: {fileID: 8300000, guid: 471b506a87ed73e4eac6e7efd24fc96f, type: 3}
     volume: 0.5
@@ -150,6 +192,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Remove_2
     audioClip: {fileID: 8300000, guid: 7316409b65ae58e42ae94a38367566a7, type: 3}
     volume: 0.5
@@ -157,6 +202,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Hacking_1
     audioClip: {fileID: 8300000, guid: 7b9baedf7924b0e4799944f054f6aed6, type: 3}
     volume: 0.2
@@ -164,6 +212,9 @@ MonoBehaviour:
     spatialBlend: 0
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Hacking_2
     audioClip: {fileID: 8300000, guid: 8da4dee7dd0ac9b45954857f768f2cbd, type: 3}
     volume: 0.2
@@ -171,6 +222,9 @@ MonoBehaviour:
     spatialBlend: 0
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Hacking_3
     audioClip: {fileID: 8300000, guid: e73ed5eb5aca3a24f9ea3a1ec0ea2e42, type: 3}
     volume: 0.2
@@ -178,6 +232,9 @@ MonoBehaviour:
     spatialBlend: 0
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: MoveField_1
     audioClip: {fileID: 8300000, guid: 79548b9f33a5a684194ab14ec010ec81, type: 3}
     volume: 0.2
@@ -185,6 +242,9 @@ MonoBehaviour:
     spatialBlend: 0
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: MoveField_2
     audioClip: {fileID: 8300000, guid: 0abae58ed2c563741a8c5c0c58c235bf, type: 3}
     volume: 0.2
@@ -192,6 +252,9 @@ MonoBehaviour:
     spatialBlend: 0
     defaultCapacity: 1
     maxCapacity: 1
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Cursor
     audioClip: {fileID: 8300000, guid: 06c28767478e7f3408620dc79f793eb6, type: 3}
     volume: 0.2
@@ -199,6 +262,9 @@ MonoBehaviour:
     spatialBlend: 0
     defaultCapacity: 4
     maxCapacity: 6
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Submit
     audioClip: {fileID: 8300000, guid: 54a199fdf03a4f440a4bbea0fd1aee18, type: 3}
     volume: 0.2
@@ -206,6 +272,9 @@ MonoBehaviour:
     spatialBlend: 0
     defaultCapacity: 1
     maxCapacity: 3
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Connect_1
     audioClip: {fileID: 8300000, guid: e31a70002ed38db42825ddf0c42e677e, type: 3}
     volume: 0.5
@@ -213,6 +282,9 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 2
     maxCapacity: 4
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: Connect_2
     audioClip: {fileID: 8300000, guid: 4e3dbbd45f029b1499fc31f7a9948ebf, type: 3}
     volume: 0.5
@@ -220,10 +292,16 @@ MonoBehaviour:
     spatialBlend: 0.5
     defaultCapacity: 2
     maxCapacity: 4
+    loop: 0
+    loopStartTime: 0
+    loopEndTime: 0
   - seKey: BGM
-    audioClip: {fileID: 8300000, guid: 9b0011970b367104ca586aae8d5d28bf, type: 3}
+    audioClip: {fileID: 8300000, guid: a2e78a51c17ec2447967542df0edd076, type: 3}
     volume: 0.2
-    pitch: 1.3
+    pitch: 1
     spatialBlend: 0.5
     defaultCapacity: 2
     maxCapacity: 4
+    loop: 1
+    loopStartTime: 0.022
+    loopEndTime: 80.022

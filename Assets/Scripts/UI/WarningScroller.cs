@@ -19,13 +19,16 @@ public class WarningScroller : MonoBehaviour
     private bool initialized;
 
 
-    private void OnEnable()
+    private void Awake()
     {
-        initialized = false;
-        offset = 0f;
+        bandRect = GetComponent<RectTransform>();
         previousWidth = -1f;
     }
 
+    private void OnEnable()
+    {
+        offset = 0f;
+    }
     private void LateUpdate()
     {
         if(warningText_1 == null || warningText_2 == null)
@@ -48,6 +51,9 @@ public class WarningScroller : MonoBehaviour
         if(!initialized || width != previousWidth)
         {
             BuildText(width);
+
+            if (!initialized || segmentWidth <= 0f)
+                return;
         }
 
         offset = Mathf.Repeat(offset + (ScrollSpeed * Time.deltaTime), segmentWidth);
@@ -62,24 +68,47 @@ public class WarningScroller : MonoBehaviour
         ConfigureText(warningText_1);
         ConfigureText(warningText_2);
 
-        string unit = string.IsNullOrEmpty(warningMessage) ? "WARNING!!!" : warningMessage;
+        string unit = string.IsNullOrEmpty(warningMessage)
+            ? "WARNING!!!"
+            : warningMessage;
 
-        string content = unit;
-        float textWidth = warningText_1.GetPreferredValues(content).x;
+        unit += " ";
 
-        for(int i = 0; textWidth < bandWidth && i < 256;i++)
+        // 1セット分の文字幅を取得
+        float unitWidth =
+            warningText_1.GetPreferredValues(unit).x;
+
+        if (unitWidth <= 0f)
+            return;
+
+        // 必要な繰り返し回数を算出
+        int repeatCount =
+            Mathf.CeilToInt(bandWidth / unitWidth) + 1;
+
+        // 文字列をまとめて生成
+        System.Text.StringBuilder builder =
+            new System.Text.StringBuilder();
+
+        for (int i = 0; i < repeatCount; i++)
         {
-            content += " " + unit;
-            textWidth = warningText_1.GetPreferredValues(content).x;
+            builder.Append(unit);
         }
+
+        string content = builder.ToString();
+
+        float textWidth =
+            warningText_1.GetPreferredValues(content).x;
 
         segmentWidth = Mathf.Max(textWidth, bandWidth + Gap);
 
         warningText_1.text = content;
         warningText_2.text = content;
 
-        warningText_1.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, segmentWidth);
-        warningText_2.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, segmentWidth);
+        warningText_1.rectTransform.SetSizeWithCurrentAnchors(
+            RectTransform.Axis.Horizontal, segmentWidth);
+
+        warningText_2.rectTransform.SetSizeWithCurrentAnchors(
+            RectTransform.Axis.Horizontal, segmentWidth);
 
         offset = 0f;
         previousWidth = bandWidth;

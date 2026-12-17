@@ -6,8 +6,8 @@ public class WarningEvent : MonoBehaviour
 {
     public static WarningEvent Instance { get; private set; }
 
-    [SerializeField] private GameObject warningEventObjTop;
-    [SerializeField] private GameObject warningEventObjBottom;
+    [SerializeField] private CanvasGroup warningEventObjTop;
+    [SerializeField] private CanvasGroup warningEventObjBottom;
     [SerializeField] private Image warunokoIcon;
 
     [Header("Warning Event Settings")]
@@ -27,11 +27,19 @@ public class WarningEvent : MonoBehaviour
         SetWarningEventActive(false);
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
     public void SetWarningEventActive(bool isActive)
     {
-        warningEventObjTop.SetActive(isActive);
-        warningEventObjBottom.SetActive(isActive);
+        if (warningEventObjTop != null)
+            warningEventObjTop.alpha = isActive ? 1f : 0f;
 
+        if (warningEventObjBottom != null)
+            warningEventObjBottom.alpha = isActive ? 1f : 0f;
         if (blinkCoroutine != null)
         {
             StopCoroutine(blinkCoroutine);

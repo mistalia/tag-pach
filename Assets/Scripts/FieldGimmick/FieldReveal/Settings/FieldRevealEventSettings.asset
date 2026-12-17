@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b32b87a924e5cab4cbf32a7b10844062, type: 3}
   m_Name: FieldRevealEventSettings
   m_EditorClassIdentifier: Assembly-CSharp::FieldRevealEventSettings
-  minimumTurns: 10
-  maximumTurns: 10
+  minimumTurns: 15
+  maximumTurns: 25
   expansionSpeed: 5
   revealDuration: 2
   fadeDuration: 2
