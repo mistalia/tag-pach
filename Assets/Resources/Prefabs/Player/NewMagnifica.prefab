@@ -526,7 +526,7 @@ Transform:
   - {fileID: 601970579152562842}
   - {fileID: 7179560406340301996}
   - {fileID: 7775958087346106676}
-  - {fileID: 5154760807020724528}
+  - {fileID: 9008863685698468209}
   - {fileID: 5125643464485331228}
   - {fileID: 4268943207457583683}
   - {fileID: 8163751558472777087}
@@ -585,7 +585,7 @@ MonoBehaviour:
     m_Bits: 1
   labpDevice: {fileID: 0}
   rootDisableObj: {fileID: 0}
-  runEffect: {fileID: 6450756271885063044}
+  runEffect: {fileID: 0}
   playerName: Mag
   impactFeedbackProfile: {fileID: 11400000, guid: 70969834e3a53a842b1407f27a64803d, type: 2}
   stunParam:
@@ -5049,6 +5049,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3720619288197034136, guid: bce7fac13f1dc51428ef3c8f8d57e612, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.8
+      objectReference: {fileID: 0}
     - target: {fileID: 6183173090354366522, guid: bce7fac13f1dc51428ef3c8f8d57e612, type: 3}
       propertyPath: m_Name
       value: eff_magu_move
@@ -5058,13 +5062,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: bce7fac13f1dc51428ef3c8f8d57e612, type: 3}
---- !u!4 &5154760807020724528 stripped
+--- !u!4 &9008863685698468209 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 661679404863834329, guid: bce7fac13f1dc51428ef3c8f8d57e612, type: 3}
-  m_PrefabInstance: {fileID: 5667677108446054889}
-  m_PrefabAsset: {fileID: 0}
---- !u!198 &6450756271885063044 stripped
-ParticleSystem:
-  m_CorrespondingSourceObject: {fileID: 1666915616782506605, guid: bce7fac13f1dc51428ef3c8f8d57e612, type: 3}
+  m_CorrespondingSourceObject: {fileID: 3720619288197034136, guid: bce7fac13f1dc51428ef3c8f8d57e612, type: 3}
   m_PrefabInstance: {fileID: 5667677108446054889}
   m_PrefabAsset: {fileID: 0}
