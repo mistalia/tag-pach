@@ -20,16 +20,37 @@ public class EffectManager : MonoBehaviour
     private Dictionary<string, EffectConfig> _configDictionary = new Dictionary<string, EffectConfig>();
     private Dictionary<string, ObjectPool<GameObject>> _effectDictionary = new Dictionary<string, ObjectPool<GameObject>>();
 
+    private Transform inactiveRoot; // 初期生成時の自動再生を防止するための親
+    private bool shuttingDown; // Manager破棄時の処理を制御するフラグ
+
     private void Awake()
     {
         if(Instance == null)
         {
             Instance = this;
+
+            // 生成時にAwake・OnEnableが走らないようにする
+            var root = new GameObject("InactiveEffectRoot");
+            root.SetActive(false);
+
+            inactiveRoot = root.transform;
+            inactiveRoot.SetParent(transform, false);
+
             InitializePools();
         }
         else
         {
             Destroy(gameObject);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        shuttingDown = true;
+
+        if (Instance == this)
+        {
+            Instance = null;
         }
     }
 
@@ -76,7 +97,7 @@ public class EffectManager : MonoBehaviour
 
             var pool = new ObjectPool<GameObject>(
                     createFunc: () => CreateInstance(key),
-                    actionOnGet: OnGetFromPool,
+                    actionOnGet: null, // 初期生成数・最大保管数は変更しません
                     actionOnRelease: OnReleaseToPool,
                     actionOnDestroy: OnDestroyPoolObject,
                     collectionCheck: false,
@@ -107,7 +128,13 @@ public class EffectManager : MonoBehaviour
     {
         EffectConfig config = _configDictionary[key];
 
-        GameObject obj = Instantiate(config.effectPrefab, transform);
+        // 非アクティブな親の下で生成
+        GameObject obj = Instantiate(config.effectPrefab, inactiveRoot, false);
+
+        obj.SetActive(false);
+
+        // 通常の管理階層に戻す
+        obj.transform.SetParent(transform, false);
 
         obj.name = $"PooledEffect_{key}";
 
@@ -120,29 +147,19 @@ public class EffectManager : MonoBehaviour
 
         pooledEffect.RegisterReturnAction(targetObj =>
         {
-            if (_effectDictionary.TryGetValue(key, out var pool))
+            if (this != null &&
+                !shuttingDown &&
+                _effectDictionary.TryGetValue(key, out var pool))
             {
                 pool.Release(targetObj);
             }
         });
 
-        obj.SetActive(false);
-
         return obj;
-    }
-
-    private void OnGetFromPool(GameObject obj)
-    {
-        obj.SetActive(true);
     }
 
     private void OnReleaseToPool(GameObject obj)
     {
-        if(obj.TryGetComponent<PooledEffect>(out var ps))
-        {
-            ps.StopAndClear();
-        }
-
         obj.SetActive(false);
     }
 
@@ -154,15 +171,23 @@ public class EffectManager : MonoBehaviour
 
     public GameObject PlayEffect(string key, Vector3 position, Quaternion rotation)
     {
-        if (!_effectDictionary.TryGetValue(key, out var pool)) 
+        if (this == null || shuttingDown)
+        {
+            return null;
+        }
+
+        if (!_effectDictionary.TryGetValue(key, out var pool))
         {
             Debug.LogError($"EffectKey '{key}' は登録されていません。");
-
             return null;
         }
 
         GameObject obj = pool.Get();
+
+        // 有効化する前に位置と回転を設定
         obj.transform.SetPositionAndRotation(position, rotation);
+
+        obj.SetActive(true);
 
         if (obj.TryGetComponent<PooledEffect>(out var pooledEffect))
         {

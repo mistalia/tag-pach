@@ -22,26 +22,69 @@ public class FieldTile : MonoBehaviour
     [SerializeField, Min(0f)]
     private float frameIntensity = 3f;
 
-    private Material defaultMaterial;
+    private Material originalMaterial;
+    private Material tileMaterial;
     private Color defaultColor;
 
     private void Start()
     {
-       if(meshRenderer == null)
-        {
+        EnsureTileMaterial();
+    }
+
+    private bool EnsureTileMaterial()
+    {
+        if (meshRenderer == null)
             meshRenderer = GetComponent<MeshRenderer>();
+
+        if (meshRenderer == null)
+            return false;
+
+        // 既に生成されている場合は再利用
+        if (tileMaterial != null)
+            return true;
+
+        // 元の共有Materialを保持
+        originalMaterial = meshRenderer.sharedMaterial;
+
+        if (originalMaterial == null)
+            return false;
+
+        // タイル専用Materialを1回だけ生成
+        tileMaterial = new Material(originalMaterial);
+
+        defaultColor = tileMaterial.GetColor("_Base_Color");
+
+        meshRenderer.sharedMaterial = tileMaterial;
+
+        return true;
+    }
+
+    private void OnDestroy()
+    {
+        if (tileMaterial == null)
+            return;
+
+        // Rendererに破棄済みの参照を残さない
+        if (meshRenderer != null)
+        {
+            Material current = meshRenderer.sharedMaterial;
+
+            if (current == tileMaterial ||
+                (holo && current == holoMaterial))
+            {
+                meshRenderer.sharedMaterial = originalMaterial;
+            }
         }
 
-        if(meshRenderer != null)
-        {
-            defaultMaterial = meshRenderer.material;
-            defaultColor = defaultMaterial.GetColor("_Base_Color");
-        }
+        // 自分で生成したMaterialだけを破棄
+        Destroy(tileMaterial);
+
+        tileMaterial = null;
     }
 
     private void Update()
     {
-        if (holo || meshRenderer == null)
+        if (holo || meshRenderer == null || tileMaterial == null)
         {
             return;
         }
@@ -50,13 +93,13 @@ public class FieldTile : MonoBehaviour
 
         if (PutedStone != null && PutedStone.Owner != null)
         {
-            if(PutedStone.IsTransitioning)
+            if (PutedStone.IsTransitioning)
             {
-                color =  Color.Lerp(PutedStone.Owner.TeamColor, defaultColor,PutedStone.CurrentProg);
+                color = Color.Lerp(PutedStone.Owner.TeamColor, defaultColor, PutedStone.CurrentProg);
             }
         }
 
-        meshRenderer.material.SetColor("_Base_Color", color);
+        tileMaterial.SetColor("_Base_Color", color);
     }
 
     public bool PutStone(Stone stone, string effectColor = null)
@@ -135,34 +178,27 @@ public class FieldTile : MonoBehaviour
 
     public void LightUpTile()
     {
-        if (holo)
-        {
+        if (holo || !EnsureTileMaterial())
             return;
+
+        Color color = highlightColor;
+
+        if (PutedStone != null &&
+            PutedStone.Owner != null &&
+            PutedStone.IsTransitioning)
+        {
+            color = Color.Lerp(PutedStone.Owner.TeamColor, highlightColor, PutedStone.CurrentProg);
         }
 
-        if (PutedStone && PutedStone.IsTransitioning)
-        {
-            meshRenderer.material.SetColor("_Base_Color", Color.Lerp(PutedStone.Owner.TeamColor, highlightColor, PutedStone.CurrentProg));
-
-        }
-        else
-        {
-            meshRenderer.material.SetColor("_Base_Color", highlightColor);
-        }
+        tileMaterial.SetColor("_Base_Color", color);
     }
 
     public void ResetTileColor()
     {
-        // ホログラム表示中は変更しない
-        if (holo)
-        {
+        if (holo || !EnsureTileMaterial())
             return;
-        }
 
-        if (defaultMaterial != null)
-        {
-            meshRenderer.material.SetColor("_Base_Color", defaultColor);
-        }
+        tileMaterial.SetColor("_Base_Color", defaultColor);
     }
 
     public void RemoveStone()
@@ -183,31 +219,33 @@ public class FieldTile : MonoBehaviour
 
     public void SetHolo(bool active)
     {
-        if (holo == active)
+        if (holo == active ||
+            (active && holoMaterial == null) ||
+            !EnsureTileMaterial())
         {
             return;
         }
 
         holo = active;
 
-        if (active)
-        {
-            meshRenderer.material = holoMaterial;
-        }
-        else
-        {
-            // ホログラム終了時は必ず通常マテリアルへ
-            meshRenderer.material = defaultMaterial;
+        // 既存のMaterialを切り替える
+        meshRenderer.sharedMaterial = active ? holoMaterial : tileMaterial;
 
-            // 回転前のハイライト色をリセット
+        // ホログラム終了時に通常色へ戻す
+        if (!active)
+        {
             ResetTileColor();
         }
     }
 
     public void SetFrameColor(Color color)
     {
+        // ホログラム中は通常用の枠色を保持
+        if (holo || !EnsureTileMaterial())
+            return;
+
         Color hdrCol = new Color(color.r * frameIntensity, color.g * frameIntensity, color.b * frameIntensity);
 
-        meshRenderer.material.SetColor("_Frame_Color", hdrCol);
+        tileMaterial.SetColor("_Frame_Color", hdrCol);
     }
 }

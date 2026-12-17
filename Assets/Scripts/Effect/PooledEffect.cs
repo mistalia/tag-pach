@@ -14,7 +14,10 @@ public class PooledEffect : MonoBehaviour
 
     private void Awake()
     {
-        CacheParticleSystems();
+        if (particleSystems == null)
+        {
+            CacheParticleSystems();
+        }
     }
 
     private void Update()
@@ -97,6 +100,20 @@ public class PooledEffect : MonoBehaviour
     public void RegisterReturnAction(Action<GameObject> returnAction)
     {
         returnToPoolAction = returnAction;
+
+        // 非アクティブで生成されるため、Awakeより前に準備する
+        if (particleSystems == null)
+        {
+            CacheParticleSystems();
+        }
+
+        foreach (ParticleSystem ps in particleSystems)
+        {
+            var main = ps.main;
+            main.playOnAwake = false;
+        }
+
+        isReturned = true;
     }
 
     /// <summary>
@@ -109,22 +126,17 @@ public class PooledEffect : MonoBehaviour
             CacheParticleSystems();
         }
 
+        // 再生中の個体にPlayが再度呼ばれた場合のみリセット
+        if (isPlaying)
+        {
+            StopAndClear();
+        }
+
         isReturned = false;
         isPlaying = true;
 
-        // 前回の再生状態を完全にリセット
-        foreach (ParticleSystem ps in rootParticleSystems)
-        {
-            if (ps == null)
-            {
-                continue;
-            }
-
-            ps.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
-        }
-
         // RootとなるParticleSystemだけ再生
-        // 子ParticleSystemはPlay(true)によって一緒に再生される
+        // 子ParticleSystemはPlay(true)で一緒に再生する
         foreach (ParticleSystem ps in rootParticleSystems)
         {
             if (ps == null)
@@ -144,6 +156,11 @@ public class PooledEffect : MonoBehaviour
     {
         isPlaying = false;
 
+        if (rootParticleSystems == null)
+        {
+            CacheParticleSystems();
+        }
+
         foreach (ParticleSystem ps in rootParticleSystems)
         {
             if (ps == null)
@@ -151,7 +168,10 @@ public class PooledEffect : MonoBehaviour
                 continue;
             }
 
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            ps.Stop(
+                true,
+                ParticleSystemStopBehavior.StopEmittingAndClear
+            );
         }
     }
 
@@ -160,12 +180,6 @@ public class PooledEffect : MonoBehaviour
     /// </summary>
     public void StopAndReturn()
     {
-        if (isReturned)
-        {
-            return;
-        }
-
-        StopAndClear();
         ReturnToPool();
     }
 
@@ -176,8 +190,10 @@ public class PooledEffect : MonoBehaviour
             return;
         }
 
+        // 停止中に再び返却を要求されても二重に返さない
         isReturned = true;
-        isPlaying = false;
+
+        StopAndClear();
 
         returnToPoolAction?.Invoke(gameObject);
     }
