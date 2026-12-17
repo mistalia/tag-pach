@@ -84,7 +84,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1050482669724072513}
-  m_Layer: 5
+  m_Layer: 10
   m_Name: Fill Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -304,7 +304,7 @@ GameObject:
   - component: {fileID: 2388762511672501191}
   - component: {fileID: 3539131551881951788}
   - component: {fileID: 148408573492628382}
-  m_Layer: 5
+  m_Layer: 10
   m_Name: Canvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -419,7 +419,7 @@ GameObject:
   - component: {fileID: 2364881760194373153}
   - component: {fileID: 3132450266560575912}
   - component: {fileID: 7776666337961306406}
-  m_Layer: 5
+  m_Layer: 10
   m_Name: Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -591,10 +591,13 @@ MonoBehaviour:
   stunParam:
     stunAddValue: 25
     stunThreshold: 100
+    recoveryDelay: 1
     recoveryInterval: 3
     recoveryAmount: 10
   stunUISlider: {fileID: 3221395998525957986}
   stunUIFillImage: {fileID: 4623050148339164818}
+  stunUICanvasGroup: {fileID: 7657248424270239898}
+  stunFadeThreshold: 0.05
   stunDuration: 1
   teamColor: {r: 0.8867924, g: 0.23666169, b: 0.11210393, a: 1}
 --- !u!114 &6839388946122522228
@@ -1060,7 +1063,8 @@ GameObject:
   m_Component:
   - component: {fileID: 4506243270933039168}
   - component: {fileID: 3221395998525957986}
-  m_Layer: 5
+  - component: {fileID: 7657248424270239898}
+  m_Layer: 10
   m_Name: Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1139,6 +1143,18 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!225 &7657248424270239898
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7389908990525041719}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &7541740927140074711
 GameObject:
   m_ObjectHideFlags: 0
@@ -1150,7 +1166,7 @@ GameObject:
   - component: {fileID: 8650562820661693759}
   - component: {fileID: 2709665832529760767}
   - component: {fileID: 4623050148339164818}
-  m_Layer: 5
+  m_Layer: 10
   m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}

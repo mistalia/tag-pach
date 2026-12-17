@@ -36,6 +36,8 @@ public class Player : MonoBehaviour
     private StunParam stunParam = new StunParam();
     [SerializeField] private Slider stunUISlider;
     [SerializeField] private Image stunUIFillImage;
+    [SerializeField] private CanvasGroup stunUICanvasGroup;
+    [SerializeField, Range(0.01f, 1f)] private float stunFadeThreshold = 0.05f;
 
     public float stunDuration = 1.0f;
 
@@ -668,6 +670,12 @@ public class Player : MonoBehaviour
 
         float ratio = Mathf.Clamp01(CurrentStunValue / max);
         SetStunSlider(CurrentStunValue, Color.Lerp(Color.yellow, Color.red, ratio));
+
+        // スタンゲージの透明度を更新
+        if (stunUICanvasGroup != null)
+        {
+            stunUICanvasGroup.alpha = Mathf.InverseLerp(0f, stunFadeThreshold, ratio);
+        }
     }
 
     private void SetStunSlider(float value, Color fillColor)

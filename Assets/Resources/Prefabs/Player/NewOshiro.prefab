@@ -371,10 +371,13 @@ MonoBehaviour:
   stunParam:
     stunAddValue: 25
     stunThreshold: 100
+    recoveryDelay: 1
     recoveryInterval: 3
     recoveryAmount: 10
   stunUISlider: {fileID: 2506692120796501143}
   stunUIFillImage: {fileID: 119376463595551241}
+  stunUICanvasGroup: {fileID: 793253351537449714}
+  stunFadeThreshold: 0.05
   stunDuration: 1
   teamColor: {r: 0.09955848, g: 0.57642716, b: 0.89433956, a: 1}
 --- !u!114 &9058986331295156085
@@ -490,7 +493,7 @@ GameObject:
   - component: {fileID: 1880408526632360845}
   - component: {fileID: 2119449330753619456}
   - component: {fileID: 119376463595551241}
-  m_Layer: 5
+  m_Layer: 10
   m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -640,7 +643,7 @@ GameObject:
   - component: {fileID: 2180335662653757640}
   - component: {fileID: 5962173681233868102}
   - component: {fileID: 5274262558313361836}
-  m_Layer: 5
+  m_Layer: 10
   m_Name: Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -880,7 +883,7 @@ GameObject:
   - component: {fileID: 2036692748739781610}
   - component: {fileID: 8898779456992685192}
   - component: {fileID: 3899099715099998034}
-  m_Layer: 5
+  m_Layer: 10
   m_Name: Canvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -994,7 +997,8 @@ GameObject:
   m_Component:
   - component: {fileID: 544514837982171352}
   - component: {fileID: 2506692120796501143}
-  m_Layer: 5
+  - component: {fileID: 793253351537449714}
+  m_Layer: 10
   m_Name: Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1073,6 +1077,18 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!225 &793253351537449714
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6605010084530725308}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &8667889082698918150
 GameObject:
   m_ObjectHideFlags: 0
@@ -1187,7 +1203,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8787150223574007889}
-  m_Layer: 5
+  m_Layer: 10
   m_Name: Fill Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}

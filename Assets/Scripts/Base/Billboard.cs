@@ -4,25 +4,18 @@ public class Billboard : MonoBehaviour
 {
     [SerializeField] private Transform target;
 
-    private void Start()
+    private void LateUpdate()
     {
         if (target == null)
         {
-            target = Camera.main.transform;
+            Camera mainCamera = Camera.main;
+
+            if (mainCamera == null)
+                return;
+
+            target = mainCamera.transform;
         }
-    }
-    private void FixedUpdate()
-    {
-        if (target != null)
-        {
-            if (target == Camera.main.transform)
-            {
-                target = Camera.main.transform;
-            }
-            else
-            {
-                transform.LookAt(target);
-            }
-        }
+
+        transform.rotation = target.rotation;
     }
 }
