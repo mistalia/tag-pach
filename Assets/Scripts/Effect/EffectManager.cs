@@ -107,17 +107,24 @@ public class EffectManager : MonoBehaviour
 
             _effectDictionary.Add(key, pool);
 
-            // Pre-warm the pool with the default capacity
-            List<GameObject> warmUpList = new List<GameObject>();
-            for(int i = 0; i < config.defaultCapacity ; i++)
+            // 初期容量分を先に確保し、同じ個体の再取得を防ぐ
+            var warmUpList = new List<GameObject>(config.defaultCapacity);
+
+            for (int i = 0; i < config.defaultCapacity; i++)
             {
                 warmUpList.Add(pool.Get());
             }
 
-            // Return the pre-warmed instances back to the pool
+            // 1個ずつ同じフレーム内で再生・停止・返却する
             foreach (var obj in warmUpList)
             {
-                pool.Release(obj);
+                var effect = obj.GetComponent<PooledEffect>();
+
+                obj.SetActive(true);
+
+                effect.Play();
+
+                effect.StopAndReturn();
             }
         }
 
@@ -212,6 +219,196 @@ public class EffectManager : MonoBehaviour
         if (effectObject.TryGetComponent<PooledEffect>(out var pooledEffect))
         {
             pooledEffect.StopAndReturn();
+        }
+    }
+
+    // アプリケーション実行中の描画ウォームアップ完了フラグ
+    private static bool graphicsWarmed;
+
+    /// <summary>
+    /// アプリケーション起動時にウォームアップ状態を初期化する。
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(
+        RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetGraphicsWarmup()
+    {
+        graphicsWarmed = false;
+    }
+
+    /// <summary>
+    /// エフェクトの初回描画負荷を軽減するため、
+    /// 専用カメラを使用して画面外に事前描画する。
+    /// </summary>
+    private void Start()
+    {
+        // 重複実行・終了処理中・描画できない環境では実行しない
+        if (Instance != this ||
+            shuttingDown ||
+            graphicsWarmed ||
+            _effectDictionary.Count == 0 ||
+            Application.isBatchMode ||
+            SystemInfo.graphicsDeviceType ==
+                UnityEngine.Rendering.GraphicsDeviceType.Null)
+        {
+            return;
+        }
+
+        // 未使用のレイヤー31を一時的に使用する
+        const int layer = 31;
+
+        // レイヤー31に名前が設定されている場合は実行しない
+        if (!string.IsNullOrEmpty(LayerMask.LayerToName(layer)))
+        {
+            return;
+        }
+
+        // ウォームアップに使用したオブジェクトを管理
+        var borrowed = new List<GameObject>();
+
+        // 元のレイヤーを保存
+        var layers = new Dictionary<GameObject, int>();
+
+        // 描画状態と乱数状態を保存
+        var previousTarget = RenderTexture.active;
+        var randomState = UnityEngine.Random.state;
+
+        RenderTexture target = null;
+        GameObject cameraObject = null;
+
+        try
+        {
+            // ウォームアップ専用カメラを生成
+            cameraObject = new GameObject("EffectWarmupCamera");
+
+            var cam = cameraObject.AddComponent<Camera>();
+
+            // 自動描画を無効化
+            cam.enabled = false;
+
+            // ウォームアップ専用レイヤーのみ描画
+            cam.cullingMask = 1 << layer;
+
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Color.black;
+            cam.useOcclusionCulling = false;
+
+            // エフェクトを描画できる位置に配置
+            cam.transform.position = new Vector3(0f, 2f, -10f);
+            cam.transform.LookAt(Vector3.zero);
+
+            // 画面外描画用の一時RenderTextureを取得
+            target = RenderTexture.GetTemporary(256, 144, 24);
+
+            cam.targetTexture = target;
+
+            // 登録されているエフェクトを1種類につき1個取得
+            foreach (var entry in _effectDictionary)
+            {
+                // 通常再生中の個体には触れず、
+                // ウォームアップによる追加生成も行わない
+                if (entry.Value.CountInactive == 0)
+                {
+                    continue;
+                }
+
+                // エフェクトを分散して配置する
+                int i = borrowed.Count;
+
+                var position = new Vector3(
+                    (i % 6 - 2.5f) * 1.7f,
+                    (i / 6 - 1) * 2f,
+                    0f
+                );
+
+                // 既存の再生処理を使用
+                var obj = PlayEffect(
+                    entry.Key,
+                    position,
+                    Quaternion.identity
+                );
+
+                if (obj == null)
+                {
+                    continue;
+                }
+
+                borrowed.Add(obj);
+
+                // ParticleSystemRendererのレイヤーを一時変更
+                foreach (var renderer in
+                    obj.GetComponentsInChildren<ParticleSystemRenderer>(true))
+                {
+                    var go = renderer.gameObject;
+
+                    // 同じオブジェクトのレイヤーを重複保存しない
+                    if (!layers.ContainsKey(go))
+                    {
+                        layers.Add(go, go.layer);
+                    }
+
+                    go.layer = layer;
+                }
+
+                // 粒子を事前に発生させる
+                var effect = obj.GetComponent<PooledEffect>();
+
+                effect.SimulateForWarmup(0.12f);
+            }
+
+            // エフェクトを画面外に事前描画
+            if (borrowed.Count > 0)
+            {
+                cam.Render();
+
+                graphicsWarmed = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            // ウォームアップ中の例外を記録
+            Debug.LogException(ex, this);
+        }
+        finally
+        {
+            // 元の描画状態を復元
+            RenderTexture.active = previousTarget;
+
+            // 専用カメラを破棄
+            if (cameraObject != null)
+            {
+                var cam = cameraObject.GetComponent<Camera>();
+
+                if (cam != null)
+                {
+                    cam.targetTexture = null;
+                }
+
+                Destroy(cameraObject);
+            }
+
+            // 一時RenderTextureを返却
+            if (target != null)
+            {
+                RenderTexture.ReleaseTemporary(target);
+            }
+
+            // 元のレイヤーを復元
+            foreach (var item in layers)
+            {
+                if (item.Key != null)
+                {
+                    item.Key.layer = item.Value;
+                }
+            }
+
+            // 使用したエフェクトを停止してプールに返却
+            foreach (var obj in borrowed)
+            {
+                StopEffect(obj);
+            }
+
+            // ゲーム側の乱数状態を復元
+            UnityEngine.Random.state = randomState;
         }
     }
 
