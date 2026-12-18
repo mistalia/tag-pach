@@ -85,7 +85,7 @@ public sealed class CharacterFlashTarget : MonoBehaviour, ICharacterFlashTarget
         }
     }
 
-    // Œ³Material”z—ñ‚Ì––”ö‚ÖFlash Material‚ð’Ç‰Á‚·‚é
+    // Œ³Material‚ðˆêŽž“I‚ÉFlash Material‚Ö’u‚«Š·‚¦‚é
     private void ApplyFlashMaterial(Material flashMaterial)
     {
         for (int i = 0; i < targetRenderers.Length; i++)
@@ -96,12 +96,11 @@ public sealed class CharacterFlashTarget : MonoBehaviour, ICharacterFlashTarget
             if (targetRenderer == null || materials == null)
                 continue;
 
-            Material[] flashMaterials = new Material[materials.Length + 1];
+            Material[] flashMaterials = new Material[materials.Length];
 
             for (int materialIndex = 0; materialIndex < materials.Length; materialIndex++)
-                flashMaterials[materialIndex] = materials[materialIndex];
+                flashMaterials[materialIndex] = flashMaterial;
 
-            flashMaterials[flashMaterials.Length - 1] = flashMaterial;
             targetRenderer.sharedMaterials = flashMaterials;
         }
     }
