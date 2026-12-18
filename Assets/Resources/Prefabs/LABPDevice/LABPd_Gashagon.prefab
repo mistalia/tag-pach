@@ -1347,13 +1347,33 @@ PrefabInstance:
     - {fileID: 5486801955934308668, guid: 7e8b411b64469ab4a826947c6520b4a0, type: 3}
     - {fileID: -2415453986449376185, guid: 7e8b411b64469ab4a826947c6520b4a0, type: 3}
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7e8b411b64469ab4a826947c6520b4a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4392876243732060777}
   m_SourcePrefab: {fileID: 100100000, guid: 7e8b411b64469ab4a826947c6520b4a0, type: 3}
 --- !u!4 &2572659824697254038 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7e8b411b64469ab4a826947c6520b4a0, type: 3}
   m_PrefabInstance: {fileID: 2610210950212667261}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2952176447580535340 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 7e8b411b64469ab4a826947c6520b4a0, type: 3}
+  m_PrefabInstance: {fileID: 2610210950212667261}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4392876243732060777
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2952176447580535340}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eed468bda6c8c1042900e0ee30bf4f3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OutlineContoroler
 --- !u!95 &8454312780797999852 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 7e8b411b64469ab4a826947c6520b4a0, type: 3}

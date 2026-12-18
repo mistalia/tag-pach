@@ -228,6 +228,8 @@ public class TurnManager : MonoBehaviour
     // BattleŠJŽn
     private void StartBattle()
     {
+        SetAllOutLineVisible(true);
+
         if (isBattleStarted)
         {
             return;
@@ -651,6 +653,8 @@ public class TurnManager : MonoBehaviour
     public void SetBattleWinner(Player player)
     {
         battleWinner = player;
+
+        SetAllOutLineVisible(false);
     }
 
     public Player GetBattleWinner()
@@ -768,6 +772,19 @@ public class TurnManager : MonoBehaviour
         debugFieldEventType = null;
 
         return type;
+    }
+
+    private void SetAllOutLineVisible(bool visible)
+    {
+        OutlineContoroler[] outlineControllers = FindObjectsByType<OutlineContoroler>();
+
+        foreach (OutlineContoroler controller in outlineControllers)
+        {
+            if (controller == null)
+                continue;
+
+            controller.SetVisible(visible);
+        }
     }
 
 #if UNITY_EDITOR
