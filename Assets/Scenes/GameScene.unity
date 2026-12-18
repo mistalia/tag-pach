@@ -5587,6 +5587,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 782022047606875947, guid: 7964c94c0953074459056bec03d65841, type: 3}
       insertIndex: -1
       addedObject: {fileID: 474814616}
+    - targetCorrespondingSourceObject: {fileID: 3572735878589109860, guid: 7964c94c0953074459056bec03d65841, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 474814618}
   m_SourcePrefab: {fileID: 100100000, guid: 7964c94c0953074459056bec03d65841, type: 3}
 --- !u!1 &474814615 stripped
 GameObject:
@@ -5615,6 +5618,26 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -1876281194554577310, guid: 9bf245cf79d36e04ca5bb07d2b28a7ef, type: 3}
+--- !u!1 &474814617 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3572735878589109860, guid: 7964c94c0953074459056bec03d65841, type: 3}
+  m_PrefabInstance: {fileID: 474814614}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &474814618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 474814617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82047cfa5f109ac498761dbf479d34a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpectrumColorManager
+  spectrumMaterial: {fileID: 2100000, guid: 3acb205837bc4374bb59d6f7ee5fb43b, type: 2}
+  topIntensity: 3
+  changeDuration: 0.5
 --- !u!1001 &476023277
 PrefabInstance:
   m_ObjectHideFlags: 0
