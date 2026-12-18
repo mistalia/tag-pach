@@ -5472,6 +5472,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.y
       value: 180
       objectReference: {fileID: 0}
+    - target: {fileID: 537256182663868001, guid: 7964c94c0953074459056bec03d65841, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 752708027998697065, guid: 7964c94c0953074459056bec03d65841, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.58
+      objectReference: {fileID: 0}
     - target: {fileID: 1126097093294957940, guid: 7964c94c0953074459056bec03d65841, type: 3}
       propertyPath: m_LocalPosition.x
       value: 6
@@ -5504,6 +5512,18 @@ PrefabInstance:
       propertyPath: m_LocalPosition.x
       value: -1.39
       objectReference: {fileID: 0}
+    - target: {fileID: 3071272840454618490, guid: 7964c94c0953074459056bec03d65841, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 3071272840454618490, guid: 7964c94c0953074459056bec03d65841, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.1000004
+      objectReference: {fileID: 0}
+    - target: {fileID: 3178756840314186029, guid: 7964c94c0953074459056bec03d65841, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.61
+      objectReference: {fileID: 0}
     - target: {fileID: 4511078567361184656, guid: 7964c94c0953074459056bec03d65841, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -5512,6 +5532,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 5e6760c34e1f147428934517ebfd8c65, type: 2}
+    - target: {fileID: 6360003432079760118, guid: 7964c94c0953074459056bec03d65841, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.58
+      objectReference: {fileID: 0}
     - target: {fileID: 7230577438449071512, guid: 7964c94c0953074459056bec03d65841, type: 3}
       propertyPath: m_LocalPosition.x
       value: -1.4

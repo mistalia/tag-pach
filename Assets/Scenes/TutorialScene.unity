@@ -8471,7 +8471,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &644087788
 Transform:
   m_ObjectHideFlags: 0
@@ -12346,6 +12346,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Background_assets
       objectReference: {fileID: 0}
+    - target: {fileID: 537256182663868001, guid: 7964c94c0953074459056bec03d65841, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.52
+      objectReference: {fileID: 0}
+    - target: {fileID: 752708027998697065, guid: 7964c94c0953074459056bec03d65841, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.56
+      objectReference: {fileID: 0}
     - target: {fileID: 1126097093294957940, guid: 7964c94c0953074459056bec03d65841, type: 3}
       propertyPath: m_LocalPosition.x
       value: 5.86
@@ -12361,6 +12369,22 @@ PrefabInstance:
     - target: {fileID: 1500592637669516404, guid: 7964c94c0953074459056bec03d65841, type: 3}
       propertyPath: m_LocalPosition.z
       value: 11.28
+      objectReference: {fileID: 0}
+    - target: {fileID: 3071272840454618490, guid: 7964c94c0953074459056bec03d65841, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.64
+      objectReference: {fileID: 0}
+    - target: {fileID: 3071272840454618490, guid: 7964c94c0953074459056bec03d65841, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.1000004
+      objectReference: {fileID: 0}
+    - target: {fileID: 3178756840314186029, guid: 7964c94c0953074459056bec03d65841, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.63
+      objectReference: {fileID: 0}
+    - target: {fileID: 6360003432079760118, guid: 7964c94c0953074459056bec03d65841, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.61
       objectReference: {fileID: 0}
     - target: {fileID: 7230577438449071512, guid: 7964c94c0953074459056bec03d65841, type: 3}
       propertyPath: m_LocalPosition.x
