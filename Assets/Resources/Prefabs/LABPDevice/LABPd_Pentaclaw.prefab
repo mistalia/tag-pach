@@ -1428,7 +1428,10 @@ PrefabInstance:
     - {fileID: -5921912376663006580, guid: 697f1aa63f64d2c40ac8152bcd816c07, type: 3}
     - {fileID: 7520181742778386038, guid: 697f1aa63f64d2c40ac8152bcd816c07, type: 3}
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 697f1aa63f64d2c40ac8152bcd816c07, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1432120631666096524}
   m_SourcePrefab: {fileID: 100100000, guid: 697f1aa63f64d2c40ac8152bcd816c07, type: 3}
 --- !u!95 &1506200924130369185 stripped
 Animator:
@@ -1440,6 +1443,23 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 697f1aa63f64d2c40ac8152bcd816c07, type: 3}
   m_PrefabInstance: {fileID: 5011816353014178608}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &5281849053194903137 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 697f1aa63f64d2c40ac8152bcd816c07, type: 3}
+  m_PrefabInstance: {fileID: 5011816353014178608}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1432120631666096524
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5281849053194903137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eed468bda6c8c1042900e0ee30bf4f3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OutlineContoroler
 --- !u!1001 &9148245104013232259
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1521,14 +1541,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: eff_skill_aura_penta
       objectReference: {fileID: 0}
-    - target: {fileID: 4580304207427152047, guid: cc8464b403ff12d43b64bb5886856fbc, type: 3}
-      propertyPath: playOnAwake
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4788534666755600646, guid: cc8464b403ff12d43b64bb5886856fbc, type: 3}
-      propertyPath: playOnAwake
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 704409596189474785, guid: cc8464b403ff12d43b64bb5886856fbc, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.5
@@ -1584,6 +1596,14 @@ PrefabInstance:
     - target: {fileID: 704409596189474785, guid: cc8464b403ff12d43b64bb5886856fbc, type: 3}
       propertyPath: m_ConstrainProportionsScale
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4580304207427152047, guid: cc8464b403ff12d43b64bb5886856fbc, type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4788534666755600646, guid: cc8464b403ff12d43b64bb5886856fbc, type: 3}
+      propertyPath: playOnAwake
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
