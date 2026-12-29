@@ -8320,6 +8320,7 @@ GameObject:
   - component: {fileID: 640078193}
   - component: {fileID: 640078192}
   - component: {fileID: 640078191}
+  - component: {fileID: 640078194}
   m_Layer: 5
   m_Name: Skill HUD
   m_TagString: Untagged
@@ -8327,6 +8328,41 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &640078194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 640078189}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b78b4cb56c8d46d38cb6f41e73235a60, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::OverheadSkillUI
+  fieldCamera: {fileID: 330585545}
+  displaySeconds: 1.6
+  teams:
+  - player: {fileID: 390986146}
+    originalGauge: {fileID: 640078195}
+    gaugeFrame: {fileID: 2800000, guid: eebfb6811dd62654184c9ccd1dcaecf3, type: 3}
+    playerReady: {fileID: 2800000, guid: 8fef9fc3d571b214389a1b0826d33e49, type: 3}
+    deviceReady: {fileID: 2800000, guid: a06a84e9d285f8042a22c74b994e0344, type: 3}
+  - player: {fileID: 334603904}
+    originalGauge: {fileID: 640078196}
+    gaugeFrame: {fileID: 2800000, guid: defe7d99e6df5774c8a695a18818e295, type: 3}
+    playerReady: {fileID: 2800000, guid: 4d5a7c8e9fc81b0498b89fa66b633fd9, type: 3}
+    deviceReady: {fileID: 2800000, guid: 91b9eb361aafa1646978f3749c4b3916, type: 3}
+--- !u!224 &640078195 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 4506243270933039168, guid: c253f323f3c0b7e46974e0912a85afcf, type: 3}
+  m_PrefabInstance: {fileID: 2003544254}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &640078196 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 544514837982171352, guid: 232677dd4831c694eaa1a2086c28b3c5, type: 3}
+  m_PrefabInstance: {fileID: 476023277}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &640078191
 MonoBehaviour:
   m_ObjectHideFlags: 0
